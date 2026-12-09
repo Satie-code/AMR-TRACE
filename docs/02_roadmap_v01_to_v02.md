@@ -15,8 +15,8 @@ M1 changes who is in the cohort, and everything downstream depends on that.
 |---|---|---|---|
 | **M0** | Version control, config, pinned requirements | < 1 h | **done** (commit `9f86d87`) |
 | **M1** | Cohort rebuilt from unconditioned phenotype source | 1–2 d | **done** — 8,172 isolates, 40.3 % R |
-| **M2** | Accession verification + 100-genome pilot download | 2–3 d | **next** |
-| **M3** | QC + independent AMRFinderPlus features (WSL2) | 3–5 d | blocked by M2 |
+| **M2** | Accession verification + 100-genome pilot download | 2–3 d | **done** — 8,170/8,172 usable, 100 downloaded |
+| **M3** | QC + independent AMRFinderPlus features (WSL2) | 3–5 d | **next** |
 | **M4** | Rule-based baseline, stated before any ML | 1 d | blocked by M3 |
 | **M5** | Lineage assignment (Mash/PopPUNK) + threshold sensitivity | 3–4 d | blocked by M3 |
 | **M6** | Scale-up to full cohort (~8,172 genomes) | 2–4 d | blocked by M4, M5 |
@@ -126,11 +126,61 @@ and runtime costs, before committing to the full cohort.
    ~12 GB full cohort).
 4. Write a download ledger: accession, bytes, checksum, status, timestamp.
 
-**Validation** — ≥ 95 % retrievable; every FASTA parses with Biopython; exactly one assembly
-per accession; ledger accounts for all 100.
+**Result — completed 2026-12-09**
 
-**Failure points** — suppressed or replaced accessions; rate limiting (batch + retry with
-backoff); version drift (`.1` vs `.2`) must be recorded, never silently resolved.
+Scripts: `03_verify_accessions.py`, `04_prepare_pilot.py`, `05_download_genomes.py`.
+
+*Verification of all 8,172 accessions against NCBI:*
+
+| Verdict | Count |
+|---|---:|
+| ok | **8,170** (99.98 %) |
+| biosample_mismatch | 1 |
+| organism_mismatch | 1 |
+
+All 8,172 exist at NCBI and all are status `current` — no suppressed or replaced
+assemblies. Assembly levels: 7,826 Contig, 273 Scaffold, 65 Complete Genome, 8 Chromosome.
+Genome lengths 4.40–6.49 Mb (none outside 4.0–6.5), GC 49.5–51.0 %, so no contamination
+signal. 26 assemblies exceed 500 contigs and are the QC-threshold candidates for M3.
+
+The two rejections both matter more than their count suggests:
+
+- **`GCA_002284675.1`** — the cohort maps it to BioSample `SAMEA103923480`, NCBI maps it to
+  `SAMN07198922`. A different sample entirely. Had this gone unchecked the tetracycline
+  phenotype of one isolate would have been attached to another isolate's genome, and
+  nothing downstream would have revealed it. This single finding justifies the verification
+  step on its own, and it means **the AMR Portal's phenotype-to-assembly linkage is not
+  error-free** — a limitation worth stating in any write-up.
+- **`GCA_047859745.1`** — the phenotype table calls it *E. coli*, NCBI calls it
+  *Shigella flexneri*. The mirror image of §3.6, and consistent with Decision 3, so
+  excluding it is correct.
+
+*Pilot:* 100 genomes, 46 R / 54 S, spanning 14 source-database combinations, including
+both fragmentation extremes. Seeded and reproducible.
+
+*Download:* 100/100 succeeded, **154 MB gzipped, 1.58 MB per genome**, which projects to
+**~13 GB for all 8,172** — comfortable against 218 GB free. Every genome's total sequence
+length matches NCBI's declared value exactly; SHA-256 recorded per file.
+
+**Validation performed**
+- ✅ ledger accounts for all 100, one entry per accession, zero failures;
+- ✅ length verified against NCBI's declared value for every genome;
+- ✅ checksums and FASTA parsing re-checked independently of the writing script;
+- ✅ 16 new tests (37 total, all passing), with the biosample-linkage and truncation tests
+  confirmed to catch injected faults rather than passing vacuously.
+
+**Bug found and fixed during validation** — the first run quarantined 4 genomes for
+"contig mismatch". The check was wrong, not the data: at Scaffold and Chromosome level a
+FASTA holds scaffolds or replicons while NCBI's `number_of_contigs` counts the contigs
+beneath them (115 scaffolds over 116 contigs; 5 replicons over 12 contigs). Total length
+matched exactly in all four cases. The record-count check now applies only to Contig-level
+assemblies, while the length check — the one that actually catches truncation — stays
+strict for all.
+
+**Carry forward to M3** — `cohort.csv` still contains the 2 rejected isolates by design;
+it is the phenotype-derived cohort, and verification is a separate, documented gate.
+Downstream steps must join on `verification == 'ok'`, which gives an effective modelling
+cohort of **8,170**.
 
 ---
 
@@ -325,6 +375,13 @@ Three options:
 | **B. Include as *E. coli*** | Cohort ~9,558; adds deep, strongly differentiated lineages — arguably the *best available* natural test of lineage-aware evaluation, since they are genuinely "previously unseen lineages". Changes the organism scope and the clinical framing |
 | **C. Hold out as an external validation set** | Keeps the primary cohort as-is *and* gains a biologically motivated out-of-lineage test set. Strongest option scientifically |
 
-Recommendation: **option C.** It needs no change to the current cohort, costs nothing now,
-and turns an awkward taxonomic edge case into a second, independent evaluation axis for M7
-and M8. Decide before M2, because it changes which genomes get downloaded.
+Recommendation was option C. **DECIDED 2026-12-09: option A — keep *Shigella* excluded.**
+Recorded in `configs/cohort.yaml`. The cohort stays at 8,172 isolates and M2 downloads
+8,172 accessions.
+
+Consequence to state in any write-up, so the scope is not overclaimed: the cohort is
+*E. coli* **as declared by submitters**, not as defined by genome-based taxonomy. Claims
+about generalising to "previously unseen lineages" therefore exclude the *Shigella*
+clades, which are among the most divergent lineages within the complex. If a reviewer asks
+why, the answer is scope consistency with the project brief — not that the isolates were
+unavailable.

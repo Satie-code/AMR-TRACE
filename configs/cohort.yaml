@@ -27,6 +27,21 @@ source:
   assemblies: AllTheBacteria / Shovill v1.1.0
 
 selection:
+  # Species is taken from the phenotype table's own `species` field, i.e. the
+  # submitter-declared organism.
+  #
+  # DECISION 3 (team, 2026-12-09): option A -- Shigella stays EXCLUDED.
+  # Shigella lies phylogenetically within the E. coli species complex, and the
+  # genotype table's genome-based taxonomy reassigns 34 such assemblies to
+  # E. coli. 1,386 Shigella isolates with tetracycline AST and an assembly are
+  # therefore available but deliberately not used, keeping the organism scope
+  # as stated in the project brief and the species definition consistent with
+  # one source table. See docs/00_project_assessment.md section 3.6.
+  #
+  # Consequence to state in any write-up: the cohort is E. coli as declared by
+  # submitters, not E. coli as defined by genome taxonomy. Conclusions about
+  # "unseen lineages" therefore exclude the Shigella clades, which are among
+  # the most divergent lineages in the complex.
   species: escherichia coli
   antibiotic: tetracycline
 

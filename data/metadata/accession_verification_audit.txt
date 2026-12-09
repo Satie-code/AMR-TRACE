@@ -1,0 +1,68 @@
+AMR-TRACE ACCESSION VERIFICATION AUDIT
+========================================================================
+Accessions checked : 8172
+Usable ('ok')      : 8170  (100.0%)
+
+VERDICTS
+------------------------------------------------------------------------
+  ok                          : 8170
+  biosample_mismatch          : 1
+  organism_mismatch           : 1
+
+NCBI ASSEMBLY LEVEL
+------------------------------------------------------------------------
+  Contig                      : 7826
+  Scaffold                    : 273
+  Complete Genome             : 65
+  Chromosome                  : 8
+
+ORGANISM AS REPORTED BY NCBI
+------------------------------------------------------------------------
+  Escherichia coli                        : 8092
+  Escherichia coli O157                   : 6
+  Escherichia coli H10                    : 3
+  Escherichia coli H45                    : 3
+  Escherichia coli O9,9a:H30              : 2
+  Escherichia coli O51:H4                 : 2
+  Escherichia coli O8:H9                  : 2
+  Escherichia coli H32                    : 2
+  Escherichia coli O2,50:H32              : 2
+  Escherichia coli O7:H10                 : 2
+  Escherichia coli O109:H45               : 2
+  Escherichia coli O162:H10               : 2
+  Escherichia coli BIDMC 15               : 1
+  Escherichia coli BIDMC 17B              : 1
+  Shigella flexneri                       : 1
+
+ASSEMBLY STATISTICS (usable accessions, pre-download)
+------------------------------------------------------------------------
+         contig_n50  number_of_contigs   gc_percent
+count  8.170000e+03        8170.000000  8170.000000
+mean   1.840442e+05         170.342717    50.551591
+std    4.679502e+05          99.616497     0.201295
+min    2.535000e+03           1.000000    49.500000
+25%    9.227150e+04         109.000000    50.500000
+50%    1.308525e+05         153.000000    50.500000
+75%    1.725712e+05         209.000000    50.500000
+max    5.557507e+06        4423.000000    51.000000
+
+These support QC thresholds being set BEFORE download. Typical
+E. coli genome length is ~4.6-5.5 Mb and GC ~50.5%; values far
+outside that range suggest contamination or misassembly.
+
+NOTES
+------------------------------------------------------------------------
+- Existence is inferred from absence in NCBI's reply: the datasets
+  CLI drops unknown accessions without reporting an error.
+- A biosample_mismatch means NCBI links the assembly to a different
+  BioSample than the cohort does. Such isolates must NOT be used:
+  the phenotype label would be attached to the wrong genome.
+- organism_mismatch reflects NCBI taxonomy, which is independent of
+  the submitter-declared species used to build the cohort. Shigella
+  appearing here is expected (assessment section 3.6, Decision 3).
+- Verification does not guarantee the FASTA downloads successfully;
+  that is confirmed per genome by the download ledger in script 05.
+
+NEXT STEP
+------------------------------------------------------------------------
+scripts/04_prepare_pilot.py -- stratified pilot selection.

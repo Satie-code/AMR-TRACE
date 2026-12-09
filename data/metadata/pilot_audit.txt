@@ -1,0 +1,97 @@
+AMR-TRACE PILOT SELECTION AUDIT
+========================================================================
+Pilot size          : 100
+Random seed         : 42
+Eligible pool       : 8170 verified accessions
+
+PHENOTYPE BALANCE
+------------------------------------------------------------------------
+  susceptible             :   54  (54.0%)
+  resistant               :   46  (46.0%)
+
+SOURCE DATABASE SPREAD
+------------------------------------------------------------------------
+  NCBI_antibiogram                        :   48
+  NCBI_antibiogram;NDARO                  :   24
+  NARMS                                   :    6
+  PATRIC                                  :    4
+  CDC;NCBI_antibiogram;CABBAGE_PubMed_data:    3
+  CDC;NCBI_antibiogram;PATRIC;CABBAGE_PubMed_data:    2
+  CABBAGE_PubMed_data                     :    2
+  NCBI_antibiogram;PATRIC                 :    2
+  NCBI_antibiogram;NDARO;PATRIC           :    2
+  COMPARE_ML                              :    2
+  NCBI_antibiogram;NDARO;PATRIC;CABBAGE_PubMed_data:    2
+  NCBI_antibiogram;CABBAGE_PubMed_data    :    1
+  NCBI_antibiogram;PATRIC;CABBAGE_PubMed_data:    1
+  NCBI_antibiogram;NDARO;CABBAGE_PubMed_data:    1
+
+SELECTION REASON
+------------------------------------------------------------------------
+  stratified:susceptible/NCBI_antibiogram :   25
+  stratified:resistant/NCBI_antibiogram   :   15
+  stratified:resistant/NCBI_antibiogram;NDARO:   13
+  stratified:susceptible/NCBI_antibiogram;NDARO:   11
+  most_fragmented                         :    5
+  least_fragmented                        :    5
+  stratified:susceptible/NARMS            :    5
+  stratified:resistant/PATRIC             :    2
+  stratified:resistant/CDC;NCBI_antibiogram;CABBAGE_PubMed_data:    1
+  stratified:resistant/CDC;NCBI_antibiogram;PATRIC;CABBAGE_PubMed_data:    1
+  stratified:resistant/CABBAGE_PubMed_data:    1
+  stratified:resistant/NCBI_antibiogram;PATRIC:    1
+  stratified:resistant/NCBI_antibiogram;CABBAGE_PubMed_data:    1
+  stratified:resistant/NCBI_antibiogram;NDARO;PATRIC:    1
+  stratified:resistant/COMPARE_ML         :    1
+  stratified:resistant/NCBI_antibiogram;NDARO;PATRIC;CABBAGE_PubMed_data:    1
+  stratified:resistant/NARMS              :    1
+  stratified:susceptible/PATRIC           :    1
+  stratified:susceptible/CDC;NCBI_antibiogram;PATRIC;CABBAGE_PubMed_data:    1
+  stratified:susceptible/CDC;NCBI_antibiogram;CABBAGE_PubMed_data:    1
+  stratified:susceptible/NCBI_antibiogram;PATRIC;CABBAGE_PubMed_data:    1
+  stratified:susceptible/NCBI_antibiogram;PATRIC:    1
+  stratified:susceptible/NCBI_antibiogram;NDARO;PATRIC;CABBAGE_PubMed_data:    1
+  stratified:susceptible/NCBI_antibiogram;NDARO;PATRIC:    1
+  stratified:susceptible/CABBAGE_PubMed_data:    1
+  stratified:susceptible/NCBI_antibiogram;NDARO;CABBAGE_PubMed_data:    1
+  stratified:susceptible/COMPARE_ML       :    1
+
+ASSEMBLY STATISTICS (pilot vs full eligible pool)
+------------------------------------------------------------------------
+pilot:
+         contig_n50  number_of_contigs  total_sequence_length  gc_percent
+count  1.000000e+02         100.000000           1.000000e+02  100.000000
+mean   6.597499e+05         210.420000           5.137521e+06   50.575000
+std    1.470208e+06         447.007585           2.905792e+05    0.228908
+min    2.535000e+03           1.000000           4.640168e+06   50.000000
+25%    8.599025e+04         102.250000           4.948770e+06   50.500000
+50%    1.414035e+05         147.500000           5.098330e+06   50.500000
+75%    2.028620e+05         203.750000           5.297868e+06   50.500000
+max    5.213012e+06        4423.000000           6.489158e+06   51.000000
+
+eligible pool:
+         contig_n50  number_of_contigs  total_sequence_length   gc_percent
+count  8.170000e+03        8170.000000           8.170000e+03  8170.000000
+mean   1.840442e+05         170.342717           5.146827e+06    50.551591
+std    4.679502e+05          99.616497           2.576963e+05     0.201295
+min    2.535000e+03           1.000000           4.396710e+06    49.500000
+25%    9.227150e+04         109.000000           4.974876e+06    50.500000
+50%    1.308525e+05         153.000000           5.118836e+06    50.500000
+75%    1.725712e+05         209.000000           5.309300e+06    50.500000
+max    5.557507e+06        4423.000000           6.489158e+06    51.000000
+
+The pilot deliberately spans the fragmentation range so that QC
+thresholds can be calibrated on genomes that stress them; its
+contig-count spread should therefore be WIDER than the pool's.
+
+NOTES
+------------------------------------------------------------------------
+- Only accessions verified 'ok' by script 03 are eligible, so no
+  pilot genome has a disputed BioSample linkage.
+- Stratified by phenotype and source database because source
+  correlates with both lineage and label (assessment section 3.4).
+- Selection is seeded and therefore reproducible.
+
+NEXT STEP
+------------------------------------------------------------------------
+scripts/05_download_genomes.py --manifest pilot
