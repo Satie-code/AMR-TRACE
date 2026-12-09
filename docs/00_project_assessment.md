@@ -194,6 +194,41 @@ performance stratified by source and standard, and discuss the confounding expli
 
 ---
 
+### 3.6 The two tables disagree about species — *Shigella* inside *E. coli*
+
+Found while verifying the M1 rebuild. 23 assemblies present in the old
+merged-derived cohort are absent from the new phenotype-derived one. They are not a
+filter defect: the phenotype table calls them *Shigella flexneri* / *S. sonnei*, while
+the merged table calls the same assemblies *Escherichia coli*. The merged table takes
+`species` from the genotype side, i.e. from genome-based taxonomy.
+
+This is biologically real rather than a data error — *Shigella* is phylogenetically
+*within* the *E. coli* species complex. The scale:
+
+| Phenotype-table species | Isolates with TET AST + assembly | R | S |
+|---|---:|---:|---:|
+| *Escherichia coli* | 10,222 | 3,291 | 4,881 |
+| *Shigella sonnei* | 1,191 | 818 | 371 |
+| *Shigella flexneri* | 177 | 158 | 19 |
+| *S. boydii* / *S. dysenteriae* / *Shigella* sp. | 18 | 13 | 5 |
+
+Genome-based taxonomy in the genotype table agrees on most of these (1,183 called
+*S. sonnei*) but reassigns **34 assemblies to *E. coli***, which is where the 23 came
+from. So the disagreement affects a narrow taxonomic boundary, not all 1,386 isolates.
+
+Two consequences:
+
+1. **Another defect in the old cohort source.** It silently admitted 23 isolates that
+   the phenotype table calls *Shigella*. The new cohort uses one consistent species
+   definition from one table, and excludes them.
+2. **A genuine scientific opportunity, and a decision the team must make.** Including
+   *Shigella* would add 1,386 isolates (989 R / 394 S) that form deep, strongly
+   differentiated lineages inside the *E. coli* phylogeny — close to an ideal natural
+   test case for lineage-aware evaluation, since they are exactly the "previously unseen
+   lineage" the hypothesis concerns. It would also change the stated organism scope and
+   complicate the clinical framing. **Do not decide this silently**; see Decision 3 in
+   the roadmap.
+
 ## 4. Feasibility with available hardware
 
 Verified on this machine: AMD Ryzen 7 7445HS, **12 logical cores**, **15.3 GB RAM**,

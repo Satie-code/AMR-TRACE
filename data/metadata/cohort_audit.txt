@@ -1,16 +1,66 @@
-AMR-TRACE COHORT AUDIT
-========================================
-Organism: Escherichia coli
-Antibiotic: tetracycline
-Eligible assembly records: 3917
-Unique BioSample IDs: 3917
-Unique assembly IDs: 3917
-Resistant: 3217
-Susceptible: 700
-Samples linked to multiple assemblies: 0
+AMR-TRACE COHORT AUDIT (v2)
+========================================================================
+Organism            : escherichia coli
+Antibiotic          : tetracycline
+Source release      : 2026-07
+Source table        : phenotype.parquet
 
-IMPORTANT:
-- These are phenotype records linked to assemblies.
-- Genome download and quality checks have not yet occurred.
-- Cohort independence and genomic relatedness remain to be assessed.
-- This cohort is provisional until reconciled with the earlier audit.
+SOURCE TABLE CHOICE
+------------------------------------------------------------------------
+Cohort membership is defined from the UNCONDITIONED phenotype table.
+phenotype_genotype_merged.parquet was NOT used, because the portal
+excludes genomes without AMR annotations from it, which conditions
+membership on the predictor and discards ~86% of susceptible
+isolates. See docs/00_project_assessment.md section 3.2.
+
+RECORD ACCOUNTING
+------------------------------------------------------------------------
+Input phenotype rows                 : 10844
+Distinct (biosample, assembly) groups: 10803
+  included in cohort                 : 8172
+  excluded                           : 2631
+
+EXCLUSIONS BY REASON
+------------------------------------------------------------------------
+  no_sir_label                              : 2002
+  no_assembly_id                            : 581
+  intermediate_only                         : 45
+  conflicting_resistant_and_susceptible     : 3
+
+  (ledger: data\metadata\cohort_exclusions.csv)
+
+COHORT COMPOSITION
+------------------------------------------------------------------------
+Resistant           :   3291  (40.3%)
+Susceptible         :   4881  (59.7%)
+Total               :   8172
+
+INTEGRITY CHECKS
+------------------------------------------------------------------------
+Unique BioSample IDs                      : 8172
+Unique assembly IDs                       : 8172
+Samples linked to multiple assemblies     : 0
+Assemblies linked to multiple samples     : 0
+Isolates with inconsistent collection_year: 0
+Isolates with inconsistent country        : 0
+Isolates with some unlabelled rows        : 10
+
+DATA QUALITY NOTES
+------------------------------------------------------------------------
+- Labels are pooled from heterogeneous sources (NARMS, PATRIC,
+  NCBI_antibiogram, NDARO, CDC, COMPARE, CABBAGE literature data)
+  whose resistance prevalence ranges from ~17% to ~64%. Source and
+  AST standard correlate with both lineage and label, so stratify
+  results by them and report the confounding.
+- Many isolates have no ast_standard recorded.
+- Assembly accessions here are FORMAT-checked only by script 02.
+  Existence and retrievability at NCBI are unverified.
+- No genome has been downloaded, QC'd or feature-extracted yet.
+- Isolates excluded as no_sir_label mostly DO carry an MIC value.
+  Recovering them by applying CLSI/EUCAST breakpoints is a deliberate
+  labelling decision deferred to after V0.2 (roadmap, Decision 2).
+
+NEXT STEP
+------------------------------------------------------------------------
+scripts/02_validate_assemblies.py, then accession verification and a
+stratified pilot download (roadmap milestone M2).

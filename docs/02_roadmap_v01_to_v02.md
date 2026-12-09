@@ -13,9 +13,9 @@ M1 changes who is in the cohort, and everything downstream depends on that.
 
 | Milestone | Deliverable | Effort | State |
 |---|---|---|---|
-| **M0** | Version control, config, pinned requirements | < 1 h | **next** |
-| **M1** | Cohort rebuilt from unconditioned phenotype source | 1–2 d | blocked by M0 |
-| **M2** | Accession verification + 100-genome pilot download | 2–3 d | blocked by M1 |
+| **M0** | Version control, config, pinned requirements | < 1 h | **done** (commit `9f86d87`) |
+| **M1** | Cohort rebuilt from unconditioned phenotype source | 1–2 d | **done** — 8,172 isolates, 40.3 % R |
+| **M2** | Accession verification + 100-genome pilot download | 2–3 d | **next** |
 | **M3** | QC + independent AMRFinderPlus features (WSL2) | 3–5 d | blocked by M2 |
 | **M4** | Rule-based baseline, stated before any ML | 1 d | blocked by M3 |
 | **M5** | Lineage assignment (Mash/PopPUNK) + threshold sensitivity | 3–4 d | blocked by M3 |
@@ -66,26 +66,47 @@ annotation was found — so cohort membership is conditioned on the predictor. I
   `collection_year`, `country`, `isolation_source_category`;
 - write an **exclusion ledger**: one row per excluded isolate with a reason code.
 
-**Expected outputs**
+**Outputs (produced — the v1 files are preserved in git at `9f86d87`)**
 
 | File | Content |
 |---|---|
-| `data/metadata/cohort_v2.csv` | ~8,172 isolates, ~40.3 % R / 59.7 % S |
-| `data/metadata/cohort_exclusions.csv` | every dropped isolate + reason |
-| `data/metadata/assembly_manifest_v2.tsv` | accessions to download |
-| `data/metadata/cohort_audit_v2.txt` | arithmetic that closes |
+| `data/metadata/cohort.csv` | **8,172 isolates, 40.3 % R / 59.7 % S**, with provenance metadata |
+| `data/metadata/cohort_exclusions.csv` | all 2,631 excluded isolates + reason code |
+| `data/metadata/assembly_manifest.tsv` | 8,172 accessions to download |
+| `data/metadata/cohort_audit.txt` | accounting that closes, with source-choice rationale |
+| `configs/cohort.yaml` | the cohort definition, no longer hard-coded |
+| `tests/test_cohort.py` | 17 integrity tests, all passing |
 
-**Validation criteria**
-- retained + excluded = input rows (arithmetic must close exactly);
-- R/S ratio ≈ 40/60 %, not 82/18 %;
-- label-conflict count reported explicitly (expect 3);
-- no isolate appears twice; no assembly maps to two samples (both verified zero currently).
+**Result**
 
-**Failure points**
-- `phenotype.parquet` has no genotype columns — expected and desirable.
-- 343 R + 212 S rows have no assembly ID; these must be excluded *with a logged reason*.
-- 2,002 isolates have MIC values but a NULL SIR label — **leave them out for now**; see
-  Decision 2 below.
+```
+Input phenotype rows                 : 10,844
+Distinct (biosample, assembly) groups: 10,803
+  included                           :  8,172   (resistant 3,291 / susceptible 4,881)
+  excluded                           :  2,631
+    no_sir_label                            : 2,002
+    no_assembly_id                          :   581
+    intermediate_only                       :    45
+    conflicting_resistant_and_susceptible   :     3
+```
+
+Arithmetic closes at both levels (grouped rows == input rows; included + excluded ==
+groups), asserted in the script rather than checked by eye.
+
+**Validation performed**
+- ✅ arithmetic closes exactly, enforced by assertions;
+- ✅ R/S = 40.3/59.7 %, not 82/18 %;
+- ✅ all 3 conflicting-label isolates named in the ledger, including
+  `SAMEA4652178` — the isolate that caused the 3,918 vs 3,917 confusion;
+- ✅ no duplicate isolates; 0 samples with multiple assemblies, 0 assemblies with
+  multiple samples;
+- ✅ all 8,172 accessions format-valid GCA (script 02 re-run);
+- ✅ tests verified to have teeth: the balance and size tests both *fail* when pointed at
+  the old merged-derived cohort.
+
+**Discovered during validation** — 23 assemblies in the old cohort are absent from the
+new one. Not a defect: the phenotype table calls them *Shigella*, the merged table calls
+them *E. coli* (assessment §3.6). Raises Decision 3 below.
 
 ---
 
@@ -272,7 +293,7 @@ is complete and its results are honestly characterised.
 
 ---
 
-## Two decisions needed from the team
+## Three decisions needed from the team
 
 **Decision 1 — pilot size.** Recommendation: **100 genomes** stratified by phenotype and
 source database. The brief's 20 (10 R + 10 S) is too small to characterise QC or runtime and
@@ -289,3 +310,21 @@ intermediate) and must be a deliberate, documented choice by the team — not a 
 Recommendation: **defer to after M7**, then test it as a sensitivity analysis. It is a strong
 V0.3 result ("does relabelling by current breakpoints change the reliability conclusions?")
 and a distraction before V0.2.
+
+**Decision 3 — *Shigella*.** The phenotype table holds **1,386 *Shigella* isolates with
+tetracycline AST and an assembly** (989 R / 394 S), currently excluded because the cohort
+is defined as *E. coli* by the phenotype table's own species field. But *Shigella* is
+phylogenetically *inside* the *E. coli* species complex, and genome-based taxonomy in the
+genotype table reassigns 34 of these assemblies to *E. coli* outright (assessment §3.6).
+
+Three options:
+
+| Option | Effect |
+|---|---|
+| **A. Exclude** (current) | Clean, consistent, matches the brief's stated scope. Cohort 8,172 |
+| **B. Include as *E. coli*** | Cohort ~9,558; adds deep, strongly differentiated lineages — arguably the *best available* natural test of lineage-aware evaluation, since they are genuinely "previously unseen lineages". Changes the organism scope and the clinical framing |
+| **C. Hold out as an external validation set** | Keeps the primary cohort as-is *and* gains a biologically motivated out-of-lineage test set. Strongest option scientifically |
+
+Recommendation: **option C.** It needs no change to the current cohort, costs nothing now,
+and turns an awkward taxonomic edge case into a second, independent evaluation axis for M7
+and M8. Decide before M2, because it changes which genomes get downloaded.

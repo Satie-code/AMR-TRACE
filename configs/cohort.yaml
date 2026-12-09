@@ -1,0 +1,83 @@
+# AMR-TRACE | Cohort definition
+#
+# Single source of truth for cohort construction. scripts/01_build_cohort.py
+# reads this file; do not hard-code any of these values in the script.
+
+project: AMR-TRACE
+cohort_version: 2
+
+source:
+  release: "2026-07"
+  base_url: "https://ftp.ebi.ac.uk/pub/databases/amr_portal/releases"
+
+  # Table that DEFINES cohort membership.
+  #
+  # phenotype.parquet is unconditioned on genotype. The alternative,
+  # phenotype_genotype_merged.parquet, only contains an isolate when a
+  # matching AMR annotation exists, which retains 97.1% of resistant but
+  # only 14.3% of susceptible isolates -- it conditions cohort membership
+  # on the predictor. See docs/00_project_assessment.md section 3.2.
+  #
+  # The genotype and merged tables may be used for COMPARISON only, never
+  # to decide who is in the cohort.
+  table: phenotype.parquet
+
+  # Documented provenance of these data, for citation.
+  database: CABBAGE (Dickens et al. 2026, doi:10.1093/nar/gkag780)
+  assemblies: AllTheBacteria / Shovill v1.1.0
+
+selection:
+  species: escherichia coli
+  antibiotic: tetracycline
+
+  # Binary classification task.
+  positive_label: resistant
+  negative_label: susceptible
+
+  # Documented and excluded, per the project brief. Intermediate records are
+  # counted in the audit, never silently dropped.
+  excluded_labels:
+    - intermediate
+
+  # An isolate without an assembly accession cannot yield genomic features.
+  require_assembly_id: true
+
+  # An isolate carrying BOTH resistant and susceptible labels is excluded and
+  # reported. Set to "exclude" or "majority"; "exclude" is the conservative
+  # default and the only one currently implemented.
+  conflicting_label_policy: exclude
+
+reproducibility:
+  random_seed: 42
+  # DuckDB HTTP settings for reading the remote Parquet file.
+  http_retries: 10
+  http_retry_wait_ms: 2000
+  http_timeout_s: 120
+
+# Carried into the cohort so that results can be stratified by assay and
+# provenance later. Section 3.4 of the assessment shows resistance prevalence
+# varies from 16.8% (NARMS) to 64.2% (PATRIC) across source databases, so
+# these are potential confounders, not decoration.
+metadata:
+  # Assay-level: may legitimately differ between rows of one isolate.
+  per_measurement:
+    - database
+    - ast_standard
+    - laboratory_typing_method
+    - measurement_sign
+    - measurement
+    - measurement_units
+  # Isolate-level: expected constant within an isolate; inconsistency is
+  # reported by the audit.
+  per_isolate:
+    - collection_year
+    - country
+    - geographical_region
+    - isolation_source_category
+    - host
+
+outputs:
+  cohort: data/metadata/cohort.csv
+  exclusions: data/metadata/cohort_exclusions.csv
+  manifest: data/metadata/assembly_manifest.tsv
+  audit: data/metadata/cohort_audit.txt
