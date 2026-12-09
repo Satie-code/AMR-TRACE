@@ -184,6 +184,90 @@ features:
   # is fitted, and M4 must take it from this file unchanged.
   tetracycline_subclass: TETRACYCLINE
 
+# ---------------------------------------------------------------------------
+# M4: the rule-based baseline
+# ---------------------------------------------------------------------------
+# PRE-SPECIFIED. This block is committed BEFORE the baseline is evaluated, so
+# that the rule cannot be adjusted after seeing how it performs. The git
+# history is the evidence: this block's commit precedes the commit that adds
+# scripts/11_rule_baseline.py and its results.
+#
+# The gene list itself was fixed earlier still, in M3 (commit 4bbfc46), as
+# features.tetracycline_subclass above.
+#
+# Why a rule-based baseline exists at all: on the portal's own annotations
+# this rule reaches 0.980 balanced accuracy across the full cohort. Any machine
+# learning model in M7 must be reported against that number, or an impressive
+# -looking AUROC will be presenting as an achievement something a single
+# if-statement already does.
+baseline:
+  primary:
+    name: "acquired tetracycline-class gene present -> resistant"
+    # Block A only: acquired genes. Point mutations are deliberately NOT part
+    # of the primary rule -- marR_S3N is annotated as tetracycline-linked but
+    # is carried by 615 susceptible against 161 resistant isolates in the full
+    # cohort (assessment section 3.5), so including it would be a choice that
+    # needs its own justification. It appears as a variant below instead.
+    feature_block: A
+    # Genes are selected by the NCBI reference catalogue's subclass field, not
+    # by a hand-written list of symbols, so a determinant we have not thought
+    # of is still caught. Resolves to tet(A), tet(B) and tet(M) in the pilot.
+    subclass: TETRACYCLINE
+    predict_when_present: resistant
+    predict_when_absent: susceptible
+
+  # SENSITIVITY ANALYSES, not candidates to choose between. The primary rule
+  # above is the baseline that gets reported as the baseline, whatever these
+  # show. They exist to quantify how much two open decisions move the number.
+  variants:
+    - name: exclude_partial_calls
+      description: >
+        As primary, but a determinant found only by a partial or disrupted
+        method does not count as present. Quantifies Decision 6. Expected to
+        change nothing on the pilot: of 42 isolates with a tetracycline call,
+        0 rest solely on partial evidence. Stated here so that the
+        expectation is on record before the check runs.
+      exclude_partial: true
+
+    - name: include_marR_S3N
+      description: >
+        As primary, plus the marR_S3N point mutation counting as evidence of
+        resistance. Tests the assessment's section 3.5 claim that this
+        mutation is anti-predictive. Expected to REDUCE specificity.
+      extra_point_mutations: [marR_S3N]
+
+    - name: portal_features
+      description: >
+        The primary rule applied to the AMR PORTAL's annotations for the same
+        isolates instead of ours. M3 found we call 110 acquired determinants
+        the portal does not, almost all attributable to its Fast annotation
+        mode. This measures whether that difference reaches the baseline, and
+        is the direct answer to "did deriving features independently matter".
+      feature_source: portal
+
+  # Wilson score intervals. With 95 pilot isolates a point estimate alone
+  # would imply far more precision than 95 isolates can support, and the
+  # comparison against the full-cohort reference below would be read as an
+  # agreement or a discrepancy when the interval may cover both.
+  confidence_level: 0.95
+
+  # The comparator, from the portal's annotations over the full cohort
+  # (assessment section 3.3). NOT a target to hit: the pilot is a stratified,
+  # deliberately non-random sample that over-represents fragmentation
+  # extremes, so its balanced accuracy is not an unbiased estimate of this.
+  # Recorded so the pilot result can be read in context.
+  reference_full_cohort:
+    source: "docs/00_project_assessment.md section 3.3 (portal annotations)"
+    true_positives: 3190
+    false_negatives: 85
+    true_negatives: 4796
+    false_positives: 66
+    sensitivity: 0.974
+    specificity: 0.986
+    balanced_accuracy: 0.980
+    discordant: 151
+    total: 8137
+
 outputs:
   version_lock: configs/amrfinder_versions.lock.json
 
@@ -209,3 +293,6 @@ outputs:
   feature_dictionary: data/processed/features_pilot_dictionary.csv
   portal_comparison: results/tables/portal_vs_ours_pilot.csv
   portal_audit: results/tables/portal_vs_ours_pilot_audit.txt
+  baseline_predictions: results/tables/rule_baseline_pilot.csv
+  baseline_discordant: results/tables/rule_baseline_discordant_pilot.csv
+  baseline_audit: results/tables/rule_baseline_pilot_audit.txt
