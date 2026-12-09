@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -52,6 +53,30 @@ MANIFESTS = {
     "pilot": PROJECT_ROOT / "data" / "metadata" / "pilot_manifest.tsv",
     "full": PROJECT_ROOT / "data" / "metadata" / "assembly_manifest.tsv",
 }
+
+# Accessions are used to build output filenames, so they are validated before
+# they reach a path. They are not locally authored values: they originate in
+# the AMR Portal's `assembly_ID` column, read over the network from a remote
+# Parquet file, and flow through cohort.csv into the manifests. A value
+# containing a slash or `..` would place output outside the intended
+# directory, and one containing whitespace would be split into two arguments
+# by the shell runner.
+#
+# NCBI assembly accessions look like GCA_001284865.1 or GCF_000005845.2. The
+# pattern below is deliberately a little wider than that, so a legitimate
+# format change does not fail, while still excluding every path-significant
+# character.
+SAFE_ACCESSION = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$")
+
+
+def validate_accessions(accessions: list[str]) -> list[str]:
+    """Return the accessions that are unsafe to use in a filename."""
+    return [
+        accession
+        for accession in accessions
+        if not SAFE_ACCESSION.fullmatch(str(accession))
+        or ".." in str(accession)
+    ]
 
 
 def load_config() -> dict:
@@ -92,6 +117,26 @@ def main() -> int:
         return 2
 
     manifest = pd.read_csv(manifest_path, sep="\t", dtype=str)
+
+    unsafe = validate_accessions(manifest["assembly_id"].tolist())
+    if unsafe:
+        print(
+            f"ERROR: {len(unsafe)} accession(s) in "
+            f"{manifest_path.relative_to(PROJECT_ROOT)} are not safe to use as "
+            "filenames:",
+            file=sys.stderr,
+        )
+        for accession in unsafe[:10]:
+            print(f"  {accession!r}", file=sys.stderr)
+        print(
+            "\nThese values come from the AMR Portal's assembly_ID column, read\n"
+            "over the network. An accession containing a path separator or '..'\n"
+            "would write output outside the intended directory. Fix the cohort\n"
+            "before annotating.",
+            file=sys.stderr,
+        )
+        return 2
+
     out_dir = PROJECT_ROOT / cfg["outputs"]["raw_dir"]
     out_dir.mkdir(parents=True, exist_ok=True)
 

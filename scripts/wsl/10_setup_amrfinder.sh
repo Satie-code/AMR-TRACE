@@ -34,7 +34,6 @@
 
 set -euo pipefail
 
-MICROMAMBA_URL="https://github.com/mamba-org/micromamba-releases/releases/latest/download/micromamba-linux-64"
 NCBI_DB_BASE="https://ftp.ncbi.nlm.nih.gov/pathogen/Antimicrobial_resistance/AMRFinderPlus/database"
 
 AMRFINDER_VERSION=""
@@ -42,6 +41,8 @@ DB_MAJOR=""
 DB_VERSION=""
 WSL_ROOT=""
 LOCK_OUT=""
+MICROMAMBA_URL=""
+MICROMAMBA_SHA256_EXPECTED=""
 FORCE=0
 CHANNELS=(conda-forge bioconda)
 
@@ -55,6 +56,8 @@ while [[ $# -gt 0 ]]; do
     --db-version)        DB_VERSION="${2:-}";        shift 2 ;;
     --wsl-root)          WSL_ROOT="${2:-}";          shift 2 ;;
     --lock-out)          LOCK_OUT="${2:-}";          shift 2 ;;
+    --installer-url)     MICROMAMBA_URL="${2:-}";    shift 2 ;;
+    --installer-sha256)  MICROMAMBA_SHA256_EXPECTED="${2:-}"; shift 2 ;;
     --force)             FORCE=1;                    shift   ;;
     *) die "unknown argument: $1" ;;
   esac
@@ -65,6 +68,14 @@ done
 [[ -n "$DB_VERSION"        ]] || die "--db-version is required"
 [[ -n "$WSL_ROOT"          ]] || die "--wsl-root is required"
 [[ -n "$LOCK_OUT"          ]] || die "--lock-out is required"
+[[ -n "$MICROMAMBA_URL"    ]] || die "--installer-url is required (pin it; do not use a 'latest' URL)"
+[[ -n "$MICROMAMBA_SHA256_EXPECTED" ]] || die "--installer-sha256 is required"
+[[ "$MICROMAMBA_SHA256_EXPECTED" =~ ^[0-9a-f]{64}$ ]] \
+  || die "--installer-sha256 must be 64 lowercase hex characters"
+case "$MICROMAMBA_URL" in
+  https://*) : ;;
+  *) die "--installer-url must be https, got '$MICROMAMBA_URL'" ;;
+esac
 
 # Reject anything that is not a plain version string. These values are
 # interpolated into a URL and a package specification.
@@ -97,19 +108,41 @@ mkdir -p "$BIN_DIR" "$WSL_ROOT/envs" "$DB_ROOT" "$MAMBA_ROOT"
 # A single 19 MB static binary, rather than a full Miniforge/Anaconda
 # installer. It is a package manager only: it writes to $MAMBA_ROOT and the
 # environment prefix, and nowhere else.
+verify_micromamba() {
+  # Checked BEFORE the file is made executable, so a tampered or truncated
+  # download is never run.
+  local path="$1" actual
+  actual="$(sha256sum "$path" | cut -d' ' -f1)"
+  if [[ "$actual" != "$MICROMAMBA_SHA256_EXPECTED" ]]; then
+    rm -f "$path"
+    die "micromamba checksum mismatch -- the download was NOT executed.
+       expected $MICROMAMBA_SHA256_EXPECTED
+       actual   $actual
+       source   $MICROMAMBA_URL
+       Either the pinned artefact changed or the download is corrupt. Do not
+       work around this by removing the check."
+  fi
+}
+
 if [[ ! -x "$MICROMAMBA" || "$FORCE" -eq 1 ]]; then
-  log "downloading micromamba"
+  log "downloading micromamba (pinned)"
+  rm -f "$MICROMAMBA.part"
   curl -fsSL --retry 5 --retry-delay 3 --max-time 600 \
        -o "$MICROMAMBA.part" "$MICROMAMBA_URL"
+  verify_micromamba "$MICROMAMBA.part"
+  log "micromamba checksum matches the pin"
   chmod +x "$MICROMAMBA.part"
   mv "$MICROMAMBA.part" "$MICROMAMBA"
 else
-  log "micromamba already present, reusing"
+  # An existing binary is verified too: reuse must not be a way to keep an
+  # unverified installer around indefinitely.
+  verify_micromamba "$MICROMAMBA"
+  log "micromamba already present and matches the pin, reusing"
 fi
 
 export MAMBA_ROOT_PREFIX="$MAMBA_ROOT"
-MICROMAMBA_VERSION="$("$MICROMAMBA" --version 2>/dev/null | head -1)"
-MICROMAMBA_SHA256="$(sha256sum "$MICROMAMBA" | cut -d' ' -f1)"
+MICROMAMBA_VERSION="$("$MICROMAMBA" --version 2>/dev/null | sed -n '1p')"
+MICROMAMBA_SHA256="$MICROMAMBA_SHA256_EXPECTED"
 log "micromamba $MICROMAMBA_VERSION"
 
 # ---------------------------------------------------------------------------
@@ -279,8 +312,13 @@ log "smoke test: $SMOKE_INPUT reference AMR CDS in, $SMOKE_HITS AMR calls out"
 # versions returned a bare list. Both are accepted, and a shape this does
 # not recognise yields an empty list rather than killing the install -- the
 # package inventory is provenance, not a correctness requirement.
-PKG_LIST="$("$MICROMAMBA" list -p "$ENV_PREFIX" --json 2>/dev/null \
-            | python3 -c '
+#
+# Written to a file rather than captured into a shell variable, because the
+# lock-file writer below reads it with json.load instead of having it pasted
+# into its source text.
+PKG_JSON="$SMOKE_DIR/packages.json"
+"$MICROMAMBA" list -p "$ENV_PREFIX" --json 2>/dev/null \
+  | python3 -c '
 import json, sys
 keep = {"ncbi-amrfinderplus", "blast", "hmmer", "libcurl", "curl", "perl"}
 try:
@@ -301,53 +339,106 @@ try:
 except Exception as exc:
     print("[]")
     print(f"could not parse micromamba inventory: {exc}", file=sys.stderr)
-')"
+' > "$PKG_JSON" || echo "[]" > "$PKG_JSON"
 
 mkdir -p "$(dirname "$LOCK_OUT")"
-python3 - "$LOCK_OUT" <<PYEOF
-import json, os, platform, subprocess, sys
+
+# The heredoc delimiter is QUOTED, so bash expands nothing inside it and the
+# Python below is exactly what is written here. Every observed value reaches
+# Python through the environment instead.
+#
+# This is not hypothetical tidiness. These values are the output of other
+# programs -- `blastp -version`, `hmmsearch -h`, a database format file. A
+# single quote, backslash or newline in any of them would previously have
+# either crashed the lock-file write or, worse, produced a syntactically
+# valid lock file with the wrong contents. The lock file is this project's
+# record of what produced every annotation, so a quietly wrong one is the
+# most expensive kind of defect available here.
+LOCK_OUT="$LOCK_OUT" \
+OBSERVED_TOOL="$OBSERVED_TOOL" \
+ENV_PREFIX="$ENV_PREFIX" \
+OBSERVED_DB="$OBSERVED_DB" \
+DB_MAJOR="$DB_MAJOR" \
+DB_PATH="$DB_PATH" \
+DB_FORMAT="$DB_FORMAT" \
+DB_SOURCE="$NCBI_DB_BASE/$DB_MAJOR/$OBSERVED_DB/" \
+BLAST_VERSION="$BLAST_VERSION" \
+HMMER_VERSION="$HMMER_VERSION" \
+PKG_JSON="$PKG_JSON" \
+MICROMAMBA_VERSION="$MICROMAMBA_VERSION" \
+MICROMAMBA_SHA256="$MICROMAMBA_SHA256" \
+MICROMAMBA_URL="$MICROMAMBA_URL" \
+SMOKE_INPUT="$SMOKE_INPUT" \
+SMOKE_HITS="$SMOKE_HITS" \
+python3 - <<'PYEOF'
+import json, os, platform
 from datetime import datetime, timezone
 
+env = os.environ
+
+
+def distribution() -> str:
+    try:
+        with open("/etc/os-release", encoding="utf-8") as handle:
+            for line in handle:
+                if line.startswith("PRETTY_NAME="):
+                    return line.split("=", 1)[1].strip().strip('"')
+    except OSError:
+        pass
+    return "unknown"
+
+
+try:
+    with open(env["PKG_JSON"], encoding="utf-8") as handle:
+        packages = json.load(handle)
+except Exception:
+    packages = []
+
 lock = {
-    "_comment": "Machine-written record of what is installed. Compared against configs/amrfinder.yaml by scripts/06_setup_amrfinder.py. Do not edit by hand.",
+    "_comment": (
+        "Machine-written record of what is installed. Compared against "
+        "configs/amrfinder.yaml by scripts/06_setup_amrfinder.py. "
+        "Do not edit by hand."
+    ),
     "written_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     "platform": {
         "system": platform.system(),
         "release": platform.release(),
         "machine": platform.machine(),
-        "distribution": open("/etc/os-release").read().split("PRETTY_NAME=")[1].split("\n")[0].strip('"') if os.path.exists("/etc/os-release") else "unknown",
+        "distribution": distribution(),
     },
     "amrfinder": {
-        "version": "$OBSERVED_TOOL",
-        "env_prefix": "$ENV_PREFIX",
-        "executable": "$ENV_PREFIX/bin/amrfinder",
+        "version": env["OBSERVED_TOOL"],
+        "env_prefix": env["ENV_PREFIX"],
+        "executable": env["ENV_PREFIX"] + "/bin/amrfinder",
     },
     "database": {
-        "version": "$OBSERVED_DB",
-        "major": "$DB_MAJOR",
-        "path": "$DB_PATH",
-        "format_version": "$DB_FORMAT",
-        "source": "$NCBI_DB_BASE/$DB_MAJOR/$OBSERVED_DB/",
+        "version": env["OBSERVED_DB"],
+        "major": env["DB_MAJOR"],
+        "path": env["DB_PATH"],
+        "format_version": env["DB_FORMAT"],
+        "source": env["DB_SOURCE"],
     },
     "dependencies": {
-        "blast": "$BLAST_VERSION",
-        "hmmer": "$HMMER_VERSION",
-        "packages": json.loads('''$PKG_LIST'''),
+        "blast": env["BLAST_VERSION"],
+        "hmmer": env["HMMER_VERSION"],
+        "packages": packages,
     },
     "installer": {
-        "micromamba_version": "$MICROMAMBA_VERSION",
-        "micromamba_sha256": "$MICROMAMBA_SHA256",
-        "micromamba_source": "$MICROMAMBA_URL",
+        "micromamba_version": env["MICROMAMBA_VERSION"],
+        "micromamba_sha256": env["MICROMAMBA_SHA256"],
+        "micromamba_source": env["MICROMAMBA_URL"],
+        "micromamba_sha256_verified_before_execution": True,
     },
     "smoke_test": {
-        "reference_cds_in": int("$SMOKE_INPUT"),
-        "hits_on_amr_cds_subset": int("$SMOKE_HITS"),
+        "reference_cds_in": int(env["SMOKE_INPUT"]),
+        "hits_on_amr_cds_subset": int(env["SMOKE_HITS"]),
     },
 }
-with open(sys.argv[1], "w", encoding="utf-8", newline="\n") as fh:
-    json.dump(lock, fh, indent=2, sort_keys=False)
-    fh.write("\n")
-print("[setup] wrote " + sys.argv[1])
+with open(env["LOCK_OUT"], "w", encoding="utf-8", newline="\n") as handle:
+    json.dump(lock, handle, indent=2, sort_keys=False)
+    handle.write("\n")
+print("[setup] wrote " + env["LOCK_OUT"])
 PYEOF
 
 log "done"

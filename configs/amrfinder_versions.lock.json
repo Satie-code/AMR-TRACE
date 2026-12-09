@@ -1,6 +1,6 @@
 {
   "_comment": "Machine-written record of what is installed. Compared against configs/amrfinder.yaml by scripts/06_setup_amrfinder.py. Do not edit by hand.",
-  "written_utc": "2026-12-09T14:10:13Z",
+  "written_utc": "2026-12-09T14:58:09Z",
   "platform": {
     "system": "Linux",
     "release": "6.18.58.1-microsoft-standard-WSL2",
@@ -70,7 +70,8 @@
   "installer": {
     "micromamba_version": "2.10.0",
     "micromamba_sha256": "701f39c06f8e6a670a0e186c8479b9e5c0502a2f0cda6cef65d83bdd2875e8bd",
-    "micromamba_source": "https://github.com/mamba-org/micromamba-releases/releases/latest/download/micromamba-linux-64"
+    "micromamba_source": "https://github.com/mamba-org/micromamba-releases/releases/download/2.10.0-0/micromamba-linux-64",
+    "micromamba_sha256_verified_before_execution": true
   },
   "smoke_test": {
     "reference_cds_in": 60,

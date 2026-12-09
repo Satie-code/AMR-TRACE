@@ -58,6 +58,16 @@ if [[ "${1:-}" == "--worker" ]]; then
   accession="${1:?worker needs an accession}"
   genome="${2:?worker needs a genome path}"
 
+  # The accession becomes part of three output paths below. It originates in
+  # the AMR Portal's assembly_ID column, read over the network, so it is
+  # validated here as well as in scripts/07_run_amrfinder.py -- this script is
+  # meant to be driveable directly on the HPC, where that Python check is not
+  # in the loop.
+  if [[ ! "$accession" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$ || "$accession" == *".."* ]]; then
+    printf 'ERROR: refusing unsafe accession %q\n' "$accession" >&2
+    exit 1
+  fi
+
   : "${AMRT_ENV:?}" "${AMRT_DB:?}" "${AMRT_OUT:?}" "${AMRT_THREADS:?}" "${AMRT_ROWS:?}"
   export PATH="$AMRT_ENV/bin:$PATH"
   export CONDA_PREFIX="$AMRT_ENV"

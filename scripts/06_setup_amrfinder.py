@@ -140,6 +140,8 @@ def main() -> int:
     print("=" * 72)
     print(f"Declared : AMRFinderPlus {tool['version']}, "
           f"database {tool['database_major']}/{tool['database_version']}")
+    print(f"Installer: {tool['installer']['name']} "
+          f"{tool['installer']['version']} (checksum-pinned)")
 
     if not args.verify_only:
         try:
@@ -148,12 +150,15 @@ def main() -> int:
             print(f"\nERROR: {exc}", file=sys.stderr)
             return 2
 
+        installer = tool["installer"]
         script_args = [
             "--amrfinder-version", str(tool["version"]),
             "--db-major", str(tool["database_major"]),
             "--db-version", str(tool["database_version"]),
             "--wsl-root", str(tool["wsl_root"]),
             "--lock-out", to_wsl_path(lock_path),
+            "--installer-url", str(installer["url"]),
+            "--installer-sha256", str(installer["sha256"]),
         ]
         if args.force:
             script_args.append("--force")

@@ -218,8 +218,11 @@ coverage and identity rather than thresholding blindly.
 ### M3 outcome (2026-12-09) — done
 
 **Installation.** AMRFinderPlus **4.0.23** with database **4.0 / 2025-07-16.1**, BLAST 2.17.0+,
-HMMER 3.4, installed via micromamba (a 19 MB static binary, not a full conda distribution)
-under `~/amrtrace` in WSL2. `configs/amrfinder.yaml` declares the versions;
+HMMER 3.4, installed via micromamba 2.10.0-0 (a 19 MB static binary, not a full conda
+distribution) under `~/amrtrace` in WSL2. The installer itself is pinned by version **and**
+verified against a recorded SHA-256 before it is made executable — an install step that fetches
+`latest` is not pinned, and a milestone built on one is not reproducible.
+`configs/amrfinder.yaml` declares the versions;
 `configs/amrfinder_versions.lock.json` records what is actually installed, including package
 checksums, and `scripts/06_setup_amrfinder.py` refuses to proceed unless the two agree.
 

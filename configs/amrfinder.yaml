@@ -63,6 +63,27 @@ tool:
   # boundary is slow enough to dominate runtime.
   wsl_root: "~/amrtrace"
 
+  # The package manager used to install the above. Pinned by version and by
+  # checksum, for the same reason AMRFinderPlus is: an installation step that
+  # fetches "latest" is not pinned, and a milestone built on it is not
+  # reproducible. The earlier version of the setup script downloaded
+  # .../releases/latest/..., which would silently change under us.
+  #
+  # The digest below is the one micromamba-releases publishes alongside the
+  # 2.10.0-0 artefact, and it matches the binary already installed here. The
+  # setup script verifies the download against it and refuses to make the
+  # file executable on a mismatch.
+  #
+  # Honest about what this does and does not give: pinning prevents a future
+  # substitution and makes a tampered or truncated download fail loudly. It
+  # does not independently attest the original artefact, since the digest was
+  # obtained over the same channel as the file.
+  installer:
+    name: micromamba
+    version: "2.10.0-0"
+    url: "https://github.com/mamba-org/micromamba-releases/releases/download/2.10.0-0/micromamba-linux-64"
+    sha256: "701f39c06f8e6a670a0e186c8479b9e5c0502a2f0cda6cef65d83bdd2875e8bd"
+
 run:
   # Point mutations are only called when an organism is supplied, and the
   # pinned database ships AMR_DNA-Escherichia.fa for exactly this purpose.

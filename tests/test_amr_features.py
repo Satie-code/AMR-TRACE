@@ -31,6 +31,7 @@ from __future__ import annotations
 import gzip
 import importlib.util
 import json
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -173,6 +174,76 @@ def test_a_missing_lock_file_is_a_problem_not_a_pass(cfg, tmp_path):
     setup = load_module("06_setup_amrfinder.py")
     problems = setup.verify_lock(cfg, tmp_path / "absent.json")
     assert problems, "an absent lock file must not verify successfully"
+
+
+def test_installer_is_pinned_by_version_and_checksum(cfg):
+    """An install step that fetches 'latest' is not pinned, and a milestone
+    built on it is not reproducible. The URL must name an exact release and
+    the expected digest must be recorded."""
+    installer = cfg["tool"]["installer"]
+    assert installer["url"].startswith("https://")
+    assert "/latest/" not in installer["url"], "the installer URL must name an exact release"
+    assert str(installer["version"]) in installer["url"]
+    assert re.fullmatch(r"[0-9a-f]{64}", str(installer["sha256"])), "sha256 must be 64 hex chars"
+
+
+def test_lock_file_records_that_the_installer_was_verified(lock, cfg):
+    recorded = lock.get("installer", {})
+    assert recorded.get("micromamba_sha256") == str(cfg["tool"]["installer"]["sha256"])
+    assert recorded.get("micromamba_sha256_verified_before_execution") is True
+    assert "/latest/" not in str(recorded.get("micromamba_source", ""))
+
+
+def test_lock_file_is_valid_json_with_the_expected_shape(lock):
+    """The lock file is written by a shell script. It used to be produced by
+    an unquoted heredoc that pasted tool output into Python source, where a
+    quote or backslash in a version string could have produced a syntactically
+    valid file with wrong contents. Check the shape explicitly."""
+    for section in ("platform", "amrfinder", "database", "dependencies", "installer", "smoke_test"):
+        assert section in lock, section
+    assert isinstance(lock["dependencies"]["packages"], list)
+    assert lock["dependencies"]["packages"], "no package inventory was recorded"
+    for package in lock["dependencies"]["packages"]:
+        assert {"name", "version", "build"} <= set(package)
+    # Values that came from other programs' output must have survived intact.
+    assert lock["dependencies"]["blast"].startswith("blastp")
+    assert "HMMER" in lock["dependencies"]["hmmer"]
+
+
+# --------------------------------------------------------------------------
+# Accession safety
+# --------------------------------------------------------------------------
+def test_unsafe_accessions_are_rejected():
+    """Accessions become output filenames and originate in the AMR Portal's
+    assembly_ID column, read over the network. A value containing a path
+    separator would write outside the output directory."""
+    runner = load_module("07_run_amrfinder.py")
+    unsafe = [
+        "../../etc/passwd",
+        "a/b",
+        "..",
+        ".",
+        "with space",
+        "",
+        "GCA_001.1; rm -rf /",
+        "-starts-with-dash",
+        "x" * 100,
+        "tab\there",
+        "newline\nhere",
+    ]
+    flagged = runner.validate_accessions(unsafe)
+    assert set(flagged) == set(unsafe), (
+        f"these unsafe accessions were not flagged: {set(unsafe) - set(flagged)}"
+    )
+
+
+def test_real_accessions_are_accepted(pilot):
+    """The validation must not be so strict that it rejects the cohort."""
+    runner = load_module("07_run_amrfinder.py")
+    assert runner.validate_accessions(pilot["assembly_id"].tolist()) == []
+    assert runner.validate_accessions(
+        ["GCA_001284865.1", "GCF_000005845.2", "GCA_049354845.1"]
+    ) == []
 
 
 # --------------------------------------------------------------------------
