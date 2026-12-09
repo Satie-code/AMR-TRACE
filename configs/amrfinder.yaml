@@ -186,7 +186,22 @@ features:
 
 outputs:
   version_lock: configs/amrfinder_versions.lock.json
+
+  # The run's control files: the ledger, the recorded parameters, the genome
+  # list and the per-genome logs.
   raw_dir: data/interim/amrfinder
+
+  # Per-genome annotation TSVs, in a directory of their own.
+  #
+  # They used to sit beside the control files, which meant a genome named
+  # "run_ledger" would have written run_ledger.tsv over the run ledger. No
+  # portal accession looks like that -- all 8,172 match GC[AF]_#########.# --
+  # so it was not reachable from real data. It is separated anyway, because a
+  # directory holding only per-genome outputs removes the whole collision
+  # class, whereas a list of reserved names has to be kept in step with every
+  # control file added later. It also makes a glob over this directory safe,
+  # which a glob over the old layout was not.
+  annotations_dir: data/interim/amrfinder/genomes
   qc_table: data/interim/assembly_qc.csv
   qc_audit: data/interim/assembly_qc_audit.txt
   features_long: data/interim/amrfinder_hits_long.csv

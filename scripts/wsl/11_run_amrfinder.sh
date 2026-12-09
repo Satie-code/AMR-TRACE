@@ -63,16 +63,22 @@ if [[ "${1:-}" == "--worker" ]]; then
   # validated here as well as in scripts/07_run_amrfinder.py -- this script is
   # meant to be driveable directly on the HPC, where that Python check is not
   # in the loop.
-  if [[ ! "$accession" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$ || "$accession" == *".."* ]]; then
-    printf 'ERROR: refusing unsafe accession %q\n' "$accession" >&2
+  #
+  # The NCBI assembly accession shape exactly, matching the Python check. All
+  # 8,172 accessions in the cohort satisfy it.
+  if [[ ! "$accession" =~ ^GC[AF]_[0-9]{9}\.[0-9]+$ ]]; then
+    printf 'ERROR: refusing malformed accession %q (expected e.g. GCA_001284865.1)\n' \
+      "$accession" >&2
     exit 1
   fi
 
-  : "${AMRT_ENV:?}" "${AMRT_DB:?}" "${AMRT_OUT:?}" "${AMRT_THREADS:?}" "${AMRT_ROWS:?}"
+  : "${AMRT_ENV:?}" "${AMRT_DB:?}" "${AMRT_OUT:?}" "${AMRT_ANNO:?}" "${AMRT_THREADS:?}" "${AMRT_ROWS:?}"
   export PATH="$AMRT_ENV/bin:$PATH"
   export CONDA_PREFIX="$AMRT_ENV"
 
-  out_tsv="$AMRT_OUT/$accession.tsv"
+  # Per-genome output goes in its own directory, which holds nothing else, so
+  # it cannot collide with the run's ledger, parameters or genome list.
+  out_tsv="$AMRT_ANNO/$accession.tsv"
   out_log="$AMRT_OUT/logs/$accession.log"
   row="$AMRT_ROWS/$accession.row"
   work="$(mktemp -d)"
@@ -140,6 +146,7 @@ ENV_PREFIX=""
 DB_PATH=""
 GENOME_LIST=""
 OUT_DIR=""
+ANNOTATION_DIR=""
 ORGANISM=""
 THREADS=4
 JOBS=3
@@ -157,6 +164,7 @@ while [[ $# -gt 0 ]]; do
     --db)           DB_PATH="${2:-}";      shift 2 ;;
     --genome-list)  GENOME_LIST="${2:-}";  shift 2 ;;
     --out-dir)      OUT_DIR="${2:-}";      shift 2 ;;
+    --annotation-dir) ANNOTATION_DIR="${2:-}"; shift 2 ;;
     --organism)     ORGANISM="${2:-}";     shift 2 ;;
     --threads)      THREADS="${2:-}";      shift 2 ;;
     --jobs)         JOBS="${2:-}";         shift 2 ;;
@@ -172,6 +180,8 @@ done
 [[ -n "$DB_PATH"     ]] || die "--db is required"
 [[ -n "$GENOME_LIST" ]] || die "--genome-list is required"
 [[ -n "$OUT_DIR"     ]] || die "--out-dir is required"
+# Default rather than require, so the script stays usable by hand on the HPC.
+[[ -n "$ANNOTATION_DIR" ]] || ANNOTATION_DIR="$OUT_DIR/genomes"
 [[ -x "$ENV_PREFIX/bin/amrfinder" ]] || die "no amrfinder at $ENV_PREFIX/bin/amrfinder; run 10_setup_amrfinder.sh first"
 [[ -f "$DB_PATH/AMRProt.fa" ]] || die "no database at $DB_PATH; run 10_setup_amrfinder.sh first"
 [[ -s "$GENOME_LIST" ]] || die "genome list $GENOME_LIST is missing or empty"
@@ -184,7 +194,12 @@ if [[ -n "$COVERAGE_MIN" ]]; then
   [[ "$COVERAGE_MIN" =~ ^[0-9]+(\.[0-9]+)?$ ]] || die "--coverage-min must be numeric, got '$COVERAGE_MIN'"
 fi
 
-mkdir -p "$OUT_DIR" "$OUT_DIR/logs"
+mkdir -p "$OUT_DIR" "$OUT_DIR/logs" "$ANNOTATION_DIR"
+case "$ANNOTATION_DIR" in
+  "$OUT_DIR") die "--annotation-dir must not be the same directory as --out-dir:
+       per-genome outputs are kept apart from the run's control files so that
+       an accession cannot overwrite the ledger, parameters or genome list." ;;
+esac
 
 CORES="$(nproc)"
 if (( THREADS * JOBS > CORES )); then
@@ -201,7 +216,7 @@ skipped=0
 while IFS=$'\t' read -r accession genome || [[ -n "${accession:-}" ]]; do
   [[ -n "${accession:-}" ]] || continue
   total=$((total + 1))
-  if [[ "$FORCE" -eq 0 && -s "$OUT_DIR/$accession.tsv" ]]; then
+  if [[ "$FORCE" -eq 0 && -s "$ANNOTATION_DIR/$accession.tsv" ]]; then
     skipped=$((skipped + 1))
     continue
   fi
@@ -225,6 +240,7 @@ log "parallelism     : $JOBS jobs x $THREADS threads on $CORES cores"
   printf 'jobs\t%s\n' "$JOBS"
   printf 'ident_min\t%s\n' "${IDENT_MIN:-default}"
   printf 'coverage_min\t%s\n' "${COVERAGE_MIN:-default}"
+  printf 'annotation_dir\t%s\n' "$ANNOTATION_DIR"
   printf 'genomes_in_list\t%s\n' "$total"
   printf 'queued_this_run\t%s\n' "$queued"
 } > "$OUT_DIR/run_parameters.tsv"
@@ -233,6 +249,7 @@ if [[ "$queued" -gt 0 ]]; then
   export AMRT_ENV="$ENV_PREFIX"
   export AMRT_DB="$DB_PATH"
   export AMRT_OUT="$OUT_DIR"
+  export AMRT_ANNO="$ANNOTATION_DIR"
   export AMRT_THREADS="$THREADS"
   export AMRT_ORGANISM="$ORGANISM"
   export AMRT_PLUS="$PLUS"

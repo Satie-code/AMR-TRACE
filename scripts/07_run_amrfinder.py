@@ -62,20 +62,25 @@ MANIFESTS = {
 # directory, and one containing whitespace would be split into two arguments
 # by the shell runner.
 #
-# NCBI assembly accessions look like GCA_001284865.1 or GCF_000005845.2. The
-# pattern below is deliberately a little wider than that, so a legitimate
-# format change does not fail, while still excluding every path-significant
-# character.
-SAFE_ACCESSION = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$")
+# The NCBI assembly accession shape, required exactly: GCA_001284865.1 or
+# GCF_000005845.2. Checked against the whole cohort -- all 8,172 accessions in
+# cohort.csv match -- so nothing legitimate is excluded by being strict here.
+#
+# An earlier version allowed any filename-safe string, on the reasoning that a
+# future format change should not break the pipeline. That is the wrong
+# trade-off for this project: if NCBI's accession format changes, stopping
+# with a clear message is better than annotating 8,170 genomes into filenames
+# nobody expected. Being strict also removes any possibility of an accession
+# colliding with a control filename.
+SAFE_ACCESSION = re.compile(r"^GC[AF]_[0-9]{9}\.[0-9]+$")
 
 
 def validate_accessions(accessions: list[str]) -> list[str]:
-    """Return the accessions that are unsafe to use in a filename."""
+    """Return the accessions that are not well-formed NCBI assembly accessions."""
     return [
         accession
         for accession in accessions
         if not SAFE_ACCESSION.fullmatch(str(accession))
-        or ".." in str(accession)
     ]
 
 
@@ -122,23 +127,25 @@ def main() -> int:
     if unsafe:
         print(
             f"ERROR: {len(unsafe)} accession(s) in "
-            f"{manifest_path.relative_to(PROJECT_ROOT)} are not safe to use as "
-            "filenames:",
+            f"{manifest_path.relative_to(PROJECT_ROOT)} are not well-formed NCBI "
+            "assembly accessions:",
             file=sys.stderr,
         )
         for accession in unsafe[:10]:
             print(f"  {accession!r}", file=sys.stderr)
         print(
-            "\nThese values come from the AMR Portal's assembly_ID column, read\n"
-            "over the network. An accession containing a path separator or '..'\n"
-            "would write output outside the intended directory. Fix the cohort\n"
-            "before annotating.",
+            "\nExpected the shape GCA_001284865.1 or GCF_000005845.2.\n"
+            "These values come from the AMR Portal's assembly_ID column, read over\n"
+            "the network, and they are used to build output filenames. Fix the\n"
+            "cohort before annotating rather than relaxing this check.",
             file=sys.stderr,
         )
         return 2
 
     out_dir = PROJECT_ROOT / cfg["outputs"]["raw_dir"]
+    annotations_dir = PROJECT_ROOT / cfg["outputs"]["annotations_dir"]
     out_dir.mkdir(parents=True, exist_ok=True)
+    annotations_dir.mkdir(parents=True, exist_ok=True)
 
     # Build the accession -> genome path list, in WSL path form.
     rows: list[tuple[str, str]] = []
@@ -173,6 +180,7 @@ def main() -> int:
         "--db", lock["database"]["path"],
         "--genome-list", to_wsl_path(list_path),
         "--out-dir", to_wsl_path(out_dir),
+        "--annotation-dir", to_wsl_path(annotations_dir),
         "--threads", str(threads),
         "--jobs", str(jobs),
     ]
@@ -230,7 +238,9 @@ def main() -> int:
     ledger["seconds"] = pd.to_numeric(ledger["seconds"], errors="coerce")
 
     expected = {accession for accession, _ in rows}
-    produced = {path.stem for path in out_dir.glob("*.tsv") if path.stem in expected}
+    # Safe to glob now: this directory holds per-genome outputs and nothing
+    # else. The control files live one level up.
+    produced = {path.stem for path in annotations_dir.glob("*.tsv")} & expected
     no_output = sorted(expected - produced)
     failed = ledger[ledger["status"] != "ok"]
 

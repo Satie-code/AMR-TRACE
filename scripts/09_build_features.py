@@ -236,7 +236,7 @@ def main() -> int:
     with CONFIG_PATH.open(encoding="utf-8") as handle:
         cfg = yaml.safe_load(handle)
 
-    raw_dir = PROJECT_ROOT / cfg["outputs"]["raw_dir"]
+    raw_dir = PROJECT_ROOT / cfg["outputs"]["annotations_dir"]
     qc_path = PROJECT_ROOT / cfg["outputs"]["qc_table"]
     lock_path = PROJECT_ROOT / cfg["outputs"]["version_lock"]
 

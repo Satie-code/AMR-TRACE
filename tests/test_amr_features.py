@@ -344,7 +344,7 @@ def test_qc_failures_record_a_reason(qc):
 # The annotation run
 # --------------------------------------------------------------------------
 def test_every_pilot_genome_produced_an_annotation(cfg, pilot):
-    raw_dir = PROJECT_ROOT / cfg["outputs"]["raw_dir"]
+    raw_dir = PROJECT_ROOT / cfg["outputs"]["annotations_dir"]
     if not raw_dir.exists():
         pytest.skip("no annotations; run scripts/07_run_amrfinder.py")
     missing = [
@@ -353,6 +353,51 @@ def test_every_pilot_genome_produced_an_annotation(cfg, pilot):
         if not (raw_dir / f"{accession}.tsv").exists()
     ]
     assert not missing, f"no annotation output for {missing[:5]}"
+
+
+def test_annotations_are_kept_apart_from_the_runs_control_files(cfg):
+    """Per-genome outputs and the run's control files must not share a
+    directory. When they did, an accession named "run_ledger" would have
+    written run_ledger.tsv over the ledger. Separating them removes the
+    collision class instead of maintaining a list of reserved names."""
+    control_dir = PROJECT_ROOT / cfg["outputs"]["raw_dir"]
+    annotations_dir = PROJECT_ROOT / cfg["outputs"]["annotations_dir"]
+    if not annotations_dir.exists():
+        pytest.skip("no annotations")
+
+    assert annotations_dir != control_dir
+    assert control_dir in annotations_dir.parents or annotations_dir.is_relative_to(control_dir)
+
+    # Nothing in the annotations directory may be anything but a per-genome file.
+    strays = [
+        path.name
+        for path in annotations_dir.iterdir()
+        if not (path.is_file() and path.suffix == ".tsv"
+                and re.fullmatch(r"GC[AF]_[0-9]{9}\.[0-9]+", path.stem))
+    ]
+    assert not strays, f"non-genome entries in the annotations directory: {strays}"
+
+    # And no per-genome file may be left beside the control files.
+    leftovers = [
+        path.name
+        for path in control_dir.iterdir()
+        if path.is_file() and re.fullmatch(r"GC[AF]_[0-9]{9}\.[0-9]+", path.stem)
+    ]
+    assert not leftovers, f"per-genome output still beside control files: {leftovers}"
+
+
+def test_an_accession_cannot_collide_with_a_control_filename():
+    """Even with the directories separated, the accession pattern should not
+    admit a value that looks like one of the run's control files."""
+    runner = load_module("07_run_amrfinder.py")
+    control_names = [
+        "run_ledger",
+        "run_parameters",
+        "genome_list_pilot",
+        "genome_list_full",
+        "logs",
+    ]
+    assert set(runner.validate_accessions(control_names)) == set(control_names)
 
 
 def test_run_ledger_reports_every_genome_as_ok(cfg, pilot):
@@ -371,7 +416,7 @@ def test_annotation_output_has_the_columns_the_parser_expects(cfg, pilot):
     """A silent AMRFinderPlus output-format change would otherwise surface as
     a feature matrix with missing columns rather than as an error."""
     builder = load_module("09_build_features.py")
-    raw_dir = PROJECT_ROOT / cfg["outputs"]["raw_dir"]
+    raw_dir = PROJECT_ROOT / cfg["outputs"]["annotations_dir"]
     path = raw_dir / f"{pilot['assembly_id'].iloc[0]}.tsv"
     if not path.exists():
         pytest.skip("no annotations")
@@ -384,7 +429,7 @@ def test_empty_annotation_is_distinguished_from_a_failed_one(cfg, tmp_path):
     """A genome with no AMR genes and a genome whose run crashed must not end
     up looking the same. The first is a result; the second is missing data."""
     builder = load_module("09_build_features.py")
-    raw_dir = PROJECT_ROOT / cfg["outputs"]["raw_dir"]
+    raw_dir = PROJECT_ROOT / cfg["outputs"]["annotations_dir"]
     real = next(raw_dir.glob("GCA_*.tsv"), None)
     if real is None:
         pytest.skip("no annotations")
