@@ -1,0 +1,16 @@
+AMR-TRACE COHORT AUDIT
+========================================
+Organism: Escherichia coli
+Antibiotic: tetracycline
+Eligible assembly records: 3917
+Unique BioSample IDs: 3917
+Unique assembly IDs: 3917
+Resistant: 3217
+Susceptible: 700
+Samples linked to multiple assemblies: 0
+
+IMPORTANT:
+- These are phenotype records linked to assemblies.
+- Genome download and quality checks have not yet occurred.
+- Cohort independence and genomic relatedness remain to be assessed.
+- This cohort is provisional until reconciled with the earlier audit.

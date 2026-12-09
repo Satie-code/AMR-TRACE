@@ -1,0 +1,26 @@
+# Python environment
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Large datasets
+data/raw/
+data/interim/
+data/processed/
+
+# Generated outputs
+results/logs/
+results/tables/
+results/figures/
+
+# Credentials
+.env
+*.pem
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+
+# Large binary tools (download separately; see README)
+tools/

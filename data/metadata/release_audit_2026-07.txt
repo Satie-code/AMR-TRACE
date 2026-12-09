@@ -1,0 +1,103 @@
+AMR-TRACE release audit | AMR Portal 2026-07 | E. coli + tetracycline
+========================================================================
+
+##### Q1. Reconciling 3,918 (R/S audit) vs 3,917 (cohort) #####
+
+=== MERGED: label combinations per (sample, assembly) ===
+               labels    n
+            resistant 3217
+          susceptible  700
+         intermediate   32
+resistant+susceptible    1
+
+=== MERGED: conflicting R+S record(s) dropped by 01_build_cohort.py ===
+BioSample_ID     assembly_ID resistance_phenotype ast_standard laboratory_typing_method measurement_sign measurement measurement_units database
+SAMEA4652178 GCA_018317325.1            resistant         CLSI           disk diffusion              NaN         NaN               NaN   PATRIC
+SAMEA4652178 GCA_018317325.1          susceptible       EUCAST           broth dilution               <=           4              mg/L   PATRIC
+
+##### Q2. Cohort source: phenotype.parquet vs merged #####
+
+=== PHENOTYPE table: label combinations per (sample, assembly) ===
+               labels    n
+          susceptible 4881
+            resistant 3291
+                  NaN 2002
+         intermediate   45
+resistant+susceptible    3
+
+=== PHENOTYPE: samples linked to >1 assembly, assemblies linked to >1 sample ===
+ samples_multi_assembly  assemblies_multi_sample
+                      0                        0
+
+=== Share of PHENOTYPE R/S isolates that appear in MERGED ===
+     labels  phenotype_isolates  in_merged  pct_in_merged
+  resistant                3291       3196           97.1
+susceptible                4881        698           14.3
+
+=== PHENOTYPE R/S: AST standard x typing method (isolates) ===
+ast_standard         method    R    S
+        CLSI broth dilution 1349 2428
+      <null> broth dilution 1282 1454
+      EUCAST broth dilution  433  318
+      <null>         <null>  124  616
+        CLSI disk diffusion   62   23
+          EU broth dilution   19   22
+      EUCAST disk diffusion   19    9
+        CLSI         <null>    4   20
+      <null> disk diffusion   17    0
+         SFM disk diffusion    2    0
+        CLSI         E-test    1    0
+
+##### Q3. Genotype coverage and rule-based baseline (EXPLORATORY) #####
+
+=== GENOTYPE (E. coli): annotation pipeline version / mode ===
+annotation_tool_version annotation_tool_mode  assemblies
+                  1.5.0                 Fast       13497
+                  1.6.0                 Full       10047
+
+=== Isolates with no AMRFinderPlus rows in genotype table ===
+     labels  n
+  resistant 16
+susceptible 19
+
+=== Rule 'acquired tet gene present -> R' vs phenotype (processed genomes) ===
+     labels  acquired_tet    n
+  resistant         False   85
+  resistant          True 3190
+susceptible         False 4796
+susceptible          True   66
+TP=3190 FN=85 TN=4796 FP=66 | sensitivity=0.9740 specificity=0.9864 balanced_accuracy=0.9802
+Discordant isolates: 151 of 8137 (1.86%)
+
+=== marR_S3N carriage by phenotype (processed genomes) ===
+     labels  marR_S3N    n
+  resistant     False 3114
+  resistant      True  161
+susceptible     False 4247
+susceptible      True  615
+
+=== MERGED cohort: susceptible isolates by tetracycline-linked element ===
+amr_element_symbol  susceptible_isolates
+          marR_S3N                   616
+            tet(B)                    28
+            tet(A)                    22
+         soxS_A12S                    12
+            tet(C)                    11
+            tet(M)                     9
+        soxR_G121D                     4
+         soxR_R20H                     1
+            tet(D)                     1
+         marR_R77C                     1
+
+=== Resistance prevalence by phenotype source database (top 10) ===
+                                               db    n  pct_R
+                                 NCBI_antibiogram 4134   38.2
+                           NCBI_antibiogram;NDARO 2684   45.6
+                                            NARMS  684   16.8
+                                           PATRIC  324   64.2
+                                       COMPARE_ML  136   25.7
+                    NCBI_antibiogram;NDARO;PATRIC   88   92.0
+NCBI_antibiogram;NDARO;PATRIC;CABBAGE_PubMed_data   40    2.5
+  CDC;NCBI_antibiogram;PATRIC;CABBAGE_PubMed_data   34   73.5
+                              CABBAGE_PubMed_data   19    5.3
+                          NCBI_antibiogram;PATRIC   15   80.0
