@@ -294,7 +294,19 @@ outputs:
   # The portal's raw genotype rows for the manifest, saved by script 10 so
   # that script 11 can run the portal-features variant without re-querying
   # the network. One network boundary, in one script.
-  portal_genotype: data/interim/portal_genotype_pilot.csv
+  #
+  # {manifest} is substituted by the script. It is in the filename because
+  # script 10 accepts --manifest full, which would otherwise overwrite the
+  # pilot's cache with 8,172 assemblies' rows under a name saying "pilot".
+  #
+  # The sidecar records which portal release the cache came from and a digest
+  # of it. Script 11 refuses to use the cache unless both match, the same
+  # declared-versus-observed gate that M3 applies to the AMRFinderPlus
+  # database. Without it, a cache from an older release would be compared
+  # against current annotations and the mismatch attributed to annotation
+  # quality.
+  portal_genotype: data/interim/portal_genotype_{manifest}.csv
+  portal_provenance: data/interim/portal_genotype_{manifest}.provenance.json
   portal_comparison: results/tables/portal_vs_ours_pilot.csv
   portal_audit: results/tables/portal_vs_ours_pilot_audit.txt
   baseline_predictions: results/tables/rule_baseline_pilot.csv

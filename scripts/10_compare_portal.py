@@ -40,6 +40,9 @@ Usage (PowerShell, from the project root):
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
+import re
 import sys
 from pathlib import Path
 
@@ -47,6 +50,23 @@ import duckdb
 import pandas as pd
 import yaml
 from scipy import stats
+
+# Columns script 11 selects on by name, plus the identifiers and the mode
+# fields the audit reports. Asserted after the remote query.
+EXPECTED_PORTAL_COLUMNS = {
+    "assembly_id",
+    "element_symbol",
+    "element_type",
+    "element_subtype",
+    "drug_subclass",
+}
+
+# Gene symbols, methods and accessions as the catalogue writes them:
+# alphanumerics, underscore, dot, parentheses, hyphen, slash, apostrophe
+# (aac(6')-Ib), comma, plus and space. Deliberately a closed set -- anything
+# else stops the run rather than being rewritten, so a leading "=" is reported
+# instead of silently quoted into a different gene symbol.
+SAFE_PORTAL_VALUE = re.compile(r"[A-Za-z0-9_.()\-/',+ ]*")
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = PROJECT_ROOT / "configs" / "amrfinder.yaml"
@@ -154,12 +174,78 @@ def main() -> int:
 
     # Saved so that downstream scripts -- script 11's portal-features variant
     # in particular -- can use the portal's calls without re-querying the
-    # network. Keeping the one network boundary in one script also means a
-    # later run cannot silently pick up a different portal release.
-    portal_path = PROJECT_ROOT / cfg["outputs"]["portal_genotype"]
+    # network, keeping the one network boundary in one script.
+    #
+    # An earlier version of this comment claimed that writing the cache here
+    # meant "a later run cannot silently pick up a different portal release".
+    # That was not true: nothing recorded which release the cache came from,
+    # so a stale file would have been read without complaint and any
+    # difference blamed on annotation quality. The sidecar below is what
+    # actually makes the claim hold, and script 11 verifies it.
+    portal_path = PROJECT_ROOT / cfg["outputs"]["portal_genotype"].format(
+        manifest=args.manifest
+    )
+    provenance_path = PROJECT_ROOT / cfg["outputs"]["portal_provenance"].format(
+        manifest=args.manifest
+    )
+
+    # These rows crossed a network boundary, and script 11 selects on four of
+    # these columns by name. An unexpected shape has to stop the pipeline
+    # here, where it is one clear error, rather than become a silently empty
+    # filter there.
+    missing = EXPECTED_PORTAL_COLUMNS - set(portal.columns)
+    if missing:
+        print(
+            f"ERROR: the portal returned no {sorted(missing)} column(s).\n"
+            "The genotype table's schema has changed; check the release notes "
+            "before trusting any comparison built on it.",
+            file=sys.stderr,
+        )
+        return 2
+
+    # Values are validated rather than escaped. Escaping a leading '=' or '-'
+    # for spreadsheet safety would rewrite the value, and a gene symbol that
+    # arrives at script 11 as "'=tet(A)" is a different gene from "tet(A)" --
+    # a data-integrity bug traded for a spreadsheet one. Refusing loudly keeps
+    # the data exactly as the portal published it.
+    offending = {}
+    for column in sorted(EXPECTED_PORTAL_COLUMNS):
+        values = portal[column].dropna().astype(str)
+        rejected = sorted(set(values[~values.str.fullmatch(SAFE_PORTAL_VALUE)]))
+        if rejected:
+            offending[column] = rejected[:5]
+    if offending:
+        print(
+            "ERROR: the portal returned values outside the expected character "
+            f"set:\n  {offending}\n"
+            "These are written to CSV and read back by script 11. Inspect them "
+            "before widening SAFE_PORTAL_VALUE.",
+            file=sys.stderr,
+        )
+        return 2
+
     portal_path.parent.mkdir(parents=True, exist_ok=True)
     portal.sort_values(["assembly_id", "element_symbol"]).to_csv(
         portal_path, index=False, lineterminator="\n"
+    )
+    provenance_path.write_text(
+        json.dumps(
+            {
+                "release": cohort_cfg["source"]["release"],
+                "base_url": cohort_cfg["source"]["base_url"],
+                "table": cohort_cfg["source"]["table"],
+                "manifest": args.manifest,
+                "n_rows": int(len(portal)),
+                "n_assemblies": int(portal["assembly_id"].nunique()),
+                "columns": sorted(portal.columns),
+                "sha256": hashlib.sha256(portal_path.read_bytes()).hexdigest(),
+                "written_by": Path(__file__).name,
+            },
+            indent=2,
+            sort_keys=True,
+        )
+        + "\n",
+        encoding="utf-8",
     )
 
     absent = sorted(set(accessions) - set(portal["assembly_id"]))
