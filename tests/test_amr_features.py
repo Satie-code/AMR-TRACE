@@ -619,3 +619,195 @@ def test_assemblies_absent_from_the_portal_are_still_annotated(comparison):
         "assemblies missing from the portal produced no annotations of our own, "
         "which would defeat the purpose of annotating independently"
     )
+
+
+# --------------------------------------------------------------------------
+# M4: the rule-based baseline
+# --------------------------------------------------------------------------
+def test_wilson_interval_matches_an_independent_implementation():
+    """Checked against scipy's own Wilson interval rather than against the
+    same formula written twice, which would only prove it is self-consistent."""
+    from scipy import stats
+
+    baseline = load_module("11_rule_baseline.py")
+    z = float(stats.norm.ppf(0.975))
+    for successes, total in [(41, 42), (52, 53), (1, 10), (0, 7), (7, 7), (19, 20)]:
+        mine = baseline.wilson(successes, total, z)
+        theirs = stats.binomtest(successes, total).proportion_ci(
+            method="wilson", confidence_level=0.95
+        )
+        assert mine[0] == pytest.approx(theirs.low, abs=1e-9)
+        assert mine[1] == pytest.approx(theirs.high, abs=1e-9)
+
+
+def test_wilson_does_not_claim_certainty_at_the_boundary():
+    """Why Wilson rather than Wald: at k == n the Wald interval collapses to
+    [1, 1] and asserts a certainty 42 isolates cannot support."""
+    baseline = load_module("11_rule_baseline.py")
+    low, high = baseline.wilson(42, 42, 1.96)
+    assert high == 1.0
+    assert low < 1.0, "an interval of zero width at the boundary is the bug Wilson avoids"
+    assert low > 0.9, "but it should still be a tight interval for 42/42"
+
+
+def test_confusion_matrix_partitions_the_isolates():
+    baseline = load_module("11_rule_baseline.py")
+    truth = pd.Series(["resistant"] * 6 + ["susceptible"] * 4)
+    predicted = pd.Series(["resistant"] * 5 + ["susceptible"] * 3 + ["resistant"] * 2)
+    result = baseline.evaluate(truth, predicted, 0.95, 42)
+    assert result["tp"] + result["fn"] + result["tn"] + result["fp"] == len(truth)
+    assert result["n"] == len(truth)
+    assert result["discordant"] == result["fp"] + result["fn"]
+
+
+def test_balanced_accuracy_is_the_mean_of_sensitivity_and_specificity():
+    """Stated in the audit as the reason no separate AUROC is reported."""
+    baseline = load_module("11_rule_baseline.py")
+    truth = pd.Series(["resistant"] * 7 + ["susceptible"] * 9)
+    predicted = pd.Series(["resistant"] * 6 + ["susceptible"] * 8 + ["resistant"] * 2)
+    result = baseline.evaluate(truth, predicted, 0.95, 42)
+    assert result["balanced_accuracy"] == pytest.approx(
+        (result["sensitivity"] + result["specificity"]) / 2
+    )
+
+
+def test_bootstrap_interval_is_reproducible():
+    baseline = load_module("11_rule_baseline.py")
+    first = baseline.balanced_accuracy_interval(41, 1, 52, 1, 0.95, 42)
+    again = baseline.balanced_accuracy_interval(41, 1, 52, 1, 0.95, 42)
+    assert first == again, "the same seed must give the same interval"
+    assert first[0] <= 0.9787 <= first[1]
+
+    # Not asserted: that a different seed gives a different interval. At this
+    # confusion matrix a resampled sensitivity can only be a multiple of 1/42,
+    # so the 2.5th and 97.5th percentiles land on the same two values whatever
+    # the seed. That is the estimator being coarse, not the seed being ignored.
+    # What is worth asserting is that the interval responds to the data and
+    # widens as the counts get smaller.
+    wide = baseline.balanced_accuracy_interval(8, 2, 8, 2, 0.95, 42)
+    assert (wide[1] - wide[0]) > (first[1] - first[0]), (
+        "20 isolates should give a wider interval than 95"
+    )
+
+
+def test_rule_selects_genes_by_catalogue_subclass_not_a_hardcoded_list(cfg):
+    """The rule must not contain a list of gene symbols. A determinant that is
+    new to the catalogue has to be caught without editing the script."""
+    baseline = load_module("11_rule_baseline.py")
+    source = (PROJECT_ROOT / "scripts" / "11_rule_baseline.py").read_text(encoding="utf-8")
+    for symbol in ["tet(A)", "tet(B)", "tet(M)"]:
+        assert symbol not in source, f"{symbol} is hard-coded in the baseline script"
+
+    hits = pd.DataFrame({
+        "assembly_id": ["a", "b", "c", "d"],
+        "element_type": ["AMR"] * 4,
+        "element_subtype": ["AMR", "AMR", "POINT", "AMR"],
+        "drug_subclass": ["TETRACYCLINE", "tetracycline", "TETRACYCLINE", "BETA-LACTAM"],
+        "element_symbol": ["tet(X99)", "tet(A)", "marR_S3N", "blaTEM-1"],
+        "method": ["EXACTX"] * 4,
+    })
+    selected = baseline.tetracycline_calls(hits, "TETRACYCLINE")
+    assert set(selected["assembly_id"]) == {"a", "b"}, (
+        "should take an unseen tet gene and be case-insensitive, while excluding "
+        "point mutations and other drug classes"
+    )
+
+
+def test_baseline_counts_never_exceed_the_evaluated_population(cfg):
+    """Regression test. The audit first reported 'acrF (97/95)' because gene
+    prevalence was counted over all 100 annotated genomes while the evaluation
+    ran on the 95 that passed QC."""
+    audit_path = PROJECT_ROOT / cfg["outputs"]["baseline_audit"]
+    if not audit_path.exists():
+        pytest.skip("no baseline audit; run scripts/11_rule_baseline.py")
+    text = audit_path.read_text(encoding="utf-8")
+    fractions = re.findall(r"\((\d+)/(\d+)\)", text)
+    assert fractions, "expected prevalence fractions in the audit"
+    for numerator, denominator in fractions:
+        assert int(numerator) <= int(denominator), (
+            f"{numerator}/{denominator} is impossible: a count over a different "
+            "population than the denominator"
+        )
+
+
+def test_baseline_outcome_labels_agree_with_the_predictions(cfg):
+    path = PROJECT_ROOT / cfg["outputs"]["baseline_predictions"]
+    if not path.exists():
+        pytest.skip("no baseline predictions")
+    table = pd.read_csv(path)
+    expected = [
+        "TP" if t == "resistant" and p == "resistant"
+        else "FN" if t == "resistant"
+        else "FP" if p == "resistant"
+        else "TN"
+        for t, p in zip(table["phenotype"], table["predicted"])
+    ]
+    assert list(table["outcome"]) == expected
+
+
+def test_a_predicted_resistant_isolate_carries_a_determinant(cfg):
+    """The rule's one claim: it predicts resistant exactly when it found a
+    tetracycline determinant. A predicted-resistant isolate with an empty gene
+    column would mean the prediction came from somewhere else."""
+    path = PROJECT_ROOT / cfg["outputs"]["baseline_predictions"]
+    if not path.exists():
+        pytest.skip("no baseline predictions")
+    table = pd.read_csv(path).fillna({"tet_genes": ""})
+    says_resistant = table["predicted"] == "resistant"
+    assert (table.loc[says_resistant, "tet_genes"] != "").all()
+    assert (table.loc[~says_resistant, "tet_genes"] == "").all()
+
+
+def test_discordant_file_is_exactly_the_misclassified_isolates(cfg):
+    predictions_path = PROJECT_ROOT / cfg["outputs"]["baseline_predictions"]
+    discordant_path = PROJECT_ROOT / cfg["outputs"]["baseline_discordant"]
+    if not predictions_path.exists() or not discordant_path.exists():
+        pytest.skip("no baseline outputs")
+    predictions = pd.read_csv(predictions_path)
+    discordant = pd.read_csv(discordant_path)
+    expected = set(
+        predictions[predictions["outcome"].isin(["FP", "FN"])]["assembly_id"]
+    )
+    assert set(discordant["assembly_id"]) == expected
+
+
+def test_the_baseline_rule_is_pre_specified_in_config(cfg):
+    """The rule has to live in the config, not in the script, so that the
+    commit that fixed it precedes the commit that evaluated it."""
+    spec = cfg["baseline"]
+    assert spec["primary"]["subclass"] == cfg["features"]["tetracycline_subclass"], (
+        "the baseline's subclass must be the one M3 fixed, not a second copy "
+        "that could drift from it"
+    )
+    assert spec["primary"]["feature_block"] == "A"
+    assert {v["name"] for v in spec["variants"]} >= {
+        "exclude_partial_calls", "include_marR_S3N", "portal_features"
+    }
+    assert 0 < spec["confidence_level"] < 1
+    for variant in spec["variants"]:
+        assert variant.get("description", "").strip(), (
+            f"variant {variant['name']} has no pre-specified rationale"
+        )
+
+
+def test_baseline_agrees_with_the_feature_matrix_route(cfg, pilot):
+    """The rule reads the long table; an M7 model will read the matrix. If the
+    rare-feature filter removed a tetracycline gene the two would disagree and
+    the baseline would be scored against features the model cannot see."""
+    matrix_path = PROJECT_ROOT / cfg["outputs"]["feature_matrix"]
+    predictions_path = PROJECT_ROOT / cfg["outputs"]["baseline_predictions"]
+    if not matrix_path.exists() or not predictions_path.exists():
+        pytest.skip("no baseline outputs")
+    matrix = pd.read_csv(matrix_path).set_index("assembly_id")
+    predictions = pd.read_csv(predictions_path).set_index("assembly_id")
+    tet_columns = [
+        c for c in matrix.columns
+        if c.startswith("A_gene_tet(")
+    ]
+    assert tet_columns, "no tetracycline columns in the matrix at all"
+    from_matrix = matrix[tet_columns].max(axis=1).astype(bool)
+    from_rule = predictions["predicted"].reindex(from_matrix.index) == "resistant"
+    assert from_matrix.equals(from_rule.rename(None)), (
+        "the long-table rule and the matrix disagree: check whether the "
+        "rare-feature filter dropped a tetracycline gene"
+    )

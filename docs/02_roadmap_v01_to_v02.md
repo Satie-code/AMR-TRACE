@@ -17,9 +17,9 @@ M1 changes who is in the cohort, and everything downstream depends on that.
 | **M1** | Cohort rebuilt from unconditioned phenotype source | 1–2 d | **done** — 8,172 isolates, 40.3 % R |
 | **M2** | Accession verification + 100-genome pilot download | 2–3 d | **done** — 8,170/8,172 usable, 100 downloaded |
 | **M3** | QC + independent AMRFinderPlus features (WSL2) | 3–5 d | **done** — 100/100 annotated, 95 × 83 matrix |
-| **M4** | Rule-based baseline, stated before any ML | 1 d | **next** |
-| **M5** | Lineage assignment (Mash/PopPUNK) + threshold sensitivity | 3–4 d | ready |
-| **M6** | Scale-up to full cohort (~8,172 genomes) | 2–4 d | blocked by M4, M5 |
+| **M4** | Rule-based baseline, stated before any ML | 1 d | **done** — BA 0.9787 [0.9454, 1.0000], 2/95 discordant |
+| **M5** | Lineage assignment (Mash/PopPUNK) + threshold sensitivity | 3–4 d | **next** |
+| **M6** | Scale-up to full cohort (~8,172 genomes) | ~21 h compute | blocked by M5 |
 | **M7** | Baseline models, random vs lineage-aware CV | 4–6 d | **= V0.2 core** |
 | **M8** | Calibration, uncertainty, abstention | 4–6 d | **completes V0.2** |
 
@@ -329,6 +329,125 @@ extraction is wrong, and that is what this milestone is for.
 
 **Consequence to internalise:** with ~0.98 achievable from one rule, **accuracy is not the
 contribution.** Reliability under lineage shift is. Plan the narrative accordingly.
+
+---
+
+### M4 outcome (2026-12-09) — done
+
+**Pre-specified first, in a commit of its own.** The rule and all three sensitivity analyses
+went into `configs/amrfinder.yaml` in `53ae039`, which contains no results and no evaluation
+code. `scripts/11_rule_baseline.py` came afterwards. The gene list was fixed earlier still,
+in M3 (`4bbfc46`). Pre-specification is therefore checkable from `git log`, not asserted in
+prose.
+
+**Primary result** — 95 isolates (42 R, 53 S), features from our own AMRFinderPlus run:
+
+```
+TP 41   FN  1
+FP  1   TN 52
+
+sensitivity       0.9762  [0.8768, 0.9958]
+specificity       0.9811  [0.9006, 0.9967]
+balanced accuracy 0.9787  [0.9454, 1.0000]
+PPV               0.9762  |  NPV 0.9811
+discordant        2 / 95  (2.11 %)
+```
+
+Intervals are 95 % Wilson, except balanced accuracy (stratified bootstrap, 10,000 resamples,
+seed 42). **No AUROC is reported**: the rule is deterministic, and for a binary predictor the
+area under the ROC curve is exactly (sensitivity + specificity) / 2, which is the balanced
+accuracy already given. The roadmap's "AUROC where applicable" is answered: it is not
+applicable.
+
+**Against the reference.** The full-cohort figure from the portal's annotations is 0.980; the
+pilot gives 0.9787, well inside the interval. This is a sanity check on M3's feature
+extraction, not an equivalence test — the pilot was deliberately stratified and
+over-represents fragmentation extremes, so it is not a random sample of the cohort and its
+balanced accuracy is not an unbiased estimate of the cohort's. The check it was meant to
+provide, that M3 did not produce the wrong features, passes.
+
+**The rule reads the long table, not the matrix.** The rare-feature filter
+(`min_isolate_count: 2`) is a modelling convenience, not part of the rule: a tetracycline gene
+carried by one isolate would be dropped from the matrix and that isolate would become a false
+negative for an administrative reason. Verified that both routes agree on all 95 isolates and
+that no tetracycline gene was dropped, so the baseline and an M7 model reading the matrix see
+the same evidence. Re-check this after M6, where a rare tet gene across 8,170 genomes is more
+likely.
+
+#### Sensitivity analyses, with the expectations recorded beforehand
+
+| Variant | Balanced accuracy | vs primary | Pre-registered expectation |
+|---|---|---|---|
+| `exclude_partial_calls` | 0.9787 | +0.0000 | "change nothing" — **held** |
+| `include_marR_S3N` | 0.9409 | −0.0377 | "reduce specificity" — **held** |
+| `portal_features` | 0.9668 | −0.0119 | (no direction stated) |
+
+`marR_S3N` is carried by 6 of the 95 isolates: 2 resistant, 4 susceptible. Both resistant
+carriers already had a tetracycline gene, so they were true positives already; all four
+susceptible carriers had none, so each becomes a new false positive (FP 1 → 5). Adding the
+mutation therefore contributes **4 false positives and 0 true positives** — it cannot help
+and can only hurt, confirming assessment §3.5's anti-predictive finding on the pilot. It
+stays out of the rule.
+
+#### The portal-features variant is a negative result, and that is the honest reading
+
+The headline −0.0119 is **entirely one assembly**, `GCA_032332215.2`, which the portal's
+genotype table does not cover at all and which the rule therefore defaults to susceptible.
+Restricted to the 94 isolates the portal does annotate — the only fair comparison:
+
+```
+our features   : TP 40 FN 1 FP 1 TN 52   BA 0.9784
+portal features: TP 40 FN 1 FP 1 TN 52   BA 0.9784
+```
+
+The two sources nominate **exactly the same isolates** as tetracycline-positive. M3 found we
+call 110 acquired determinants the portal does not, but **none of them is a tetracycline
+determinant**, so none reaches this baseline. Deriving features independently bought
+independence from the portal's pipeline and coverage of the assemblies it omits — **not a
+better tetracycline baseline.** Any claim that M3 improved the baseline would be unsupported,
+and the write-up must not make one.
+
+#### Both discordant isolates, characterised
+
+**False negative — `GCA_049354845.1`** (resistant, `< 6 mm` disk diffusion, SFM; NCBI
+antibiogram). No tetracycline determinant. Carries `acrF`, `blaEC`, `mdtM` — but these are
+carried by 93/95, 89/95 and 75/95 isolates respectively, **including the correctly classified
+susceptible ones**, so their presence explains nothing about this isolate. Efflux
+*upregulation* is a plausible mechanism and this feature set cannot see it: expression is not
+represented at all. That is a limitation to record, not a mechanism to claim. The assembly is
+a **single contig**, so a gene lost to fragmentation or an assembly gap is ruled out — the
+determinant is genuinely absent from the sequence.
+
+**False positive — `GCA_051175635.1`** (susceptible, `<= 4 mg/L` broth dilution, CLSI).
+Carries `tet(B)` at 100 % coverage by exact match, so the gene is unambiguously present and
+intact. The measurement is a censored value at the CLSI susceptible breakpoint, i.e. the
+highest value still called susceptible. Gene presence does not entail expression, and an
+isolate measured at the breakpoint can be called susceptible while carrying a functional
+determinant. **Not evidence of a labelling error.**
+
+Measurement values mix units across the cohort — `mg/L` from broth dilution, `mm` of zone
+diameter from disk diffusion, where a *small* zone means resistant. They are not comparable,
+and the audit reports each isolate's method alongside its value for that reason.
+
+**Lineage is the one axis not characterised**, because lineages are not assigned until M5.
+Re-read the discordant section after M5: if discordant isolates cluster by lineage, that is
+the project's research question rather than a nuisance.
+
+#### What M7 must do with this
+
+Report every model against **0.9787** on this population, and against **0.980** on the full
+cohort after M6. A model that does not beat one if-statement by more than
+[0.9454, 1.0000] has not been shown to add anything — and saying so plainly is a result.
+
+With ~0.98 from a single rule, **accuracy is not the contribution.** Calibration, uncertainty
+and abstention under lineage shift are. This milestone is what keeps that claim honest: it
+shows how little headroom exists on accuracy, which is exactly why the interesting question is
+whether a model knows when it is wrong.
+
+**Outputs** — `results/tables/rule_baseline_pilot.csv` (per-isolate predictions with
+determinants, measurement, source and QC), `rule_baseline_discordant_pilot.csv`,
+`rule_baseline_pilot_audit.txt`. 86 tests pass; all three outputs are byte-identical across
+repeat runs.
 
 ---
 

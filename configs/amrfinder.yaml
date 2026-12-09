@@ -291,6 +291,10 @@ outputs:
   features_long: data/interim/amrfinder_hits_long.csv
   feature_matrix: data/processed/features_pilot.csv
   feature_dictionary: data/processed/features_pilot_dictionary.csv
+  # The portal's raw genotype rows for the manifest, saved by script 10 so
+  # that script 11 can run the portal-features variant without re-querying
+  # the network. One network boundary, in one script.
+  portal_genotype: data/interim/portal_genotype_pilot.csv
   portal_comparison: results/tables/portal_vs_ours_pilot.csv
   portal_audit: results/tables/portal_vs_ours_pilot_audit.txt
   baseline_predictions: results/tables/rule_baseline_pilot.csv

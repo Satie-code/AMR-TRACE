@@ -152,6 +152,16 @@ def main() -> int:
     portal = fetch_portal(accessions, cohort_cfg)
     print(f"Portal rows  : {len(portal)} for {portal['assembly_id'].nunique()} assemblies")
 
+    # Saved so that downstream scripts -- script 11's portal-features variant
+    # in particular -- can use the portal's calls without re-querying the
+    # network. Keeping the one network boundary in one script also means a
+    # later run cannot silently pick up a different portal release.
+    portal_path = PROJECT_ROOT / cfg["outputs"]["portal_genotype"]
+    portal_path.parent.mkdir(parents=True, exist_ok=True)
+    portal.sort_values(["assembly_id", "element_symbol"]).to_csv(
+        portal_path, index=False, lineterminator="\n"
+    )
+
     absent = sorted(set(accessions) - set(portal["assembly_id"]))
 
     # Per-assembly mettannotator provenance (constant within an assembly).
