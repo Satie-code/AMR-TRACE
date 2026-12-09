@@ -194,6 +194,28 @@ def test_cohort_is_larger_than_the_merged_derived_one(cohort):
 
 
 @requires_outputs
+@pytest.mark.parametrize(
+    "column", ["source_database", "ast_standard", "typing_method", "measurements"]
+)
+def test_aggregated_columns_are_deterministically_ordered(cohort, column):
+    """Multi-value columns must be sorted, which proves the underlying
+    string_agg has an ORDER BY.
+
+    Without it DuckDB's parallel aggregation emits these in arbitrary order, so
+    two runs of the same pipeline on the same data produce different files.
+    That silently breaks checksum-based reproducibility checks and fills git
+    diffs with phantom changes.
+    """
+    multi = cohort[column].dropna()
+    multi = multi[multi.str.contains(r"\|", regex=True)]
+    if multi.empty:
+        pytest.skip(f"no multi-value {column} entries")
+    for value in multi:
+        parts = [p.strip() for p in value.split("|")]
+        assert parts == sorted(parts), f"{column} not ordered: {value!r}"
+
+
+@requires_outputs
 def test_provenance_metadata_present_for_stratification(cohort, cfg):
     """Source database and AST standard confound lineage with label
     (assessment section 3.4), so they must be available to stratify by."""

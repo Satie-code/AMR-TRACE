@@ -362,38 +362,38 @@ SAMEA3993615,GCA_012681725.1,susceptible,1,0,1,0,COMPARE_ML,EU,broth dilution,<=
 SAMEA3993618,GCA_020378385.1,resistant,1,1,0,0,COMPARE_ML,EU,broth dilution,== 64 mg/L,2014,Denmark,Europe,,other (non-clinical isolate)
 SAMEA4623644,GCA_029620065.1,resistant,1,1,0,0,PATRIC,EUCAST,broth dilution,= 64 mg/L,2015,Italy,Europe,,other (non-clinical isolate)
 SAMEA4623645,GCA_029622225.1,resistant,1,1,0,0,PATRIC,EUCAST,broth dilution,= 128 mg/L,2015,Italy,Europe,,other (non-clinical isolate)
-SAMEA4652173,GCA_018318425.1,resistant,2,2,0,0,PATRIC,EUCAST | CLSI,broth dilution | disk diffusion,> 8 mg/L,,Singapore,Asia,,other (non-clinical isolate)
-SAMEA4652174,GCA_018317365.1,resistant,2,2,0,0,PATRIC,CLSI | EUCAST,disk diffusion | broth dilution,> 8 mg/L,,Singapore,Asia,,other (non-clinical isolate)
-SAMEA4652175,GCA_018318405.1,resistant,2,2,0,0,PATRIC,EUCAST | CLSI,broth dilution | disk diffusion,> 8 mg/L,,Singapore,Asia,,other (non-clinical isolate)
-SAMEA4652176,GCA_018317345.1,resistant,2,2,0,0,PATRIC,EUCAST | CLSI,broth dilution | disk diffusion,> 8 mg/L,,Singapore,Asia,,other (non-clinical isolate)
+SAMEA4652173,GCA_018318425.1,resistant,2,2,0,0,PATRIC,CLSI | EUCAST,broth dilution | disk diffusion,> 8 mg/L,,Singapore,Asia,,other (non-clinical isolate)
+SAMEA4652174,GCA_018317365.1,resistant,2,2,0,0,PATRIC,CLSI | EUCAST,broth dilution | disk diffusion,> 8 mg/L,,Singapore,Asia,,other (non-clinical isolate)
+SAMEA4652175,GCA_018318405.1,resistant,2,2,0,0,PATRIC,CLSI | EUCAST,broth dilution | disk diffusion,> 8 mg/L,,Singapore,Asia,,other (non-clinical isolate)
+SAMEA4652176,GCA_018317345.1,resistant,2,2,0,0,PATRIC,CLSI | EUCAST,broth dilution | disk diffusion,> 8 mg/L,,Singapore,Asia,,other (non-clinical isolate)
 SAMEA4652177,GCA_018317585.1,resistant,2,2,0,0,PATRIC,CLSI | EUCAST,broth dilution | disk diffusion,> 8 mg/L,,Singapore,Asia,,other (non-clinical isolate)
-SAMEA4652179,GCA_018318025.1,resistant,2,2,0,0,PATRIC,EUCAST | CLSI,disk diffusion | broth dilution,> 8 mg/L,,Singapore,Asia,,other (non-clinical isolate)
+SAMEA4652179,GCA_018318025.1,resistant,2,2,0,0,PATRIC,CLSI | EUCAST,broth dilution | disk diffusion,> 8 mg/L,,Singapore,Asia,,other (non-clinical isolate)
 SAMEA4652180,GCA_018317285.1,resistant,2,2,0,0,PATRIC,CLSI | EUCAST,broth dilution | disk diffusion,> 8 mg/L,,Singapore,Asia,,other (non-clinical isolate)
-SAMEA4652181,GCA_018318005.1,resistant,2,2,0,0,PATRIC,EUCAST | CLSI,disk diffusion | broth dilution,> 8 mg/L,,Singapore,Asia,,other (non-clinical isolate)
-SAMEA4652182,GCA_018317955.1,susceptible,2,0,2,0,PATRIC,CLSI | EUCAST,disk diffusion | broth dilution,<= 4 mg/L,,Singapore,Asia,,other (non-clinical isolate)
-SAMEA4652183,GCA_018317805.1,susceptible,2,0,2,0,PATRIC,EUCAST | CLSI,disk diffusion | broth dilution,<= 4 mg/L,,Singapore,Asia,,other (non-clinical isolate)
+SAMEA4652181,GCA_018318005.1,resistant,2,2,0,0,PATRIC,CLSI | EUCAST,broth dilution | disk diffusion,> 8 mg/L,,Singapore,Asia,,other (non-clinical isolate)
+SAMEA4652182,GCA_018317955.1,susceptible,2,0,2,0,PATRIC,CLSI | EUCAST,broth dilution | disk diffusion,<= 4 mg/L,,Singapore,Asia,,other (non-clinical isolate)
+SAMEA4652183,GCA_018317805.1,susceptible,2,0,2,0,PATRIC,CLSI | EUCAST,broth dilution | disk diffusion,<= 4 mg/L,,Singapore,Asia,,other (non-clinical isolate)
 SAMEA4652184,GCA_018317305.1,susceptible,2,0,2,0,PATRIC,CLSI | EUCAST,broth dilution | disk diffusion,<= 4 mg/L,,Singapore,Asia,,other (non-clinical isolate)
-SAMEA4652185,GCA_018318365.1,susceptible,2,0,2,0,PATRIC,EUCAST | CLSI,disk diffusion | broth dilution,<= 4 mg/L,,Singapore,Asia,,other (non-clinical isolate)
+SAMEA4652185,GCA_018318365.1,susceptible,2,0,2,0,PATRIC,CLSI | EUCAST,broth dilution | disk diffusion,<= 4 mg/L,,Singapore,Asia,,other (non-clinical isolate)
 SAMEA4652186,GCA_018317785.1,susceptible,2,0,2,0,PATRIC,CLSI | EUCAST,broth dilution | disk diffusion,<= 4 mg/L,,Singapore,Asia,,other (non-clinical isolate)
-SAMEA4652187,GCA_018317745.1,resistant,2,2,0,0,PATRIC,EUCAST | CLSI,broth dilution | disk diffusion,> 8 mg/L,,Singapore,Asia,,other (non-clinical isolate)
-SAMEA4652188,GCA_018317925.1,resistant,2,2,0,0,PATRIC,CLSI | EUCAST,disk diffusion | broth dilution,> 8 mg/L,,Singapore,Asia,,other (non-clinical isolate)
+SAMEA4652187,GCA_018317745.1,resistant,2,2,0,0,PATRIC,CLSI | EUCAST,broth dilution | disk diffusion,> 8 mg/L,,Singapore,Asia,,other (non-clinical isolate)
+SAMEA4652188,GCA_018317925.1,resistant,2,2,0,0,PATRIC,CLSI | EUCAST,broth dilution | disk diffusion,> 8 mg/L,,Singapore,Asia,,other (non-clinical isolate)
 SAMEA4652189,GCA_018317665.1,susceptible,2,0,2,0,PATRIC,CLSI | EUCAST,broth dilution | disk diffusion,<= 4 mg/L,,Singapore,Asia,,other (non-clinical isolate)
-SAMEA4652190,GCA_018317265.1,resistant,2,2,0,0,PATRIC,EUCAST | CLSI,disk diffusion | broth dilution,> 8 mg/L,,Singapore,Asia,,other (non-clinical isolate)
-SAMEA4652191,GCA_018317725.1,resistant,2,2,0,0,PATRIC,EUCAST | CLSI,broth dilution | disk diffusion,> 8 mg/L,,Singapore,Asia,,
-SAMEA4652192,GCA_018317225.1,resistant,2,2,0,0,PATRIC,EUCAST | CLSI,disk diffusion | broth dilution,> 8 mg/L,,Singapore,Asia,,other (non-clinical isolate)
-SAMEA4652193,GCA_018317205.1,resistant,2,2,0,0,PATRIC,EUCAST | CLSI,broth dilution | disk diffusion,> 8 mg/L,,Singapore,Asia,,other (non-clinical isolate)
-SAMEA4652194,GCA_018319965.1,resistant,2,2,0,0,PATRIC,EUCAST | CLSI,disk diffusion | broth dilution,> 8 mg/L,,Singapore,Asia,,other (non-clinical isolate)
-SAMEA4652195,GCA_018317605.1,resistant,2,2,0,0,PATRIC,EUCAST | CLSI,broth dilution | disk diffusion,> 8 mg/L,,Singapore,Asia,,other (non-clinical isolate)
+SAMEA4652190,GCA_018317265.1,resistant,2,2,0,0,PATRIC,CLSI | EUCAST,broth dilution | disk diffusion,> 8 mg/L,,Singapore,Asia,,other (non-clinical isolate)
+SAMEA4652191,GCA_018317725.1,resistant,2,2,0,0,PATRIC,CLSI | EUCAST,broth dilution | disk diffusion,> 8 mg/L,,Singapore,Asia,,
+SAMEA4652192,GCA_018317225.1,resistant,2,2,0,0,PATRIC,CLSI | EUCAST,broth dilution | disk diffusion,> 8 mg/L,,Singapore,Asia,,other (non-clinical isolate)
+SAMEA4652193,GCA_018317205.1,resistant,2,2,0,0,PATRIC,CLSI | EUCAST,broth dilution | disk diffusion,> 8 mg/L,,Singapore,Asia,,other (non-clinical isolate)
+SAMEA4652194,GCA_018319965.1,resistant,2,2,0,0,PATRIC,CLSI | EUCAST,broth dilution | disk diffusion,> 8 mg/L,,Singapore,Asia,,other (non-clinical isolate)
+SAMEA4652195,GCA_018317605.1,resistant,2,2,0,0,PATRIC,CLSI | EUCAST,broth dilution | disk diffusion,> 8 mg/L,,Singapore,Asia,,other (non-clinical isolate)
 SAMEA5805964,GCA_019178895.1,resistant,2,1,0,1,PATRIC,CLSI,broth dilution | disk diffusion,= 256 mg/L,2007,United Kingdom of Great Britain and Northern Ireland,Europe,,other (non-clinical isolate)
 SAMEA5805965,GCA_019178955.1,resistant,2,1,0,1,PATRIC,CLSI,broth dilution | disk diffusion,= 256 mg/L,2007,United Kingdom of Great Britain and Northern Ireland,Europe,,other (non-clinical isolate)
 SAMEA5805966,GCA_019178935.1,resistant,2,1,0,1,PATRIC,CLSI,broth dilution | disk diffusion,= 512 mg/L,2007,United Kingdom of Great Britain and Northern Ireland,Europe,,other (non-clinical isolate)
-SAMEA5805967,GCA_019178835.1,resistant,2,1,0,1,PATRIC,CLSI,disk diffusion | broth dilution,= 512 mg/L,2007,United Kingdom of Great Britain and Northern Ireland,Europe,,other (non-clinical isolate)
+SAMEA5805967,GCA_019178835.1,resistant,2,1,0,1,PATRIC,CLSI,broth dilution | disk diffusion,= 512 mg/L,2007,United Kingdom of Great Britain and Northern Ireland,Europe,,other (non-clinical isolate)
 SAMEA5805970,GCA_019178815.1,resistant,2,1,0,1,PATRIC,CLSI,broth dilution | disk diffusion,= 512 mg/L,2007,United Kingdom of Great Britain and Northern Ireland,Europe,,other (non-clinical isolate)
 SAMEA5805971,GCA_019178855.1,resistant,2,1,0,1,PATRIC,CLSI,broth dilution | disk diffusion,= 512 mg/L,2007,United Kingdom of Great Britain and Northern Ireland,Europe,,other (non-clinical isolate)
-SAMEA5805972,GCA_019178875.1,resistant,2,1,0,1,PATRIC,CLSI,disk diffusion | broth dilution,= 256 mg/L,2007,United Kingdom of Great Britain and Northern Ireland,Europe,,other (non-clinical isolate)
+SAMEA5805972,GCA_019178875.1,resistant,2,1,0,1,PATRIC,CLSI,broth dilution | disk diffusion,= 256 mg/L,2007,United Kingdom of Great Britain and Northern Ireland,Europe,,other (non-clinical isolate)
 SAMEA5805973,GCA_019178795.1,resistant,2,1,0,1,PATRIC,CLSI,broth dilution | disk diffusion,= 256 mg/L,2007,United Kingdom of Great Britain and Northern Ireland,Europe,,other (non-clinical isolate)
-SAMEA5805974,GCA_019178755.1,resistant,2,1,0,1,PATRIC,CLSI,disk diffusion | broth dilution,= 256 mg/L,2007,United Kingdom of Great Britain and Northern Ireland,Europe,,other (non-clinical isolate)
-SAMEA5805975,GCA_019178735.1,resistant,2,1,0,1,PATRIC,CLSI,disk diffusion | broth dilution,= 256 mg/L,2007,United Kingdom of Great Britain and Northern Ireland,Europe,,other (non-clinical isolate)
+SAMEA5805974,GCA_019178755.1,resistant,2,1,0,1,PATRIC,CLSI,broth dilution | disk diffusion,= 256 mg/L,2007,United Kingdom of Great Britain and Northern Ireland,Europe,,other (non-clinical isolate)
+SAMEA5805975,GCA_019178735.1,resistant,2,1,0,1,PATRIC,CLSI,broth dilution | disk diffusion,= 256 mg/L,2007,United Kingdom of Great Britain and Northern Ireland,Europe,,other (non-clinical isolate)
 SAMEA6574527,GCA_902807165.1,susceptible,1,0,1,0,PATRIC,CLSI,broth dilution,,2014,Rwanda,Africa,,other (non-clinical isolate)
 SAMEA6574533,GCA_902807245.1,susceptible,1,0,1,0,PATRIC,CLSI,broth dilution,,2014,Rwanda,Africa,,other (non-clinical isolate)
 SAMEA6574535,GCA_902807065.1,susceptible,1,0,1,0,PATRIC,CLSI,broth dilution,,2014,Rwanda,Africa,,other (non-clinical isolate)
@@ -415,7 +415,7 @@ SAMN03075589,GCA_000770285.1,resistant,1,1,0,0,NCBI_antibiogram,CLSI,broth dilut
 SAMN03283215,GCA_012827715.1,susceptible,1,0,1,0,NARMS,,,<= 4 mg/L,2014,United States of America,Americas,gastrointestinal system,
 SAMN03401500,GCA_012823955.1,susceptible,1,0,1,0,NARMS,,,<= 4 mg/L,2014,United States of America,Americas,gastrointestinal system,
 SAMN03801623,GCA_012692625.2,resistant,1,1,0,0,NARMS,,,> 32 mg/L,2015,United States of America,Americas,gastrointestinal system,
-SAMN03892121,GCA_012773715.1,resistant,2,2,0,0,NCBI_antibiogram;PATRIC | NCBI_antibiogram;NDARO;PATRIC,CLSI,disk diffusion | broth dilution,>= 16 mg/L | == 6 mm,2014,United States of America,Americas,blood,Homo sapiens
+SAMN03892121,GCA_012773715.1,resistant,2,2,0,0,NCBI_antibiogram;NDARO;PATRIC | NCBI_antibiogram;PATRIC,CLSI,broth dilution | disk diffusion,== 6 mm | >= 16 mg/L,2014,United States of America,Americas,blood,Homo sapiens
 SAMN03892127,GCA_012774675.1,susceptible,1,0,1,0,NCBI_antibiogram;NDARO;PATRIC;CABBAGE_PubMed_data,,broth dilution,== 2 mg/L,2015,United States of America,Americas,blood,Homo sapiens
 SAMN04014847,GCA_002787215.1,resistant,1,1,0,0,CDC;NCBI_antibiogram;CABBAGE_PubMed_data,,,> 32,,,,,
 SAMN04014852,GCA_002788295.1,resistant,1,1,0,0,CDC;NCBI_antibiogram;CABBAGE_PubMed_data,,,> 32,,,,,
@@ -597,7 +597,7 @@ SAMN05510453,GCA_012634045.1,susceptible,1,0,1,0,NCBI_antibiogram;NDARO;PATRIC;C
 SAMN05510454,GCA_012634105.1,susceptible,1,0,1,0,NCBI_antibiogram;NDARO;PATRIC;CABBAGE_PubMed_data,,broth dilution,<= 1 mg/L,2016,United States of America,Americas,urinary tract,Homo sapiens
 SAMN05510456,GCA_012634225.1,susceptible,1,0,1,0,NCBI_antibiogram;NDARO;PATRIC;CABBAGE_PubMed_data,,broth dilution,<= 1 mg/L,2016,United States of America,Americas,urinary tract,Homo sapiens
 SAMN05606990,GCA_012629545.1,susceptible,1,0,1,0,NARMS,,,<= 4 mg/L,2016,United States of America,Americas,gastrointestinal system,
-SAMN05729964,GCA_001747365.2,resistant,2,2,0,0,NCBI_antibiogram | PATRIC,CLSI,broth dilution | E-test,== 96 mg/L,2013,Brazil,Americas,skin or soft tissue,other (non-clinical isolate)
+SAMN05729964,GCA_001747365.2,resistant,2,2,0,0,NCBI_antibiogram | PATRIC,CLSI,E-test | broth dilution,== 96 mg/L,2013,Brazil,Americas,skin or soft tissue,other (non-clinical isolate)
 SAMN05768320,GCA_012772995.2,susceptible,1,0,1,0,NARMS,,,<= 4 mg/L,2015,United States of America,Americas,gastrointestinal system,
 SAMN05768327,GCA_012587675.1,susceptible,1,0,1,0,NARMS,,,<= 4 mg/L,2016,United States of America,Americas,gastrointestinal system,
 SAMN05774074,GCA_012587255.1,resistant,1,1,0,0,NCBI_antibiogram;NDARO;PATRIC,,disk diffusion,== 6 mm,2016,United States of America,Americas,urinary tract,Homo sapiens

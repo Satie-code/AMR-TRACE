@@ -54,23 +54,55 @@ REASON_MIXED_INTERMEDIATE = "mixed_binary_and_intermediate"
 REASON_UNEXPECTED_LABEL = "unexpected_label_value"
 
 
+def bounded_int(value, name: str, low: int, high: int) -> int:
+    """Coerce a config value to an int within [low, high], or raise.
+
+    Used for values that must be interpolated into SQL text because DuckDB
+    cannot bind them (SET statements).
+    """
+    try:
+        number = int(value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(
+            f"configs/cohort.yaml: {name} must be an integer, got {value!r}"
+        ) from exc
+    if not low <= number <= high:
+        raise ValueError(
+            f"configs/cohort.yaml: {name} must be between {low} and {high}, "
+            f"got {number}"
+        )
+    return number
+
+
 def load_config() -> dict:
     with CONFIG_PATH.open(encoding="utf-8") as handle:
         return yaml.safe_load(handle)
 
 
-def build_query(cfg: dict) -> str:
+def build_query(cfg: dict, url: str) -> tuple[str, dict]:
     """One row per (biosample, assembly) isolate, with its full label set.
 
     Grouping happens before any filtering on label or assembly so that every
     isolate -- including the ones that will be excluded -- appears exactly once
     in the result and can be written to the exclusion ledger with a reason.
+
+    Returns (sql, named_parameters). Every value from the config is BOUND, never
+    interpolated. Interpolating them would let a stray quote or typo in
+    cohort.yaml silently change which isolates are selected instead of raising
+    -- a wrong cohort that still looks like a successful run is the most
+    expensive failure mode this pipeline has.
     """
     sel = cfg["selection"]
-    pos, neg = sel["positive_label"], sel["negative_label"]
-    excluded = sel["excluded_labels"]
+    params = {
+        "url": url,
+        "species": sel["species"],
+        "antibiotic": sel["antibiotic"],
+        "pos": sel["positive_label"],
+        "neg": sel["negative_label"],
+        "excluded": list(sel["excluded_labels"]),
+    }
 
-    return f"""
+    sql = """
     WITH raw AS (
         SELECT
             NULLIF(TRIM(CAST(BioSample_ID AS VARCHAR)), '')  AS biosample_id,
@@ -91,9 +123,10 @@ def build_query(cfg: dict) -> str:
             CAST(geographical_region AS VARCHAR)             AS geographical_region,
             CAST(isolation_source_category AS VARCHAR)       AS isolation_source_category,
             CAST(host AS VARCHAR)                            AS host
-        FROM read_parquet(?)
-        WHERE LOWER(TRIM(CAST(species AS VARCHAR))) = '{sel["species"]}'
-          AND LOWER(TRIM(CAST(antibiotic_name AS VARCHAR))) = '{sel["antibiotic"]}'
+        FROM read_parquet($url)
+        WHERE LOWER(TRIM(CAST(species AS VARCHAR))) = LOWER(TRIM($species))
+          AND LOWER(TRIM(CAST(antibiotic_name AS VARCHAR)))
+              = LOWER(TRIM($antibiotic))
     )
     SELECT
         biosample_id,
@@ -104,14 +137,22 @@ def build_query(cfg: dict) -> str:
         -- yields NULL here and is caught by the no_sir_label reason.
         string_agg(DISTINCT phenotype, '+' ORDER BY phenotype) AS label_set,
         COUNT(DISTINCT phenotype)                           AS n_distinct_labels,
-        COUNT(*) FILTER (WHERE phenotype = '{pos}')         AS n_rows_positive,
-        COUNT(*) FILTER (WHERE phenotype = '{neg}')         AS n_rows_negative,
-        COUNT(*) FILTER (WHERE phenotype IN ('{"','".join(excluded)}'))
+        COUNT(*) FILTER (WHERE phenotype = $pos)            AS n_rows_positive,
+        COUNT(*) FILTER (WHERE phenotype = $neg)            AS n_rows_negative,
+        COUNT(*) FILTER (WHERE list_contains($excluded, phenotype))
                                                             AS n_rows_excluded_label,
-        string_agg(DISTINCT source_database, ' | ')          AS source_database,
-        string_agg(DISTINCT ast_standard, ' | ')             AS ast_standard,
-        string_agg(DISTINCT typing_method, ' | ')            AS typing_method,
-        string_agg(DISTINCT measurement, ' | ')              AS measurements,
+        -- ORDER BY is required, not cosmetic: without it DuckDB's parallel
+        -- aggregation returns these in arbitrary order, so re-running the
+        -- pipeline produces a different file and checksums cannot be used to
+        -- verify reproducibility.
+        string_agg(DISTINCT source_database, ' | '
+                   ORDER BY source_database)                 AS source_database,
+        string_agg(DISTINCT ast_standard, ' | '
+                   ORDER BY ast_standard)                    AS ast_standard,
+        string_agg(DISTINCT typing_method, ' | '
+                   ORDER BY typing_method)                   AS typing_method,
+        string_agg(DISTINCT measurement, ' | '
+                   ORDER BY measurement)                     AS measurements,
         MAX(collection_year)                                AS collection_year,
         COUNT(DISTINCT collection_year)                     AS n_distinct_years,
         MAX(country)                                        AS country,
@@ -123,6 +164,7 @@ def build_query(cfg: dict) -> str:
     GROUP BY biosample_id, assembly_id
     ORDER BY biosample_id, assembly_id
     """
+    return sql, params
 
 
 def missing(value) -> bool:
@@ -181,19 +223,36 @@ def main() -> int:
     print(f"Task         : {sel['positive_label']} vs {sel['negative_label']}")
     print("\nReading remote Parquet (requires internet access)...")
 
+    # DuckDB's SET does not accept bound parameters, so these values are
+    # coerced to int and range-checked. int() raises on anything that is not a
+    # number, which is the whole defence needed for a config-sourced value.
+    http_settings = {
+        "http_retries": (bounded_int(repro["http_retries"], "http_retries", 0, 100)),
+        "http_retry_wait_ms": (
+            bounded_int(repro["http_retry_wait_ms"], "http_retry_wait_ms", 0, 60_000)
+        ),
+        "http_timeout": (
+            bounded_int(repro["http_timeout_s"], "http_timeout_s", 1, 3_600)
+        ),
+    }
+
     con = duckdb.connect()
     con.execute("SET enable_progress_bar = false")
-    con.execute(f"SET http_retries = {repro['http_retries']}")
-    con.execute(f"SET http_retry_wait_ms = {repro['http_retry_wait_ms']}")
-    con.execute(f"SET http_timeout = {repro['http_timeout_s']}")
+    for setting, value in http_settings.items():
+        con.execute(f"SET {setting} = {value:d}")
     try:
-        isolates = con.execute(build_query(cfg), [url]).df()
+        sql, params = build_query(cfg, url)
+        isolates = con.execute(sql, params).df()
         input_rows = con.execute(
-            f"""SELECT COUNT(*) FROM read_parquet(?)
-                WHERE LOWER(TRIM(CAST(species AS VARCHAR))) = '{sel["species"]}'
-                  AND LOWER(TRIM(CAST(antibiotic_name AS VARCHAR)))
-                      = '{sel["antibiotic"]}'""",
-            [url],
+            """SELECT COUNT(*) FROM read_parquet($url)
+               WHERE LOWER(TRIM(CAST(species AS VARCHAR))) = LOWER(TRIM($species))
+                 AND LOWER(TRIM(CAST(antibiotic_name AS VARCHAR)))
+                     = LOWER(TRIM($antibiotic))""",
+            {
+                "url": url,
+                "species": sel["species"],
+                "antibiotic": sel["antibiotic"],
+            },
         ).fetchone()[0]
     finally:
         con.close()
