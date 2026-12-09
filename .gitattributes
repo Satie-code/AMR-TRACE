@@ -1,0 +1,40 @@
+# AMR-TRACE | Line-ending policy
+#
+# Everything in this repository is checked out with LF endings, on Windows
+# too. This is not a style preference; two things break without it.
+#
+# 1. The shell scripts under scripts/wsl/ are executed by bash inside WSL2
+#    (and later on the HPC). With CRLF, bash reads the carriage return as
+#    part of each command and the script dies immediately:
+#        $'\r': command not found
+#        set: pipefail: invalid option name
+#    This was verified: with git's default core.autocrlf=true on this
+#    machine, a fresh clone could not run scripts/wsl/10_setup_amrfinder.sh
+#    at all.
+#
+# 2. Every table this pipeline writes uses lineterminator="\n" so that
+#    re-running a script reproduces its output byte for byte -- a property
+#    the project relies on and tests for. If git checked the tracked files in
+#    data/metadata/ out with CRLF, their SHA-256 checksums would differ
+#    between clones, and a re-run on a fresh clone would appear to change
+#    files it had in fact reproduced exactly.
+#
+# Normalise text in the index, and check it out as LF everywhere.
+* text=auto eol=lf
+
+# Explicit, so the intent survives someone simplifying the line above.
+*.sh      text eol=lf
+*.py      text eol=lf
+*.yaml    text eol=lf
+*.yml     text eol=lf
+*.json    text eol=lf
+*.md      text eol=lf
+*.csv     text eol=lf
+*.tsv     text eol=lf
+*.txt     text eol=lf
+
+# Genome data is binary and must never be touched. These are gitignored, but
+# the rule is here in case that ever changes.
+*.gz      binary
+*.fna     binary
+*.zip     binary
