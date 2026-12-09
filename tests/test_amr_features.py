@@ -1,0 +1,505 @@
+"""
+AMR-TRACE | Tests for milestone M3: QC and independent AMR feature extraction
+
+These tests check the properties that, if violated, would produce a feature
+matrix that still looks usable. Anything that fails loudly on its own does
+not need a test here; anything that fails silently does.
+
+The ones that matter most:
+
+* test_fast_fasta_parser_agrees_with_biopython -- scripts/08 uses hand-rolled
+  byte counting for speed, because M6 runs it over 8,170 genomes. This pins
+  it against an independent implementation so the fast path cannot drift.
+
+* test_dictionary_prevalence_matches_matrix_columns -- this caught a real bug:
+  prevalence was being counted over all annotated genomes while the matrix
+  held only the QC-passing ones, so the dictionary overstated prevalence.
+
+* test_matrix_zero_means_no_annotation_row -- a zero must mean "this symbol
+  has no row for this genome", not "something went wrong upstream".
+
+* test_declared_versions_match_installed_versions -- the pinned-version
+  contract. If this fails, every annotation in the project is of unknown
+  provenance.
+
+Run (PowerShell, from the project root):
+    .venv\\Scripts\\python.exe -m pytest tests\\test_amr_features.py -v
+"""
+
+from __future__ import annotations
+
+import gzip
+import importlib.util
+import json
+from pathlib import Path
+
+import pandas as pd
+import pytest
+import yaml
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+CONFIG_PATH = PROJECT_ROOT / "configs" / "amrfinder.yaml"
+GENOME_DIR = PROJECT_ROOT / "data" / "raw" / "genomes"
+PILOT = PROJECT_ROOT / "data" / "metadata" / "pilot_manifest.tsv"
+VERIFICATION = PROJECT_ROOT / "data" / "metadata" / "accession_verification.csv"
+
+
+def load_module(filename: str):
+    """Import a script whose name starts with a digit."""
+    path = PROJECT_ROOT / "scripts" / filename
+    spec = importlib.util.spec_from_file_location(path.stem.replace("-", "_"), path)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+# --------------------------------------------------------------------------
+# Fixtures
+# --------------------------------------------------------------------------
+@pytest.fixture(scope="module")
+def cfg() -> dict:
+    with CONFIG_PATH.open(encoding="utf-8") as handle:
+        return yaml.safe_load(handle)
+
+
+@pytest.fixture(scope="module")
+def lock(cfg) -> dict:
+    path = PROJECT_ROOT / cfg["outputs"]["version_lock"]
+    if not path.exists():
+        pytest.skip("no version lock; run scripts/06_setup_amrfinder.py")
+    with path.open(encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+@pytest.fixture(scope="module")
+def pilot() -> pd.DataFrame:
+    if not PILOT.exists():
+        pytest.skip("no pilot manifest")
+    return pd.read_csv(PILOT, sep="\t", dtype=str)
+
+
+@pytest.fixture(scope="module")
+def qc(cfg) -> pd.DataFrame:
+    path = PROJECT_ROOT / cfg["outputs"]["qc_table"]
+    if not path.exists():
+        pytest.skip("no QC table; run scripts/08_assembly_qc.py")
+    return pd.read_csv(path)
+
+
+@pytest.fixture(scope="module")
+def matrix(cfg) -> pd.DataFrame:
+    path = PROJECT_ROOT / cfg["outputs"]["feature_matrix"]
+    if not path.exists():
+        pytest.skip("no feature matrix; run scripts/09_build_features.py")
+    return pd.read_csv(path)
+
+
+@pytest.fixture(scope="module")
+def dictionary(cfg) -> pd.DataFrame:
+    path = PROJECT_ROOT / cfg["outputs"]["feature_dictionary"]
+    if not path.exists():
+        pytest.skip("no feature dictionary")
+    return pd.read_csv(path)
+
+
+@pytest.fixture(scope="module")
+def hits(cfg) -> pd.DataFrame:
+    path = PROJECT_ROOT / cfg["outputs"]["features_long"]
+    if not path.exists():
+        pytest.skip("no long hits table")
+    return pd.read_csv(path)
+
+
+# --------------------------------------------------------------------------
+# The WSL bridge: path translation
+# --------------------------------------------------------------------------
+def test_windows_paths_translate_to_wsl_mount_points():
+    bridge = load_module("wsl_bridge.py")
+    assert bridge.to_wsl_path(r"C:\Material\Repo\AMR-TRACE\configs\x.yaml") == (
+        "/mnt/c/Material/Repo/AMR-TRACE/configs/x.yaml"
+    )
+    assert bridge.to_wsl_path(r"D:\data\genome.fna.gz") == "/mnt/d/data/genome.fna.gz"
+    # Already-POSIX paths pass through, so a path can be translated twice.
+    assert bridge.to_wsl_path("/mnt/c/already") == "/mnt/c/already"
+
+
+def test_relative_paths_are_rejected_not_guessed():
+    """A relative path resolved against the wrong directory is the failure
+    mode this module exists to prevent: the script reads an empty directory
+    and reports success on zero genomes."""
+    bridge = load_module("wsl_bridge.py")
+    for bad in ("data/raw/genomes", "genome.fna.gz", ""):
+        with pytest.raises(ValueError):
+            bridge.to_wsl_path(bad)
+
+
+# --------------------------------------------------------------------------
+# The pinned-version contract
+# --------------------------------------------------------------------------
+def test_declared_versions_match_installed_versions(cfg, lock):
+    assert lock["amrfinder"]["version"] == str(cfg["tool"]["version"])
+    assert lock["database"]["version"] == str(cfg["tool"]["database_version"])
+    assert lock["database"]["major"] == str(cfg["tool"]["database_major"])
+
+
+def test_installation_smoke_test_found_amr_genes(lock):
+    smoke = lock.get("smoke_test", {})
+    assert smoke.get("reference_cds_in", 0) > 0
+    assert smoke.get("hits_on_amr_cds_subset", 0) > 0, (
+        "the installation found no AMR genes in curated AMR reference CDS"
+    )
+
+
+def test_version_verification_rejects_a_mismatch(cfg, tmp_path):
+    """The check must have teeth: a lock file claiming the wrong version has
+    to be refused, or the pinning is decorative."""
+    setup = load_module("06_setup_amrfinder.py")
+    bad = {
+        "amrfinder": {"version": "9.9.9"},
+        "database": {"version": "1999-01-01.1", "major": "0.1"},
+        "smoke_test": {"hits_on_amr_cds_subset": 0},
+    }
+    path = tmp_path / "bad.lock.json"
+    path.write_text(json.dumps(bad), encoding="utf-8")
+    problems = setup.verify_lock(cfg, path)
+    assert len(problems) >= 3
+    assert any("AMRFinderPlus version" in p for p in problems)
+    assert any("database version" in p for p in problems)
+    assert any("smoke test" in p for p in problems)
+
+
+def test_a_missing_lock_file_is_a_problem_not_a_pass(cfg, tmp_path):
+    setup = load_module("06_setup_amrfinder.py")
+    problems = setup.verify_lock(cfg, tmp_path / "absent.json")
+    assert problems, "an absent lock file must not verify successfully"
+
+
+# --------------------------------------------------------------------------
+# Assembly QC measurement
+# --------------------------------------------------------------------------
+def test_fast_fasta_parser_agrees_with_biopython(pilot):
+    """scripts/08 counts bases at byte level for speed. Check it against
+    Biopython, which is a completely separate implementation."""
+    from Bio import SeqIO
+
+    qc_module = load_module("08_assembly_qc.py")
+    sample = pilot["assembly_id"].head(5).tolist()
+    checked = 0
+
+    for accession in sample:
+        path = GENOME_DIR / f"{accession}.fna.gz"
+        if not path.exists():
+            continue
+        checked += 1
+        ours = qc_module.measure_genome(path)
+
+        with gzip.open(path, "rt") as handle:
+            records = list(SeqIO.parse(handle, "fasta"))
+        sequences = [str(record.seq).upper() for record in records]
+
+        assert ours["n_records"] == len(records), accession
+        assert ours["total_length"] == sum(len(s) for s in sequences), accession
+
+        acgt = sum(s.count(b) for s in sequences for b in "ACGT")
+        gc = sum(s.count(b) for s in sequences for b in "GC")
+        assert ours["gc_percent"] == pytest.approx(100.0 * gc / acgt, abs=1e-4), accession
+
+        ambiguous = sum(len(s) for s in sequences) - acgt
+        assert ours["n_ambiguous"] == ambiguous, accession
+
+    if checked == 0:
+        pytest.skip("no pilot genomes on disk")
+
+
+def test_n50_is_computed_correctly():
+    """N50 by definition, on inputs where the answer is known by hand."""
+    qc_module = load_module("08_assembly_qc.py")
+    # Total 100; descending 50, 30, 20. Cumulative 50 reaches 50% at 50.
+    assert qc_module.n_statistic([50, 30, 20], 50) == 50
+    # 90% of 100 is 90; 50+30=80 < 90, +20=100 >= 90 -> 20.
+    assert qc_module.n_statistic([50, 30, 20], 90) == 20
+    assert qc_module.n_statistic([10], 50) == 10
+    assert qc_module.n_statistic([], 50) == 0
+
+
+def test_measured_assembly_stats_match_ncbi_exactly(qc):
+    """Length, contig count and contig N50 must agree with NCBI exactly.
+
+    Contig count agreeing is the meaningful part: it proves that splitting
+    FASTA records at runs of >= 10 N reproduces NCBI's own contig
+    boundaries, which is the records-versus-contigs distinction that caused
+    a false quarantine in M2.
+    """
+    comparable = qc.dropna(subset=["total_sequence_length", "number_of_contigs", "contig_n50"])
+    assert len(comparable) > 0
+    assert (comparable["total_length"] == comparable["total_sequence_length"]).all()
+    assert (comparable["n_contigs_measured"] == comparable["number_of_contigs"]).all()
+    assert (comparable["contig_n50_measured"] == comparable["contig_n50"]).all()
+
+
+def test_measured_gc_agrees_with_ncbi_on_its_published_grid(qc):
+    """NCBI publishes GC% quantised to 0.5 pp, so the comparison is made on
+    that grid. Comparing raw values would always fail and tell us nothing."""
+    quantum = 0.5
+    comparable = qc.dropna(subset=["gc_percent_ncbi"])
+    assert len(comparable) > 0
+    on_grid = (comparable["gc_percent"] / quantum).round() * quantum
+    assert (on_grid == comparable["gc_percent_ncbi"]).all()
+
+
+def test_qc_thresholds_are_applied_as_declared(qc, cfg):
+    thresholds = cfg["qc"]
+    for _, row in qc.iterrows():
+        expected_pass = (
+            thresholds["min_total_length"] <= row["total_length"] <= thresholds["max_total_length"]
+            and row["n_contigs_measured"] <= thresholds["max_contigs"]
+            and row["contig_n50_measured"] >= thresholds["min_contig_n50"]
+            and thresholds["min_gc_percent"] <= row["gc_percent"] <= thresholds["max_gc_percent"]
+            and row["ambiguous_fraction"] <= thresholds["max_ambiguous_fraction"]
+        )
+        assert bool(row["qc_pass"]) == expected_pass, row["assembly_id"]
+
+
+def test_qc_failures_record_a_reason(qc):
+    failures = qc[~qc["qc_pass"].astype(bool)]
+    for _, row in failures.iterrows():
+        assert isinstance(row["qc_fail_reasons"], str) and row["qc_fail_reasons"].strip()
+    passes = qc[qc["qc_pass"].astype(bool)]
+    assert passes["qc_fail_reasons"].fillna("").eq("").all()
+
+
+# --------------------------------------------------------------------------
+# The annotation run
+# --------------------------------------------------------------------------
+def test_every_pilot_genome_produced_an_annotation(cfg, pilot):
+    raw_dir = PROJECT_ROOT / cfg["outputs"]["raw_dir"]
+    if not raw_dir.exists():
+        pytest.skip("no annotations; run scripts/07_run_amrfinder.py")
+    missing = [
+        accession
+        for accession in pilot["assembly_id"]
+        if not (raw_dir / f"{accession}.tsv").exists()
+    ]
+    assert not missing, f"no annotation output for {missing[:5]}"
+
+
+def test_run_ledger_reports_every_genome_as_ok(cfg, pilot):
+    ledger_path = PROJECT_ROOT / cfg["outputs"]["raw_dir"] / "run_ledger.tsv"
+    if not ledger_path.exists():
+        pytest.skip("no run ledger")
+    ledger = pd.read_csv(ledger_path, sep="\t", dtype=str).drop_duplicates(
+        subset="assembly_id", keep="last"
+    )
+    assert set(pilot["assembly_id"]) <= set(ledger["assembly_id"])
+    not_ok = ledger[ledger["status"] != "ok"]
+    assert not_ok.empty, f"non-ok statuses: {not_ok['status'].tolist()[:5]}"
+
+
+def test_annotation_output_has_the_columns_the_parser_expects(cfg, pilot):
+    """A silent AMRFinderPlus output-format change would otherwise surface as
+    a feature matrix with missing columns rather than as an error."""
+    builder = load_module("09_build_features.py")
+    raw_dir = PROJECT_ROOT / cfg["outputs"]["raw_dir"]
+    path = raw_dir / f"{pilot['assembly_id'].iloc[0]}.tsv"
+    if not path.exists():
+        pytest.skip("no annotations")
+    header = pd.read_csv(path, sep="\t", nrows=0).columns
+    missing = [c for c in builder.KEEP_COLUMNS if c not in header]
+    assert not missing, f"AMRFinderPlus output is missing {missing}"
+
+
+def test_empty_annotation_is_distinguished_from_a_failed_one(cfg, tmp_path):
+    """A genome with no AMR genes and a genome whose run crashed must not end
+    up looking the same. The first is a result; the second is missing data."""
+    builder = load_module("09_build_features.py")
+    raw_dir = PROJECT_ROOT / cfg["outputs"]["raw_dir"]
+    real = next(raw_dir.glob("GCA_*.tsv"), None)
+    if real is None:
+        pytest.skip("no annotations")
+
+    # Header only: a real "nothing found" result.
+    header = pd.read_csv(real, sep="\t", nrows=0)
+    header.to_csv(tmp_path / "EMPTY.tsv", sep="\t", index=False)
+    long = builder.read_annotations(tmp_path, ["EMPTY"])
+    assert long.empty
+    assert long.attrs["genomes_with_no_elements"] == ["EMPTY"]
+
+    # No file at all: must raise, not return an empty frame.
+    with pytest.raises(SystemExit):
+        builder.read_annotations(tmp_path, ["NOT_RUN"])
+
+
+# --------------------------------------------------------------------------
+# The feature matrix
+# --------------------------------------------------------------------------
+def test_matrix_contains_exactly_the_qc_passing_genomes(matrix, qc, cfg):
+    if not cfg["qc"]["exclude_failures"]:
+        pytest.skip("QC gate not enforced")
+    expected = set(qc[qc["qc_pass"].astype(bool)]["assembly_id"])
+    assert set(matrix["assembly_id"]) == expected
+
+
+def test_feature_blocks_are_binary_and_complete(matrix):
+    blocks = [c for c in matrix.columns if c.startswith(("A_gene_", "B_point_"))]
+    assert blocks, "no block A or B features"
+    subset = matrix[blocks]
+    assert not subset.isna().any().any(), "a presence/absence feature cannot be missing"
+    assert set(pd.unique(subset.to_numpy().ravel())) <= {0, 1}
+
+
+def test_blocks_are_labelled_and_disjoint(matrix):
+    """The brief requires three separately identifiable blocks, so prefixes
+    have to partition the feature columns unambiguously."""
+    prefixes = ("A_gene_", "B_point_", "C_qc_", "M_")
+    reserved = {"assembly_id", "biosample_id", "phenotype"}
+    for column in matrix.columns:
+        if column in reserved:
+            continue
+        matches = [p for p in prefixes if column.startswith(p)]
+        assert len(matches) == 1, f"{column!r} does not belong to exactly one block"
+
+
+def test_metadata_is_present_but_clearly_not_a_feature(matrix):
+    """Source database correlates with both lineage and label, so it must be
+    carried for stratification and never be mistaken for a feature."""
+    assert "M_source_database" in matrix.columns
+    assert "phenotype" in matrix.columns
+    assert not any(c.startswith(("A_", "B_", "C_")) for c in ["M_source_database"])
+
+
+def test_rare_feature_cutoff_is_honoured(matrix, cfg):
+    minimum = int(cfg["features"]["min_isolate_count"])
+    for column in [c for c in matrix.columns if c.startswith(("A_gene_", "B_point_"))]:
+        assert int(matrix[column].sum()) >= minimum, column
+
+
+def test_dictionary_prevalence_matches_matrix_columns(matrix, dictionary):
+    """Caught a real bug: prevalence was counted over all annotated genomes
+    while the matrix held only the QC-passing subset, so the dictionary
+    overstated how common every gene was."""
+    included = dictionary[dictionary["included"] == True]  # noqa: E712
+    checked = 0
+    for _, row in included.iterrows():
+        column = row["column"]
+        if column not in matrix.columns or pd.isna(row.get("n_isolates")):
+            continue
+        checked += 1
+        assert int(row["n_isolates"]) == int(matrix[column].sum()), column
+        assert float(row["prevalence"]) == pytest.approx(
+            matrix[column].sum() / len(matrix), abs=1e-6
+        ), column
+    assert checked > 0, "no dictionary entries were actually compared"
+
+
+def test_every_matrix_column_is_documented(matrix, dictionary):
+    documented = set(dictionary["column"])
+    undocumented = [c for c in matrix.columns if c not in documented]
+    assert not undocumented, f"columns absent from the dictionary: {undocumented[:10]}"
+
+
+def test_matrix_zero_means_no_annotation_row(matrix, hits):
+    """A zero must trace back to the absence of a hit row for that symbol in
+    that genome, not to a join or reindex that quietly dropped data."""
+    amr = hits[hits["element_type"] == "AMR"]
+    present: dict[str, set[str]] = {
+        accession: set(group["element_symbol"].dropna())
+        for accession, group in amr.groupby("assembly_id")
+    }
+    indexed = matrix.set_index("assembly_id")
+    columns = [c for c in indexed.columns if c.startswith(("A_gene_", "B_point_"))]
+    mismatches = []
+    for accession, row in indexed.iterrows():
+        called = present.get(accession, set())
+        for column in columns:
+            symbol = column.removeprefix("A_gene_").removeprefix("B_point_")
+            if bool(row[column]) != (symbol in called):
+                mismatches.append((accession, column))
+    assert not mismatches, f"matrix disagrees with the long table: {mismatches[:5]}"
+
+
+def test_point_mutations_and_acquired_genes_are_not_mixed(matrix, hits):
+    """Block A and block B exist as separate blocks because acquired genes and
+    chromosomal point mutations are different kinds of evidence. A symbol in
+    the wrong block would make that distinction meaningless."""
+    amr = hits[hits["element_type"] == "AMR"]
+    subtype_of = (
+        amr.groupby("element_symbol")["element_subtype"].agg(lambda s: set(s)).to_dict()
+    )
+    for column in matrix.columns:
+        if column.startswith("A_gene_"):
+            symbol, expected = column.removeprefix("A_gene_"), "AMR"
+        elif column.startswith("B_point_"):
+            symbol, expected = column.removeprefix("B_point_"), "POINT"
+        else:
+            continue
+        if symbol in subtype_of:
+            assert expected in subtype_of[symbol], f"{column} has subtype {subtype_of[symbol]}"
+
+
+def test_stress_and_virulence_elements_are_not_features(matrix, hits):
+    """--plus was used, so stress and virulence elements were detected. They
+    are kept in the long table for auditability and must not reach the
+    matrix."""
+    non_amr = set(
+        hits[hits["element_type"].isin(["STRESS", "VIRULENCE"])]["element_symbol"].dropna()
+    )
+    amr = set(hits[hits["element_type"] == "AMR"]["element_symbol"].dropna())
+    # Only symbols that are exclusively non-AMR should be absent.
+    exclusively_non_amr = non_amr - amr
+    assert exclusively_non_amr, "no stress/virulence elements found; was --plus used?"
+    leaked = [
+        c
+        for c in matrix.columns
+        if c.startswith(("A_gene_", "B_point_"))
+        and c.removeprefix("A_gene_").removeprefix("B_point_") in exclusively_non_amr
+    ]
+    assert not leaked, f"non-AMR elements leaked into the feature blocks: {leaked}"
+
+
+def test_target_gene_features_exist(matrix, cfg):
+    """The project is about tetracycline. If no tetracycline determinant
+    survived into the matrix, something upstream is wrong regardless of what
+    else passes."""
+    tet = [c for c in matrix.columns if c.startswith("A_gene_tet(")]
+    assert tet, "no tetracycline genes in the feature matrix"
+
+
+# --------------------------------------------------------------------------
+# The portal comparison
+# --------------------------------------------------------------------------
+@pytest.fixture(scope="module")
+def comparison(cfg) -> pd.DataFrame:
+    path = PROJECT_ROOT / cfg["outputs"]["portal_comparison"]
+    if not path.exists():
+        pytest.skip("no portal comparison; run scripts/10_compare_portal.py")
+    return pd.read_csv(path)
+
+
+def test_comparison_covers_every_assembly_for_both_subtypes(comparison, pilot):
+    for subtype in ("AMR", "POINT"):
+        subset = comparison[comparison["subtype"] == subtype]
+        assert set(subset["assembly_id"]) == set(pilot["assembly_id"])
+
+
+def test_comparison_set_arithmetic_is_consistent(comparison):
+    """Internal consistency: the shared and exclusive counts must reconstruct
+    each side's total, or the sets were built wrongly."""
+    assert (comparison["n_shared"] + comparison["n_portal_only"] == comparison["n_portal"]).all()
+    assert (comparison["n_shared"] + comparison["n_ours_only"] == comparison["n_ours"]).all()
+
+
+def test_assemblies_absent_from_the_portal_are_still_annotated(comparison):
+    """These isolates are the selection bias documented in assessment 3.2:
+    the portal's merged table drops them. We annotate them ourselves, so they
+    must have our calls even with no portal rows."""
+    absent = comparison[
+        (comparison["subtype"] == "AMR") & (~comparison["in_portal_table"])
+    ]
+    if absent.empty:
+        pytest.skip("every assembly is present in the portal genotype table")
+    assert (absent["n_portal"] == 0).all()
+    assert absent["n_ours"].sum() > 0, (
+        "assemblies missing from the portal produced no annotations of our own, "
+        "which would defeat the purpose of annotating independently"
+    )

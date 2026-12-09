@@ -1,0 +1,79 @@
+{
+  "_comment": "Machine-written record of what is installed. Compared against configs/amrfinder.yaml by scripts/06_setup_amrfinder.py. Do not edit by hand.",
+  "written_utc": "2026-12-09T14:10:13Z",
+  "platform": {
+    "system": "Linux",
+    "release": "6.18.58.1-microsoft-standard-WSL2",
+    "machine": "x86_64",
+    "distribution": "Ubuntu 24.04.5 LTS"
+  },
+  "amrfinder": {
+    "version": "4.0.23",
+    "env_prefix": "/home/satie/amrtrace/envs/amrfinder-4.0.23",
+    "executable": "/home/satie/amrtrace/envs/amrfinder-4.0.23/bin/amrfinder"
+  },
+  "database": {
+    "version": "2025-07-16.1",
+    "major": "4.0",
+    "path": "/home/satie/amrtrace/db/amrfinder/2025-07-16.1",
+    "format_version": "4.0.1",
+    "source": "https://ftp.ncbi.nlm.nih.gov/pathogen/Antimicrobial_resistance/AMRFinderPlus/database/4.0/2025-07-16.1/"
+  },
+  "dependencies": {
+    "blast": "blastp: 2.17.0+",
+    "hmmer": "# HMMER 3.4",
+    "packages": [
+      {
+        "name": "blast",
+        "version": "2.17.0",
+        "build": "hb02a186_1",
+        "channel": "bioconda",
+        "sha256": "d506d022ca8ab1346dc816cbcbe3e798d7f104714e14dea1d750db9dec47c205"
+      },
+      {
+        "name": "curl",
+        "version": "8.21.0",
+        "build": "hcf29cc6_1",
+        "channel": "conda-forge",
+        "sha256": "8eb4ebeae7230110569da734e2420aee84f6977850bae4af94dc7f0b382f9d89"
+      },
+      {
+        "name": "hmmer",
+        "version": "3.4",
+        "build": "h7d74f8d_5",
+        "channel": "bioconda",
+        "sha256": "b0ea2115beb20bbd3fe63dd8e41bfc29eab42a0c3982f91f0e018840567f37b6"
+      },
+      {
+        "name": "libcurl",
+        "version": "8.21.0",
+        "build": "hcf29cc6_1",
+        "channel": "conda-forge",
+        "sha256": "7d243f45a48f62cb8e3b871dd336137fe0fb90094a191756fb553508837f6338"
+      },
+      {
+        "name": "ncbi-amrfinderplus",
+        "version": "4.0.23",
+        "build": "hf69ffd2_0",
+        "channel": "bioconda",
+        "sha256": "307ab5b954b709270300e279591cfba0289d7e880a31e19c4bedfca53b9eb430"
+      },
+      {
+        "name": "perl",
+        "version": "5.32.1",
+        "build": "10_h7cc23a3_perl5",
+        "channel": "conda-forge",
+        "sha256": "6ab2c89273347c20144c20691f98c3721e930af38e801ec16c737d2e24406010"
+      }
+    ]
+  },
+  "installer": {
+    "micromamba_version": "2.10.0",
+    "micromamba_sha256": "701f39c06f8e6a670a0e186c8479b9e5c0502a2f0cda6cef65d83bdd2875e8bd",
+    "micromamba_source": "https://github.com/mamba-org/micromamba-releases/releases/latest/download/micromamba-linux-64"
+  },
+  "smoke_test": {
+    "reference_cds_in": 60,
+    "hits_on_amr_cds_subset": 60
+  }
+}

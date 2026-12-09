@@ -1,0 +1,175 @@
+# AMR-TRACE | Independent AMR feature extraction (milestone M3)
+#
+# Single source of truth for the AMRFinderPlus run and the assembly QC gate.
+# scripts/06_setup_amrfinder.py, scripts/07_run_amrfinder.py,
+# scripts/08_assembly_qc.py and scripts/09_build_features.py read this file;
+# do not hard-code any of these values in a script.
+#
+# AMRFinderPlus is a Linux/bioconda tool and runs inside WSL2 Ubuntu 24.04.
+# The Windows-side Python drivers invoke the shell scripts in scripts/wsl/.
+
+project: AMR-TRACE
+config_version: 1
+
+tool:
+  name: ncbi-amrfinderplus
+
+  # DECISION 4 (proposed 2026-12-09, pending team confirmation)
+  # -----------------------------------------------------------
+  # Pinned to the SAME tool and database version the AMR Portal 2026-07
+  # release used: AMRFinderPlus 4.0.23, database 4.0 / 2025-07-16.1.
+  #
+  # Both are still obtainable (bioconda carries 4.0.23; NCBI still publishes
+  # database/4.0/2025-07-16.1/), which is the reason this is possible at all.
+  #
+  # Why match rather than use the newest (4.2.7 + database 4.2):
+  # M3 compares our own annotations against the portal's and investigates
+  # every disagreement. If the versions differ, "version drift" becomes the
+  # explanation for every disagreement and the comparison loses its
+  # diagnostic value -- we would no longer be able to tell a genuine pipeline
+  # difference from a reference-database update.
+  #
+  # IMPORTANT LIMIT ON THAT REASONING, found while building the comparison:
+  # the portal's genotype table does NOT record an AMRFinderPlus version per
+  # row. Its `annotation_tool_version` column holds the METTANNOTATOR version
+  # (1.5.0 "Fast" or 1.6.0 "Full"), and the 2026-07 release used both. So
+  # 4.0.23 is what the release documentation states, and it cannot be
+  # verified per assembly from the data.
+  #
+  # Matching the documented version is therefore still the right choice, but
+  # the comparison in M3 must NOT be described as isolating pipeline
+  # differences from version differences. It measures their combination. See
+  # results/tables/portal_vs_ours_pilot_audit.txt.
+  #
+  # This is NOT the same as using the portal's annotations. We run the tool
+  # ourselves, on genomes we downloaded and verified ourselves, so the
+  # feature matrix remains independently derived. Independence is about who
+  # ran it, not about which version was run.
+  #
+  # Planned sensitivity analysis (M6, not now): re-run the full cohort under
+  # 4.2.7 + database 4.2 and report how many isolate-level features change.
+  # Feature instability across tool versions is itself a transferability
+  # finding worth reporting, and it must not be entangled with M3.
+  version: "4.0.23"
+  database_major: "4.0"
+  database_version: "2025-07-16.1"
+
+  channels:
+    - conda-forge
+    - bioconda
+
+  # Everything is installed on the WSL2 Linux filesystem, NOT under /mnt/c.
+  # Reading a conda environment and a BLAST database across the 9p filesystem
+  # boundary is slow enough to dominate runtime.
+  wsl_root: "~/amrtrace"
+
+run:
+  # Point mutations are only called when an organism is supplied, and the
+  # pinned database ships AMR_DNA-Escherichia.fa for exactly this purpose.
+  # Supplying it also activates organism-specific suppression of genes that
+  # are core (not acquired) in E. coli, which would otherwise be constant
+  # columns in the feature matrix.
+  organism: Escherichia
+
+  # --plus adds stress-response and virulence elements. They are captured so
+  # that the decision to exclude them is auditable rather than invisible, but
+  # they are NOT used as features: see features.element_types below.
+  plus: true
+
+  # Genomes are annotated in parallel, each with a few threads, rather than
+  # one at a time with many: a single AMRFinderPlus run does not scale
+  # linearly with threads, and on the measured pilot one genome takes ~6 s
+  # with 8 threads. threads x jobs should not exceed the core count.
+  # Peak resident memory is ~230 MB per genome, so 3 jobs is comfortable in
+  # the 7 GB available to WSL2.
+  threads: 4
+  jobs: 3
+
+  # AMRFinderPlus defaults, stated explicitly rather than left implicit.
+  # ident_min -1 means "use the curated per-gene identity threshold from the
+  # reference catalogue", which is the recommended setting. A single global
+  # identity cutoff would override curation that NCBI did per gene family.
+  ident_min: -1
+  coverage_min: 0.5
+  translation_table: 11
+
+qc:
+  # Thresholds applied to OUR OWN measurements of the downloaded FASTA, not
+  # to NCBI's declared metadata. Conventional short-read assembly QC values
+  # for Enterobacteriaceae; each is recorded per isolate so that the gate can
+  # be moved and the analysis re-run.
+  #
+  # IMPORTANT: these are reported first and enforced second. A QC gate that
+  # correlates with phenotype or with source database silently changes class
+  # balance, so scripts/08_assembly_qc.py tests failure rate against both
+  # before anything is excluded.
+  min_total_length: 4000000      # E. coli chromosome ~4.6-5.5 Mb; below this, truncated or wrong organism
+  max_total_length: 7000000      # above this, contamination or merged isolates
+  max_contigs: 500               # conventional short-read cutoff for Enterobacteriaceae
+  min_contig_n50: 20000          # below this, gene calling fragments and genes are split across contigs
+  min_gc_percent: 48.0           # E. coli ~50.5%; wide enough to admit genuine variation
+  max_gc_percent: 53.0
+  max_ambiguous_fraction: 0.01   # fraction of N bases; scaffold gaps are legitimate, 1% is not
+
+  # Whether a QC failure removes the isolate from the modelling set.
+  # Keep this true, but note that the QC covariates stay as block C features
+  # for the isolates that pass, so QC-driven signal remains testable.
+  exclude_failures: true
+
+features:
+  # Only acquired AMR determinants and resistance point mutations become
+  # features. Stress and virulence elements are written to disk but excluded.
+  element_types:
+    - AMR
+
+  # Block A vs block B is AMRFinderPlus's own element_subtype.
+  block_a_subtype: AMR      # acquired genes
+  block_b_subtype: POINT    # resistance point mutations
+
+  # AMRFinderPlus records HOW each call was made in its Method column. These
+  # methods mean the determinant was found but is incomplete or disrupted: a
+  # gene running off the end of a contig, or one with an internal stop codon.
+  #
+  # 4.5% of AMR calls in the pilot are of this kind, and five symbols
+  # (blaCMY, blaCTX-M, blaTEM, catB3, aph(6)-Ic) rest ENTIRELY on such
+  # evidence. Calling a beta-lactamase "present" from a 60%-coverage fragment
+  # with an internal stop is a claim about a gene that may well not be
+  # functional.
+  #
+  # These calls are currently COUNTED AS PRESENT, matching AMRFinderPlus's own
+  # reporting, and every feature's partial-call share is recorded in the
+  # feature dictionary so the decision is visible rather than buried.
+  #
+  # Checked for the target genes: of 45 pilot isolates with a tet call, none
+  # depends solely on a partial hit, so the tetracycline features and the M4
+  # baseline are unaffected either way. That is why this is recorded as an
+  # open decision instead of being settled now.
+  partial_methods:
+    - PARTIALX
+    - PARTIAL_CONTIG_ENDX
+    - INTERNAL_STOP
+  count_partial_as_present: true
+
+  # Drop features present in fewer than this many isolates. A gene seen once
+  # cannot support a generalisation claim and inflates the feature count.
+  # Applied to the PILOT at 2 only to keep the matrix readable; the full
+  # cohort value is set in M6, after the prevalence distribution is known.
+  min_isolate_count: 2
+
+  # Tetracycline resistance genes, for the M4 rule-based baseline. Listed
+  # here so the baseline cannot be tuned after seeing model results.
+  # Source: NCBI Reference Gene Catalog subclass == TETRACYCLINE.
+  # NOTE: this list is NOT used in M3. It is recorded now, before any model
+  # is fitted, and M4 must take it from this file unchanged.
+  tetracycline_subclass: TETRACYCLINE
+
+outputs:
+  version_lock: configs/amrfinder_versions.lock.json
+  raw_dir: data/interim/amrfinder
+  qc_table: data/interim/assembly_qc.csv
+  qc_audit: data/interim/assembly_qc_audit.txt
+  features_long: data/interim/amrfinder_hits_long.csv
+  feature_matrix: data/processed/features_pilot.csv
+  feature_dictionary: data/processed/features_pilot_dictionary.csv
+  portal_comparison: results/tables/portal_vs_ours_pilot.csv
+  portal_audit: results/tables/portal_vs_ours_pilot_audit.txt

@@ -16,9 +16,9 @@ M1 changes who is in the cohort, and everything downstream depends on that.
 | **M0** | Version control, config, pinned requirements | < 1 h | **done** (commit `9f86d87`) |
 | **M1** | Cohort rebuilt from unconditioned phenotype source | 1–2 d | **done** — 8,172 isolates, 40.3 % R |
 | **M2** | Accession verification + 100-genome pilot download | 2–3 d | **done** — 8,170/8,172 usable, 100 downloaded |
-| **M3** | QC + independent AMRFinderPlus features (WSL2) | 3–5 d | **next** |
-| **M4** | Rule-based baseline, stated before any ML | 1 d | blocked by M3 |
-| **M5** | Lineage assignment (Mash/PopPUNK) + threshold sensitivity | 3–4 d | blocked by M3 |
+| **M3** | QC + independent AMRFinderPlus features (WSL2) | 3–5 d | **done** — 100/100 annotated, 95 × 83 matrix |
+| **M4** | Rule-based baseline, stated before any ML | 1 d | **next** |
+| **M5** | Lineage assignment (Mash/PopPUNK) + threshold sensitivity | 3–4 d | ready |
 | **M6** | Scale-up to full cohort (~8,172 genomes) | 2–4 d | blocked by M4, M5 |
 | **M7** | Baseline models, random vs lineage-aware CV | 4–6 d | **= V0.2 core** |
 | **M8** | Calibration, uncertainty, abstention | 4–6 d | **completes V0.2** |
@@ -215,6 +215,92 @@ feature-definition failure.
 renaming genes (hence pinning); fragmented draft assemblies producing partial hits — report
 coverage and identity rather than thresholding blindly.
 
+### M3 outcome (2026-12-09) — done
+
+**Installation.** AMRFinderPlus **4.0.23** with database **4.0 / 2025-07-16.1**, BLAST 2.17.0+,
+HMMER 3.4, installed via micromamba (a 19 MB static binary, not a full conda distribution)
+under `~/amrtrace` in WSL2. `configs/amrfinder.yaml` declares the versions;
+`configs/amrfinder_versions.lock.json` records what is actually installed, including package
+checksums, and `scripts/06_setup_amrfinder.py` refuses to proceed unless the two agree.
+
+The pin holds for a mechanical reason worth knowing: `amrfinder_update` fetches the newest
+database *compatible with the installed tool*, and with 4.0.23 it reports that 2026-10-29.1
+exists but requires software 4.2, then installs 2025-07-16.1.
+
+**Annotation.** 100/100 pilot genomes annotated, 3,316 element rows, zero failures, zero
+genomes with no output. Measured throughput **9.41 s/genome** wall at 3 jobs × 4 threads.
+
+**QC.** Our own measurements of the FASTA files reproduce NCBI's declared **total length,
+contig count and contig N50 exactly for 100/100** genomes — which also confirms that splitting
+records at runs of ≥ 10 N reproduces NCBI's contig boundaries. GC% agrees for 100/100 once
+compared on NCBI's published 0.5 pp grid (NCBI quantises it; only 50.0, 50.5 and 51.0 occur).
+5 genomes fail QC, all on contig count and/or N50.
+
+**Feature matrix.** 95 isolates × 83 columns: **52** acquired genes (block A), **14** point
+mutations (block B), **11** QC covariates (block C), 3 metadata columns carried for
+stratification only. `tet(A)` 25/95, `tet(B)` 21/95, `tet(M)` 2/95. `marR_S3N` 6/95.
+
+**Portal comparison — the main scientific result of M3.** Against the portal's own
+annotations for the same assemblies:
+
+| | acquired genes | point mutations |
+|---|---|---|
+| assemblies compared | 98 (2 have no portal rows) | 98 |
+| identical gene sets | 27 (27.6 %) | 70 (71.4 %) |
+| median Jaccard | 0.833 | 0.833 |
+| calls only the portal made | **5** | **0** |
+| calls only we made | **110** | **40** |
+
+The asymmetry is almost entirely explained by the portal's annotation **mode**, not by
+assembly quality:
+
+- mettannotator **Full**: median Jaccard **1.000**, 0 portal-only, 16 ours-only
+- mettannotator **Fast**: median Jaccard 0.800, 5 portal-only, **94** ours-only
+- Spearman ρ(contig count, calls only we made) = **+0.024** — i.e. fragmentation explains
+  nothing. The prediction that nucleotide mode would gain most on fragmented assemblies was
+  **not supported**, and the audit says so.
+
+**And the mode is determined by provenance.** Every "Full" assembly in the pilot carries NDARO
+in its source set; no "Fast" assembly does. Since source database already correlates with
+resistance prevalence (16.8 % NARMS to 64.2 % PATRIC, assessment §3.4), the portal's
+annotation pipeline is confounded with isolate provenance, which is confounded with the label.
+Mode against phenotype directly is not significant in the pilot (42.5 % vs 52.0 % resistant,
+Fisher p = 0.49, underpowered at n = 98) — but the structural confound through source is
+unmistakable.
+
+**This retrospectively justifies the brief's instruction to derive features independently.**
+Using portal annotations as features would have injected a batch effect aligned with
+provenance and therefore partly with the label.
+
+**Investigated disagreements** (the brief requires every one to be examined):
+
+- **`emrD` — ours 56, portal 0**, the single largest discrepancy. `plus` scope, 100 % coverage,
+  99.5 % identity. Not explained by `--plus` (the portal does call other `plus`-scope genes:
+  `acrF` 95, `blaEC` 89) and not explained by organism suppression (its reference accession
+  `EFF04178.1` is absent from the database's 18-row `AMRProt-suppress.tsv`). The remaining
+  explanation is the protein-versus-nucleotide reference path, which the portal's table does
+  not record enough detail to confirm. **Watch it in M7 feature importance.**
+- **Portal-only `ampC`, `erm`, `gar`** (1 assembly each) — family-level symbols without allele
+  suffixes, i.e. a reference-catalogue naming difference, not biology.
+- **Partial and disrupted calls**: 52 of 1,214 AMR rows (4.3 %). `catB3` (8/8 isolates),
+  `blaTEM` (4/4), `blaCTX-M` (1/1), `blaCMY` (1/1) and `aph(6)-Ic` (1/1) rest **entirely** on
+  partial evidence at 60–71 % coverage. **Checked for the target genes: of 42 isolates with a
+  tetracycline call, 0 depend solely on a partial hit**, so M4 is unaffected either way.
+
+**Does fragmentation cost features?** Spearman ρ(distinct AMR symbols, contig count) =
+**−0.178**, and QC-failed and QC-passed genomes have the **same** median distinct feature count
+(8.0). Element *row* counts do rise with fragmentation, but duplicated rows do not correlate
+with contig count (ρ = +0.015), so the row effect is not gene-splitting. See Decision 5.
+
+**Verification.** 67 tests pass (30 new). 8 of 8 deliberately injected faults were caught —
+corrupted contig counts, shifted GC%, a flipped QC verdict, a flipped feature cell, an inflated
+dictionary prevalence, an undocumented column, broken set arithmetic, and a point mutation
+relabelled into block A. Re-running scripts 08 and 09 reproduces every output byte-for-byte.
+
+One real bug was found and fixed by its own test: feature prevalence in the dictionary was
+being counted over all annotated genomes while the matrix contained only the QC-passing subset,
+overstating every gene's prevalence.
+
 ---
 
 ## M4 — Rule-based baseline
@@ -272,9 +358,24 @@ not assumed away, because a lineage-aware split will partly act as a source spli
 
 ## M6 — Scale-up
 
-Download and process all ~8,172 genomes; re-run M3–M5 at full scale. Budget ~2–6 h for
-AMRFinderPlus across 12 cores, plus download time. Run in the background, checkpoint, log
-per-accession failures. **Validation:** the pilot's conclusions still hold.
+Download and process all 8,170 usable genomes; re-run M3–M5 at full scale.
+
+**Compute budget, corrected by measurement.** The earlier estimate of 2–6 h was wrong. M3
+measured **9.41 s/genome** wall at 3 jobs × 4 threads on 12 cores, which projects to
+**≈ 21 h** for 8,170 genomes, plus ~13 GB of downloads. A single genome with 8 threads took
+5.9 s, so the parallel layout is contended and some tuning is available (try 4 × 3 and 6 × 2),
+but the honest planning figure is **overnight, not an afternoon** — or the first real argument
+for the HPC allocation. `scripts/wsl/11_run_amrfinder.sh` is resumable by design, so an
+interrupted run continues rather than restarting.
+
+Run in the background, checkpoint, log per-accession failures.
+
+**Questions this milestone must settle** (all three are underpowered on 100 genomes):
+1. **Decision 5**, the QC gate — is QC failure associated with phenotype at n = 8,170?
+2. Does the portal's Fast/Full annotation mode associate with phenotype at full scale?
+3. Does fragmentation cost distinct features once there are enough fragmented assemblies?
+
+**Validation:** the pilot's conclusions still hold.
 
 ---
 
@@ -385,3 +486,82 @@ about generalising to "previously unseen lineages" therefore exclude the *Shigel
 clades, which are among the most divergent lineages within the complex. If a reviewer asks
 why, the answer is scope consistency with the project brief — not that the isolates were
 unavailable.
+
+---
+
+**Decision 4 — which AMRFinderPlus version to pin.** *(raised and provisionally taken in M3,
+2026-12-09; needs team confirmation)*
+
+Bioconda still carries **4.0.23** and NCBI still publishes database **4.0 / 2025-07-16.1** —
+the pair the AMR Portal 2026-07 release documents. The newest available is 4.2.7 with database
+4.2 / 2026-10-29.1.
+
+| Option | Effect |
+|---|---|
+| **A. Pin 4.0.23 + 2025-07-16.1** (implemented) | Matches the portal's documented release, so the comparison is about pipeline rather than version. Uses a tool a year behind |
+| **B. Pin 4.2.7 + 2026-10-29.1** | Better current gene detection, but every portal disagreement becomes attributable to version drift and the comparison loses its diagnostic value |
+
+**Implemented: option A**, in `configs/amrfinder.yaml`.
+
+**One honest limit on the reasoning, found while building the comparison.** The portal's
+genotype table does **not** record an AMRFinderPlus version per row — its
+`annotation_tool_version` column holds the *mettannotator* version (1.5.0 or 1.6.0). So 4.0.23
+is what the release documentation states and **cannot be verified per assembly from the data**.
+The M3 comparison therefore measures pipeline mode, possible version differences and parameters
+*combined*, and must not be described as isolating one from the others. The audit in
+`results/tables/portal_vs_ours_pilot_audit.txt` states this.
+
+Planned regardless of the decision: a **version-sensitivity analysis in M6** — re-run the full
+cohort under 4.2.7 + database 4.2 and report how many isolate-level features change. Feature
+instability across tool versions is itself a transferability finding.
+
+---
+
+**Decision 5 — the assembly QC gate.** *(raised by M3; recommend deferring to M6)*
+
+`configs/amrfinder.yaml` currently sets `exclude_failures: true`, which drops 5 of 100 pilot
+genomes on contig count and/or N50. The pilot evidence does not support that default as
+confidently as expected:
+
+- **Cost is measurable.** QC failure is far more common in resistant isolates: **4/46 (8.7 %)
+  resistant vs 1/54 (1.9 %) susceptible**, odds ratio 5.05 (Fisher p = 0.18). Applying the gate
+  shifts resistance prevalence from 46.0 % to 44.2 %. A filter that removes mostly one class is
+  not a neutral preprocessing step.
+- **Benefit is not measurable.** QC-failed and QC-passed genomes have the **same median number
+  of distinct AMR features (8.0)**, and ρ(distinct features, contig count) is only −0.178. The
+  gate's justification is that fragmentation costs detections; on this pilot it does not
+  visibly do so.
+
+| Option | Effect |
+|---|---|
+| **A. Keep the gate** (current) | Conventional, defensible, and the n = 5 evidence against it is far too thin to act on |
+| **B. Drop the gate, keep block C** | Retains all isolates and lets the model's dependence on assembly quality be measured directly rather than pre-empted |
+| **C. Report both** | Primary analysis gated, sensitivity analysis ungated |
+
+**Recommendation: A for now, settle in M6, and plan for C in M7.** With 5 failures the test is
+underpowered; the full cohort has at least 26 assemblies over 500 contigs and will give a real
+answer. Do **not** quietly keep the gate without re-testing — if the association with phenotype
+survives at n = 8,170, the gate is a confounder and the result must be reported both ways.
+
+---
+
+**Decision 6 — do partial and disrupted gene calls count as presence?** *(raised by M3)*
+
+4.3 % of AMR calls use methods meaning the determinant was found but is **not intact**:
+`PARTIALX`, `PARTIAL_CONTIG_ENDX` (gene runs off a contig end) or `INTERNAL_STOP`. Currently
+they count as presence, matching AMRFinderPlus's own reporting
+(`count_partial_as_present: true`).
+
+Five features rest **entirely** on such evidence: `catB3` (8/8 isolates, 70 % median coverage),
+`blaTEM` (4/4, 59.6 %), `blaCTX-M` (1/1, 65.3 %), `blaCMY` (1/1, 60.5 %), `aph(6)-Ic` (1/1,
+71.1 %). Calling a β-lactamase "present" from a 60 %-coverage fragment with an internal stop is
+a claim about a gene that may not be functional.
+
+**The target genes are unaffected.** Of 42 matrix isolates with a tetracycline-subclass call,
+**0** depend solely on a partial hit, so M4's rule-based baseline gives the same answer either
+way. That is why this is recorded rather than acted on now.
+
+**Recommendation:** keep `count_partial_as_present: true` as the primary setting, and report a
+sensitivity analysis in M7 for any feature the model leans on that appears in the
+partial-only list. Every feature's partial-call share is already in
+`data/processed/features_pilot_dictionary.csv`.
