@@ -68,6 +68,7 @@ MANIFESTS = {
 def run_sketch(
     accessions: list[str], out_dir: Path, sketch_size: int, kmer: int,
     env_prefix: str, threads: int, scheme: str,
+    mlst_jobs: int = 4, mlst_chunk: int = 100,
 ) -> None:
     """Sketch, measure distances and type, in one crossing into WSL."""
     missing = [a for a in accessions if not (GENOME_DIR / f"{a}.fna.gz").exists()]
@@ -94,6 +95,10 @@ def run_sketch(
             "--kmer", str(kmer),
             "--threads", str(threads),
             "--scheme", scheme,
+            # mlst walks its inputs serially, so concurrency has to come from
+            # running several invocations over chunks of the list.
+            "--mlst-jobs", str(mlst_jobs),
+            "--mlst-chunk", str(mlst_chunk),
         ]
         result = subprocess.run(command, check=False)
         if result.returncode != 0:
@@ -205,6 +210,10 @@ def main() -> int:
     parser.add_argument("--sketch-size", type=int, default=10000)
     parser.add_argument("--kmer", type=int, default=21)
     parser.add_argument("--threads", type=int, default=4)
+    parser.add_argument("--mlst-jobs", type=int, default=4,
+                        help="concurrent mlst invocations")
+    parser.add_argument("--mlst-chunk", type=int, default=100,
+                        help="genomes per mlst invocation")
     # ecoli_achtman_4, not ecoli: see scripts/wsl/12_setup_lineage.sh. "ecoli"
     # is the Pasteur scheme, which typed 66 of 100 pilot genomes under labels
     # the literature does not use; Achtman typed 99 and returned ST131, ST11,
@@ -267,7 +276,8 @@ def main() -> int:
             return 2
         print()
         run_sketch(accessions, out_dir, args.sketch_size, args.kmer,
-                   env_prefix, args.threads, args.scheme)
+                   env_prefix, args.threads, args.scheme,
+                   args.mlst_jobs, args.mlst_chunk)
 
     names, condensed = read_distances(distances_path, set(accessions))
     # Every pair index below is relative to the distance file's own genome
