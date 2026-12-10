@@ -210,3 +210,55 @@ def reorder_condensed(
         ]
         start += width
     return out
+
+
+def structural_criteria(cfg: dict, manifest: str) -> tuple[dict, bool]:
+    """The C2 thresholds that apply to this manifest, and whether they are
+    the scale-free set.
+
+    The pilot keeps the thresholds it was judged against. The full cohort uses
+    the scale-free restatement, because `min_clusters_with_at_least_5` is a
+    count and so is satisfied by almost any partition of 8,172 isolates --
+    it would pass without testing anything.
+    """
+    block = cfg["criteria"]["C2_structure"]
+    if manifest == "pilot" or "full_cohort_thresholds" not in block:
+        return dict(block["thresholds"]), False
+    return dict(block["full_cohort_thresholds"]), True
+
+
+def satisfies_structure(shape: dict, limits: dict) -> bool:
+    """Check a cluster-size shape against whichever threshold set applies.
+
+    Each key is applied only if present, so the pilot's count-based rule and
+    the cohort's fraction-based one both work without a second code path.
+    """
+    if "max_largest_cluster_fraction" in limits:
+        if shape["largest_fraction"] > limits["max_largest_cluster_fraction"]:
+            return False
+    if "min_clusters_with_at_least_5" in limits:
+        if shape["clusters_ge_5"] < limits["min_clusters_with_at_least_5"]:
+            return False
+    if "min_fraction_in_clusters_of_5_plus" in limits:
+        if shape["fraction_in_clusters_of_5_plus"] < limits[
+                "min_fraction_in_clusters_of_5_plus"]:
+            return False
+    if "max_singleton_fraction" in limits:
+        if shape["singleton_fraction"] > limits["max_singleton_fraction"]:
+            return False
+    return True
+
+
+def describe_shape(sizes, total: int) -> dict:
+    """Cluster-size summary, including the fractions the scale-free rule needs."""
+    return {
+        "n_clusters": int(len(sizes)),
+        "largest": int(sizes.iloc[0]),
+        "largest_fraction": float(sizes.iloc[0] / total),
+        "singletons": int((sizes == 1).sum()),
+        "singleton_fraction": float((sizes == 1).sum() / total),
+        "clusters_ge_5": int((sizes >= 5).sum()),
+        "fraction_in_clusters_of_5_plus": float(
+            sizes[sizes >= 5].sum() / total),
+        "median_size": float(sizes.median()),
+    }

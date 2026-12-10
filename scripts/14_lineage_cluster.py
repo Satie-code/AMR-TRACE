@@ -45,7 +45,12 @@ from sklearn.metrics import adjusted_mutual_info_score, adjusted_rand_score
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
 
-from lineage_io import read_triangle, reorder_condensed  # noqa: E402
+from lineage_io import (  # noqa: E402
+    read_triangle,
+    reorder_condensed,
+    satisfies_structure,
+    structural_criteria,
+)
 CONFIG_PATH = PROJECT_ROOT / "configs" / "lineage.yaml"
 AMR_CONFIG = PROJECT_ROOT / "configs" / "amrfinder.yaml"
 
@@ -71,6 +76,9 @@ def describe(labels: np.ndarray) -> dict:
         "largest_fraction": float(sizes.iloc[0] / len(labels)),
         "singletons": int((sizes == 1).sum()),
         "clusters_ge_5": int((sizes >= 5).sum()),
+        "singleton_fraction": float((sizes == 1).sum() / len(labels)),
+        "fraction_in_clusters_of_5_plus": float(
+            sizes[sizes >= 5].sum() / len(labels)),
     }
 
 
@@ -166,11 +174,12 @@ def main() -> int:
     # Among settings that satisfy C2's structural requirements, take the one
     # agreeing best with MLST. Both parts matter: agreement alone would happily
     # pick a setting that puts almost every genome in its own cluster.
-    structural = cfg["criteria"]["C2_structure"]["thresholds"]
-    usable = sweep[
-        (sweep["largest_fraction"] <= structural["max_largest_cluster_fraction"])
-        & (sweep["clusters_ge_5"] >= structural["min_clusters_with_at_least_5"])
-    ]
+    structural, scale_free = structural_criteria(cfg, args.manifest)
+    print(f"\nC2 thresholds ({'scale-free, full cohort' if scale_free else 'pilot'}): "
+          f"{structural}")
+    keep = sweep.apply(
+        lambda row: satisfies_structure(row.to_dict(), structural), axis=1)
+    usable = sweep[keep]
     if usable.empty:
         print("\nNo setting satisfies C2. The sweep is written out; nothing is chosen.",
               file=sys.stderr)

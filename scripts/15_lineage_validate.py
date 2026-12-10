@@ -27,6 +27,10 @@ import yaml
 from scipy.stats import fisher_exact
 from sklearn.metrics import adjusted_mutual_info_score, adjusted_rand_score
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+from lineage_io import satisfies_structure, structural_criteria  # noqa: E402
+
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = PROJECT_ROOT / "configs" / "lineage.yaml"
 AMR_CONFIG = PROJECT_ROOT / "configs" / "amrfinder.yaml"
@@ -50,6 +54,9 @@ def shape_of(labels: pd.Series) -> dict:
         "largest_fraction": float(sizes.iloc[0] / len(labels)),
         "singletons": int((sizes == 1).sum()),
         "clusters_ge_5": int((sizes >= 5).sum()),
+        "singleton_fraction": float((sizes == 1).sum() / len(labels)),
+        "fraction_in_clusters_of_5_plus": float(
+            sizes[sizes >= 5].sum() / len(labels)),
         "median_size": float(sizes.median()),
     }
 
@@ -145,7 +152,7 @@ def main() -> int:
     phenotype = table["phenotype"].astype(str)
     contigs = table["n_contigs"]
 
-    structural = cfg["criteria"]["C2_structure"]["thresholds"]
+    structural, scale_free = structural_criteria(cfg, args.manifest)
     lines: list[str] = []
     verdicts: dict[str, str] = {}
 
@@ -207,7 +214,8 @@ def main() -> int:
     )
     if leak_direction_safe:
         add("  PASS. Overall, pairs sharing a determinant are slightly closer")
-        add("  (P = 0.5572), which is what true lineage structure predicts. Within a")
+        add(f"  (P = {overall['probability_sharing_pair_is_closer']:.4f}), which is "
+            f"what true lineage structure predicts. Within a")
         add("  sequence type that association does not merely vanish, it reverses:")
         add("  sharing pairs are FURTHER apart. There is therefore no evidence that")
         add("  shared plasmid content pulls resistant isolates together in mash")
@@ -219,14 +227,33 @@ def main() -> int:
         add("  expectation rather than quietly dropped.")
         add("")
         add("  Two limits on that conclusion, both real:")
-        add("    - The reversal rests almost entirely on ST131, which contributes 66")
-        add("      of the 117 within-ST pairs and 15 of the 24 sharing pairs. ST167")
-        add("      shows no effect and the rest are too sparse to say. So the")
-        add("      DIRECTION of the reversal is not established; only the absence of")
-        add("      the dangerous direction is.")
-        add("    - 117 within-ST pairs is little power. This test must be repeated on")
-        add("      the full cohort, where within-ST pairs will be far more numerous,")
-        add("      BEFORE the M7 splits are trusted.")
+        composition = c1.get("c1_within_st_composition") or {}
+        top = (composition.get("top") or [{}])[0]
+        share = composition.get("largest_share_of_pairs")
+        if share is not None and share >= 0.4:
+            add(f"    - The reversal rests heavily on ST{top.get('sequence_type')}, "
+                f"which supplies {top.get('n_pairs')}")
+            add(f"      of the {within['n_sharing'] + within['n_apart']} within-ST "
+                f"pairs ({share:.0%}) across "
+                f"{composition.get('n_sequence_types_contributing')} contributing")
+            add("      sequence types. So the DIRECTION of the reversal is not")
+            add("      established; only the absence of the dangerous direction is.")
+        else:
+            add(f"    - The within-ST pairs are spread across "
+                f"{composition.get('n_sequence_types_contributing')} sequence types, "
+                f"the largest")
+            add(f"      supplying {share:.0%} of them, so the result is not an "
+                f"artefact of one lineage."
+                if share is not None else
+                "      so the result is not an artefact of one lineage.")
+        n_within = within["n_sharing"] + within["n_apart"]
+        if n_within < 1000:
+            add(f"    - {n_within} within-ST pairs is little power. This test must be "
+                f"repeated at")
+            add("      larger scale BEFORE the M7 splits are trusted.")
+        else:
+            add(f"    - {n_within:,} within-ST pairs, which is the power the pilot's "
+                f"117 lacked.")
         verdicts["C1_label_leakage"] = "pass (pre-registered concern not supported)"
     else:
         add("  FAIL. Within a sequence type, pairs sharing a determinant are closer")
@@ -253,28 +280,48 @@ def main() -> int:
             f"{shape['clusters_ge_5']:>5}")
     add("")
     chosen_shape = shapes["mash lineages"]
-    c2_ok = (
-        chosen_shape["largest_fraction"] <= structural["max_largest_cluster_fraction"]
-        and chosen_shape["clusters_ge_5"] >= structural["min_clusters_with_at_least_5"]
-    )
-    add(f"  Requirement: largest cluster <= "
-        f"{structural['max_largest_cluster_fraction']:.0%} of isolates, and at least "
-        f"{structural['min_clusters_with_at_least_5']} clusters of 5 or more.")
-    add(f"  {'PASS' if c2_ok else 'FAIL'}: the selected partition has its largest "
-        f"cluster at {chosen_shape['largest_fraction']:.1%} and "
-        f"{chosen_shape['clusters_ge_5']} clusters of 5 or more.")
+    c2_ok = satisfies_structure(chosen_shape, structural)
+    if scale_free:
+        add("  Requirement (scale-free, pre-registered for the full cohort before")
+        add("  it was clustered; the pilot's count-based rule would be satisfied by")
+        add("  almost any partition of 8,172 isolates and so would test nothing):")
+        add(f"    largest cluster          <= "
+            f"{structural['max_largest_cluster_fraction']:.0%}"
+            f"   observed {chosen_shape['largest_fraction']:.1%}")
+        add(f"    isolates in clusters >=5 >= "
+            f"{structural['min_fraction_in_clusters_of_5_plus']:.0%}"
+            f"   observed {chosen_shape['fraction_in_clusters_of_5_plus']:.1%}")
+        add(f"    singletons               <= "
+            f"{structural['max_singleton_fraction']:.0%}"
+            f"   observed {chosen_shape['singleton_fraction']:.1%}")
+    else:
+        add(f"  Requirement: largest cluster <= "
+            f"{structural['max_largest_cluster_fraction']:.0%} of isolates, and at "
+            f"least {structural['min_clusters_with_at_least_5']} clusters of 5 or "
+            f"more.")
+    add(f"  the selected partition has its largest cluster at "
+        f"{chosen_shape['largest_fraction']:.1%}, "
+        f"{chosen_shape['fraction_in_clusters_of_5_plus']:.1%} of isolates in "
+        f"clusters of 5 or more,")
+    add(f"  and {chosen_shape['singleton_fraction']:.1%} singletons.")
+    add(f"  {'PASS' if c2_ok else 'FAIL'}")
     add("")
     add("  Neither degenerate outcome the roadmap warns of occurred: no giant")
-    add("  cluster, and not all singletons. But 20 of 95 isolates ARE singletons,")
+    add("  cluster, and not all singletons. But "
+        f"{chosen_shape['singletons']} of {len(table)} isolates ARE singletons,")
     add("  and a singleton cannot serve as a held-out lineage on its own. M7 will")
     add("  have to group the small clusters into folds, and the audit for that")
     add("  step should say how.")
-    add("")
-    add("  PopPUNK's 64 clusters for 95 genomes sit close to the 62 sequence")
-    add("  types, i.e. near-ST resolution. That is finer than a lineage-aware")
-    add("  split can use: at that granularity holding out a cluster approaches")
-    add("  holding out a single isolate, and the split stops differing")
-    add("  meaningfully from a random one.")
+    if poppunk is not None:
+        pp_shape = shapes["PopPUNK clusters"]
+        add("")
+        add(f"  PopPUNK's {pp_shape['n_clusters']} clusters for "
+            f"{len(poppunk.dropna())} genomes sit close to the "
+            f"{shapes['MLST sequence types']['n_clusters']} sequence")
+        add("  types, i.e. near-ST resolution. That is finer than a lineage-aware")
+        add("  split can use: at that granularity holding out a cluster approaches")
+        add("  holding out a single isolate, and the split stops differing")
+        add("  meaningfully from a random one.")
     verdicts["C2_structure"] = "pass" if c2_ok else "FAIL"
     add("")
 
@@ -338,8 +385,13 @@ def main() -> int:
     add("  L007 groups ST12 and ST73, both phylogroup B2 extraintestinal")
     add("  lineages. These are the groupings the E. coli literature would make.")
     add("")
-    add(f"  The pilot's dominant types are ST131 x12, ST11 x8, ST167 x5, ST69 x3,")
-    add(f"  ST1193 x3 -- the globally dominant AMR-associated E. coli lineages,")
+    # Sorted by count then by ST so that ties do not reorder between runs --
+    # value_counts makes no promise about tied groups.
+    counts = st[st.ne("-") & st.ne("nan")].value_counts()
+    top_sts = counts.sort_index().sort_values(ascending=False, kind="stable").head(5)
+    add("  The dominant sequence types are "
+        + ", ".join(f"ST{k} x{v}" for k, v in top_sts.items()))
+    add("  -- compare the globally dominant AMR-associated E. coli lineages,")
     add("  which is what a cohort drawn from AMR surveillance databases should")
     add("  contain. Had the Pasteur scheme been used instead, these would have")
     add("  appeared as ST43, ST628 and ST2 and none of this check would have been")
@@ -396,7 +448,9 @@ def main() -> int:
     add("  CABBAGE_PubMed_data is 1 against 39. What C5 measures is whether")
     add("  LINEAGE adds to that confounding, and here it does not. The")
     add("  source-phenotype association itself remains a threat to be handled in")
-    add("  M7, and the 95-isolate pilot is far too small to characterise it.")
+    add(f"  M7; {len(table):,} isolates "
+        + ("is far too small to characterise it." if len(table) < 1000
+           else "is enough to characterise it there."))
     add("")
     prevalence = (
         pd.DataFrame({"lineage": lineage, "phenotype": phenotype})
@@ -406,8 +460,8 @@ def main() -> int:
     )
     prevalence["prevalence"] = prevalence["resistant"] / prevalence["n"]
     add("  Resistance prevalence per lineage, clusters of 3 or more")
-    add("  (Wilson 95% intervals; they are wide because the clusters are small,")
-    add("   and reporting a bare proportion from 4 isolates would mislead):")
+    add("  (Wilson 95% intervals, because a bare proportion from a handful of")
+    add("   isolates would mislead):")
     add(f"    {'lineage':<9} {'n':>3} {'R':>3} {'prevalence':>11} {'95% CI':>18}")
     for name, row in prevalence[prevalence["n"] >= 3].sort_values(
             "prevalence", ascending=False).iterrows():
@@ -439,15 +493,20 @@ def main() -> int:
     if p_value >= 0.05:
         add("  No significant association, so there is no evidence that clustering")
         add("  is tracking assembly quality rather than ancestry. But the odds ratio")
-        add(f"  of {odds:.2f} points the way the concern predicted, and 95 isolates")
+        add(f"  of {odds:.2f} points the way the concern predicted, and "
+            f"{len(table):,} isolates")
         add("  cannot rule out an effect of this size. Treating this as settled would")
         add("  be wrong: it is 'not demonstrated', not 'absent'.")
         add("")
-        add("  Two things make the concern smaller than it looked. MLST typed 95 of")
-        add("  95 genomes under the Achtman scheme, so even the fragmented")
+        add(f"  Two things make the concern smaller than it looked. MLST typed "
+            f"{int(c1['n_typed']):,} of")
+        add(f"  {int(c1['n_isolates']):,} genomes under the Achtman scheme, so even "
+            f"the fragmented")
         add("  assemblies carry intact housekeeping loci. And k-mer loss at contig")
-        add("  boundaries is about 20 bases per boundary: at the median of 147")
-        add("  contigs that is roughly 3 kb of a 5 Mb genome, under 0.1%.")
+        add(f"  boundaries is about 20 bases per boundary: at the median of "
+            f"{int(contigs.median())}")
+        add(f"  contigs that is roughly {int(contigs.median()) * 20 / 1000:.0f} kb of "
+            f"a 5 Mb genome, under 0.1%.")
         add("")
         add("  Re-test on the full cohort, where the fragmentation range is wider")
         add("  and the test has power.")
@@ -469,14 +528,31 @@ def main() -> int:
     add("  1. C1 removed the reason to prefer PopPUNK. The case for its core/")
     add("     accessory decomposition was that whole-genome distance might encode")
     add("     plasmid-borne resistance. Measured, it does not.")
-    add("  2. PopPUNK's clusters are too fine to be useful here: 64 clusters for")
-    add("     95 genomes and 53 of 95 isolates left as singletons, against 20 for")
-    add("     the mash route. Its agreement with MLST is AMI 0.912 / ARI 0.917,")
-    add("     i.e. it is reproducing sequence types rather than lineages, and at")
-    add("     that granularity a lineage-aware split stops differing from a random")
-    add("     one. It is also the less clean partition by the measure that matters")
-    add("     for C4: PopPUNK splits 4 of 62 sequence types across clusters, the")
-    add("     mash route splits none.")
+    if poppunk is not None:
+        pp = shapes["PopPUNK clusters"]
+        shared_pp = poppunk.dropna()
+        pp_ami = adjusted_mutual_info_score(st.loc[shared_pp.index],
+                                           shared_pp.astype(str))
+        pp_ari = adjusted_rand_score(st.loc[shared_pp.index], shared_pp.astype(str))
+        pp_split = containment(st.loc[shared_pp.index],
+                               shared_pp.astype(str))["inner_split_across_outer"]
+        add(f"  2. PopPUNK's clusters are too fine to be useful here: "
+            f"{pp['n_clusters']} clusters for")
+        add(f"     {len(shared_pp)} genomes and {pp['singletons']} of "
+            f"{len(shared_pp)} left as singletons, against")
+        add(f"     {chosen_shape['singletons']} for the mash route. Its agreement "
+            f"with MLST is AMI {pp_ami:.3f} /")
+        add(f"     ARI {pp_ari:.3f}, i.e. it is reproducing sequence types rather "
+            f"than lineages,")
+        add("     and at that granularity a lineage-aware split stops differing from")
+        add("     a random one. It is also the less clean partition by the measure")
+        add(f"     that matters for C4: PopPUNK splits {pp_split} of "
+            f"{contain['inner_groups']} sequence types")
+        add(f"     across clusters, the mash route splits "
+            f"{contain['inner_split_across_outer']}.")
+    else:
+        add("  2. PopPUNK was not run at this scale, so no comparison is made here.")
+        add("     The pilot comparison that rejected it is in the pilot audit.")
     add("  3. The mash route is deterministic with no stochastic fitting step,")
     add("     while PopPUNK needed two version constraints discovered by failure")
     add("     before it would run at all. For a project whose point is")
@@ -484,8 +560,10 @@ def main() -> int:
     add("  4. It scales: sketching is linear and the full cohort is 8,170 genomes.")
     add("")
     add("  MLST is retained as the cross-check it was registered as, not as the")
-    add("  lineage definition. Seven loci gave 62 types for 95 isolates, which is")
-    add("  also too fine, but as an independently derived partition it is what")
+    add(f"  lineage definition. Seven loci gave {contain['inner_groups']} types for "
+        f"{len(table):,} isolates,")
+    add("  which is also finer than a lineage, but as an independently derived")
+    add("  partition it is what")
     add("  makes C4 a real test.")
     add("")
     add("  THE THRESHOLD IS NOT A UNIVERSAL CUTOFF. It was chosen as the best")
@@ -513,10 +591,13 @@ def main() -> int:
         add("")
         add("  Two criteria pass only as 'not demonstrated', and that distinction")
         add("  should travel with any result built on these lineages:")
-        add("    - C1's within-lineage test rests on 117 pairs, most from ST131.")
-        add("    - C6's fragmentation test has an odds ratio of 2.46 at p = 0.145.")
-        add("  Both must be re-run on the full cohort, where they have power, and")
-        add("  BEFORE the M7 splits are relied upon -- not merely alongside them.")
+        add(f"    - C1's within-ST test rests on "
+            f"{within['n_sharing'] + within['n_apart']:,} pairs.")
+        add(f"    - C6's fragmentation test has an odds ratio of {odds:.2f} at "
+            f"p = {p_value:.3f}.")
+        if len(table) < 1000:
+            add("  Both must be re-run on the full cohort, where they have power, and")
+            add("  BEFORE the M7 splits are relied upon -- not merely alongside them.")
         add("")
         add("  No full-cohort processing has been started. The 8,170-genome run is")
         add("  roughly 13 GB of input and is a deliberate, separate decision.")
@@ -528,13 +609,15 @@ def main() -> int:
     add("  done: it is a GitHub tool rather than a pinnable conda package, and")
     add("  adding an unpinned dependency to satisfy a cross-check that MLST")
     add("  already provides would trade reproducibility for redundancy. MLST at")
-    add("  95 of 95 typed is the stronger check of the two. Recorded as a")
+    add(f"  {int(c1['n_typed']):,} of {int(c1['n_isolates']):,} typed is the "
+        f"stronger check of the two. Recorded as a")
     add("  deliberate omission, not an oversight.")
     add("")
-    add("  These lineages are defined on 95 isolates. Cluster labels from the")
-    add("  pilot do NOT carry over to the full cohort: adding 8,075 genomes will")
-    add("  merge and split these groups, so L001 here and L001 there are not the")
-    add("  same lineage. The full-cohort run must assign labels afresh.")
+    add(f"  These lineages are defined on {len(table):,} isolates. Cluster labels "
+        f"do NOT carry over")
+    add("  between runs on different isolate sets: adding or removing genomes merges")
+    add("  and splits these groups, so L001 in one run and L001 in another are not")
+    add("  the same lineage. Any re-run must assign labels afresh.")
     add("")
     add("NEXT STEP")
     add("-" * 72)

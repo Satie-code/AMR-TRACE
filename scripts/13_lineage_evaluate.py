@@ -354,6 +354,37 @@ def main() -> int:
         *pair_group_distances(condensed, n_genomes, carrier, restrict_same=st_codes),
         "pairs within the same ST")
 
+    # Which sequence types actually supply the within-ST comparison. Reported
+    # because a result driven by one lineage is not the same finding as one
+    # drawn from many, and only this script holds the pair data to tell.
+    contributions = []
+    for code in sorted(set(st_codes[st_codes >= 0].tolist())):
+        members = np.flatnonzero(st_codes == code)
+        if members.size < 2:
+            continue
+        sub = pair_group_distances(
+            condensed, n_genomes, carrier,
+            restrict_same=np.where(st_codes == code, code, -1 - np.arange(n_genomes)),
+        )
+        total = sub[0].size + sub[1].size
+        if not total:
+            continue
+        contributions.append({
+            "sequence_type": str(st_series.iloc[int(members[0])]),
+            "n_isolates": int(members.size),
+            "n_pairs": int(total),
+            "n_sharing_pairs": int(sub[0].size),
+        })
+    contributions.sort(key=lambda row: row["n_pairs"], reverse=True)
+    within_composition = {
+        "n_sequence_types_contributing": len(contributions),
+        "top": contributions[:5],
+        "largest_share_of_pairs": (
+            contributions[0]["n_pairs"] / sum(c["n_pairs"] for c in contributions)
+            if contributions else None
+        ),
+    }
+
     print("\nC1  LABEL LEAKAGE")
     print("-" * 72)
     for result in (overall, within):
@@ -402,6 +433,7 @@ def main() -> int:
         "n_distinct_st": int(resolved.nunique()),
         "c1_all_pairs": overall,
         "c1_within_st": within,
+        "c1_within_st_composition": within_composition,
         "mash_version": lock["tools"]["mash"]["observed"],
         "mlst_version": lock["tools"]["mlst"]["observed"],
     }
