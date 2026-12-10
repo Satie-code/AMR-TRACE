@@ -1318,6 +1318,53 @@ def main() -> int:
         # Computed, not asserted: the two runs share isolates, so their QC
         # verdicts can be compared directly, and a disagreement would mean the
         # measurement is not reproducible across runs.
+        # The two C6 results side by side, explicitly NOT pooled. Pooling a
+        # 95-isolate deliberately quality-enriched draw with the cohort would
+        # average away the very comparability problem being reported.
+        other_summary = (PROJECT_ROOT / "data" / "interim" / "lineage"
+                         / f"sketch_{other}" / "cluster_summary.json")
+        other_c6 = None
+        if other_summary.exists():
+            try:
+                other_c6 = json.loads(
+                    other_summary.read_text(encoding="utf-8")).get("c6_analysis")
+            except json.JSONDecodeError:
+                other_c6 = None
+        if other_c6 and c6:
+            add("  C6 ON EACH POPULATION, REPORTED SEPARATELY AND NOT POOLED.")
+            add(f"    {'':<20} {this_name:>18} {other:>18}")
+            a_p, b_p = c6["primary"], other_c6["primary"]
+
+            def _cell(d, key, spec):
+                value = d.get(key)
+                return "n/a" if value is None else spec.format(value)
+
+            for label, key, spec in (("isolates", "n", "{:,}"),
+                                     ("odds ratio", "odds_ratio", "{:.2f}"),
+                                     ("Fisher's exact p", "p_value", "{:.4f}")):
+                add(f"    {label:<20} {_cell(a_p, key, spec):>18} "
+                    f"{_cell(b_p, key, spec):>18}")
+            a_ci = ("[%.2f, %.2f]" % (a_p["ci_low"], a_p["ci_high"])
+                    if a_p["ci_low"] is not None else "n/a")
+            b_ci = ("[%.2f, %.2f]" % (b_p["ci_low"], b_p["ci_high"])
+                    if b_p["ci_low"] is not None else "n/a")
+            add(f"    {'95% CI':<20} {a_ci:>18} {b_ci:>18}")
+            a_mh = (c6.get("structure_stratified") or {}).get("odds_ratio")
+            b_mh = (other_c6.get("structure_stratified") or {}).get("odds_ratio")
+            add(f"    {'MH OR by ST':<20} "
+                f"{('n/a' if a_mh is None else '%.2f' % a_mh):>18} "
+                f"{('n/a' if b_mh is None else '%.2f' % b_mh):>18}")
+            add("")
+            for line in _wrapped(
+                "These are two separate estimates on two populations that "
+                "differ in how they were assembled, not two samples of one "
+                "population. They are not pooled and no combined estimate is "
+                "offered: pooling would average away the comparability problem "
+                "this section exists to report. The registered criterion is "
+                "evaluated on each population in its own right.", indent="    "):
+                add(line)
+            add("")
+
         shared = set(this_all["assembly_id"]) & set(o["assembly_id"])
         if shared:
             a_idx = this_all.set_index("assembly_id").loc[sorted(shared)]
