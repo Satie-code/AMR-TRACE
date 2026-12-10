@@ -61,12 +61,20 @@ EXPECTED_PORTAL_COLUMNS = {
     "drug_subclass",
 }
 
-# Gene symbols, methods and accessions as the catalogue writes them:
-# alphanumerics, underscore, dot, parentheses, hyphen, slash, apostrophe
-# (aac(6')-Ib), comma, plus and space. Deliberately a closed set -- anything
-# else stops the run rather than being rewritten, so a leading "=" is reported
-# instead of silently quoted into a different gene symbol.
-SAFE_PORTAL_VALUE = re.compile(r"[A-Za-z0-9_.()\-/',+ ]*")
+# Gene symbols, methods, subclasses and accessions as the catalogue writes
+# them: alphanumerics, underscore, dot, parentheses, hyphen, slash, apostrophe
+# (aac(6')-Ib), comma, plus and space.
+#
+# The first character is restricted more tightly than the rest, which is the
+# whole point of splitting the two classes. Hyphen and plus are legitimate
+# INSIDE a value -- blaTEM-1, BETA-LACTAM -- but a value that STARTS with
+# = + - @ or a control character is the spreadsheet-formula vector, and no
+# real determinant name begins that way. Allowing them only in interior
+# positions keeps blaTEM-1 intact while still refusing "=cmd()".
+#
+# A closed set, and a refusal rather than a rewrite: see the call site for why
+# escaping would trade a spreadsheet bug for a data-integrity one.
+SAFE_PORTAL_VALUE = re.compile(r"(?:[A-Za-z0-9_.(][A-Za-z0-9_.()\-/',+ ]*)?")
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = PROJECT_ROOT / "configs" / "amrfinder.yaml"
@@ -246,6 +254,7 @@ def main() -> int:
         )
         + "\n",
         encoding="utf-8",
+        newline="\n",  # .gitattributes declares LF for .json; honour it here too
     )
 
     absent = sorted(set(accessions) - set(portal["assembly_id"]))
@@ -599,7 +608,10 @@ def main() -> int:
                 f"portal-only {int(subset['n_portal_only'].sum())}, "
                 f"ours-only {int(subset['n_ours_only'].sum())}"
             )
-    print(f"\nWritten:\n  {out_csv}\n  {per_gene_path}\n  {audit_path}")
+    print(
+        f"\nWritten:\n  {out_csv}\n  {per_gene_path}\n  {audit_path}"
+        f"\n  {portal_path}\n  {provenance_path}"
+    )
     return 0
 
 

@@ -31,6 +31,8 @@ from __future__ import annotations
 import gzip
 import importlib.util
 import json
+import hashlib
+import json
 import re
 from pathlib import Path
 
@@ -811,3 +813,119 @@ def test_baseline_agrees_with_the_feature_matrix_route(cfg, pilot):
         "the long-table rule and the matrix disagree: check whether the "
         "rare-feature filter dropped a tetracycline gene"
     )
+
+
+# --------------------------------------------------------------------------
+# The portal cache: data that crossed a network boundary and sat on disk
+# --------------------------------------------------------------------------
+def _write_cache(directory, release="2026-07", manifest="pilot", columns=None, body=None):
+    csv_path = directory / "portal.csv"
+    json_path = directory / "portal.provenance.json"
+    csv_path.write_text(
+        body if body is not None
+        else "assembly_id,element_symbol,element_type,element_subtype,drug_subclass\n"
+             "GCA_000000001.1,tet(A),AMR,AMR,TETRACYCLINE\n",
+        encoding="utf-8",
+    )
+    json_path.write_text(json.dumps({
+        "release": release,
+        "manifest": manifest,
+        "columns": columns if columns is not None else [
+            "assembly_id", "element_symbol", "element_type",
+            "element_subtype", "drug_subclass",
+        ],
+        "sha256": hashlib.sha256(csv_path.read_bytes()).hexdigest(),
+    }), encoding="utf-8")
+    return csv_path, json_path
+
+
+def test_a_valid_portal_cache_is_accepted(tmp_path):
+    baseline = load_module("11_rule_baseline.py")
+    csv_path, json_path = _write_cache(tmp_path)
+    cohort_cfg = {"source": {"release": "2026-07"}}
+    assert baseline.verify_portal_cache(csv_path, json_path, cohort_cfg, "pilot") == []
+
+
+@pytest.mark.parametrize(
+    "kwargs, manifest, expected",
+    [
+        ({"release": "2019-01"}, "pilot", "release mismatch"),
+        ({"manifest": "full"}, "pilot", "manifest mismatch"),
+        ({"columns": ["assembly_id"]}, "pilot", "missing column"),
+    ],
+)
+def test_an_untrustworthy_portal_cache_is_refused(tmp_path, kwargs, manifest, expected):
+    """The cache holds data that came over the network. M3's pattern is to
+    declare a version, observe what is present and refuse on a mismatch; the
+    same gate applies here, because a cache from an earlier portal release
+    would be compared against current annotations and the difference blamed on
+    annotation quality -- the very thing the comparison measures."""
+    baseline = load_module("11_rule_baseline.py")
+    csv_path, json_path = _write_cache(tmp_path, **kwargs)
+    cohort_cfg = {"source": {"release": "2026-07"}}
+    problems = baseline.verify_portal_cache(csv_path, json_path, cohort_cfg, manifest)
+    assert problems, f"expected a refusal mentioning {expected!r}"
+    assert any(expected in problem for problem in problems), problems
+
+
+def test_a_tampered_portal_cache_is_refused(tmp_path):
+    baseline = load_module("11_rule_baseline.py")
+    csv_path, json_path = _write_cache(tmp_path)
+    with csv_path.open("a", encoding="utf-8") as handle:
+        handle.write("GCA_000000002.1,tet(B),AMR,AMR,TETRACYCLINE\n")
+    problems = baseline.verify_portal_cache(
+        csv_path, json_path, {"source": {"release": "2026-07"}}, "pilot"
+    )
+    assert any("has changed since it was written" in p for p in problems), problems
+
+
+def test_a_portal_cache_without_provenance_is_refused(tmp_path):
+    baseline = load_module("11_rule_baseline.py")
+    csv_path, json_path = _write_cache(tmp_path)
+    json_path.unlink()
+    problems = baseline.verify_portal_cache(
+        csv_path, json_path, {"source": {"release": "2026-07"}}, "pilot"
+    )
+    assert problems and "does not exist" in problems[0]
+
+
+def test_portal_values_are_validated_not_escaped():
+    """Hyphen and plus are legitimate inside a determinant name (blaTEM-1,
+    BETA-LACTAM); leading = + - @ or a control character is the spreadsheet
+    formula vector. Escaping instead of refusing would rewrite "=tet(A)" into
+    a different gene symbol, trading a spreadsheet bug for a data one."""
+    comparer = load_module("10_compare_portal.py")
+    pattern = comparer.SAFE_PORTAL_VALUE
+    for value in ["tet(A)", "blaTEM-1", "aac(6')-Ib", "BETA-LACTAM",
+                  "23S_rRNA", "LINCOSAMIDE/MACROLIDE", "GCA_001284865.1", ""]:
+        assert pattern.fullmatch(value), f"rejected a real catalogue value: {value!r}"
+    for value in ["=cmd()", "+1", "-2+3", "@SUM(A1)", "tet\tA", "a\nb", "\rX"]:
+        assert not pattern.fullmatch(value), f"accepted a hostile value: {value!r}"
+
+
+def test_the_local_portal_cache_verifies(cfg):
+    """The working cache must satisfy its own gate.
+
+    Not "committed": data/interim/ is gitignored, so the cache and its sidecar
+    exist only on the machine that ran script 10. That is the right place for
+    them -- they are regenerable network data, not source -- but it means this
+    check is of the local working copy and skips on a fresh clone.
+    """
+    baseline = load_module("11_rule_baseline.py")
+    csv_path = PROJECT_ROOT / cfg["outputs"]["portal_genotype"].format(manifest="pilot")
+    json_path = PROJECT_ROOT / cfg["outputs"]["portal_provenance"].format(manifest="pilot")
+    if not csv_path.exists():
+        pytest.skip("no portal cache; run scripts/10_compare_portal.py")
+    with (PROJECT_ROOT / "configs" / "cohort.yaml").open(encoding="utf-8") as handle:
+        cohort_cfg = yaml.safe_load(handle)
+    assert baseline.verify_portal_cache(csv_path, json_path, cohort_cfg, "pilot") == []
+
+
+def test_the_portal_cache_path_is_manifest_qualified(cfg):
+    """Script 10 accepts --manifest full, which would otherwise overwrite the
+    pilot's cache with 8,172 assemblies' rows under a name saying 'pilot'."""
+    for key in ("portal_genotype", "portal_provenance"):
+        assert "{manifest}" in cfg["outputs"][key], key
+    assert cfg["outputs"]["portal_genotype"].format(
+        manifest="pilot"
+    ) != cfg["outputs"]["portal_genotype"].format(manifest="full")

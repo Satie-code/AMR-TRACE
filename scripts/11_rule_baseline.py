@@ -43,6 +43,8 @@ Usage (PowerShell, from the project root):
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -61,6 +63,17 @@ MANIFESTS = {
 }
 
 BOOTSTRAP_RESAMPLES = 10000
+
+# The columns the portal-features variant selects on. Checked against the
+# cache's recorded columns and against the file itself, so an unexpected shape
+# skips the variant loudly instead of filtering to nothing quietly.
+REQUIRED_PORTAL_COLUMNS = {
+    "assembly_id",
+    "element_symbol",
+    "element_type",
+    "element_subtype",
+    "drug_subclass",
+}
 
 
 # ---------------------------------------------------------------------------
@@ -188,6 +201,57 @@ def apply_rule(
     )
 
 
+def verify_portal_cache(
+    csv_path: Path, provenance_path: Path, cohort_cfg: dict, manifest: str
+) -> list[str]:
+    """Return the reasons the cached portal rows must not be used.
+
+    The cache is a file on disk holding data that came over the network. M3
+    established the pattern for this: declare the version, observe what is
+    actually installed, and refuse to proceed on a mismatch. The same gate
+    applies here, for the same reason -- a cache from an earlier portal release
+    would be compared against current annotations and the difference charged to
+    annotation quality, which is precisely the claim the comparison exists to
+    make. Silence on a stale cache would make that claim unfalsifiable.
+    """
+    if not csv_path.exists():
+        return [f"{csv_path.name} does not exist"]
+    if not provenance_path.exists():
+        return [
+            f"{provenance_path.name} does not exist, so the cache's portal "
+            "release cannot be established"
+        ]
+
+    try:
+        recorded = json.loads(provenance_path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError) as error:
+        return [f"{provenance_path.name} could not be read: {error}"]
+
+    problems: list[str] = []
+    expected_release = str(cohort_cfg["source"]["release"])
+    if str(recorded.get("release")) != expected_release:
+        problems.append(
+            f"portal release mismatch: cache says {recorded.get('release')!r}, "
+            f"configs/cohort.yaml says {expected_release!r}"
+        )
+    if str(recorded.get("manifest")) != manifest:
+        problems.append(
+            f"manifest mismatch: cache was written for {recorded.get('manifest')!r}, "
+            f"this run is {manifest!r}"
+        )
+    digest = hashlib.sha256(csv_path.read_bytes()).hexdigest()
+    if recorded.get("sha256") != digest:
+        problems.append(
+            f"{csv_path.name} has changed since it was written "
+            f"(recorded {str(recorded.get('sha256'))[:12]}..., "
+            f"found {digest[:12]}...)"
+        )
+    missing = REQUIRED_PORTAL_COLUMNS - set(recorded.get("columns") or [])
+    if missing:
+        problems.append(f"cache is missing column(s) {sorted(missing)}")
+    return problems
+
+
 def fmt(value: float, ci: tuple[float, float] | None = None) -> str:
     if pd.isna(value):
         return "n/a"
@@ -281,7 +345,12 @@ def main() -> int:
     point_hits = hits[
         (hits["element_type"] == "AMR") & (hits["element_subtype"] == "POINT")
     ]
-    portal_path = PROJECT_ROOT / cfg["outputs"]["portal_genotype"]
+    portal_path = PROJECT_ROOT / cfg["outputs"]["portal_genotype"].format(
+        manifest=args.manifest
+    )
+    provenance_path = PROJECT_ROOT / cfg["outputs"]["portal_provenance"].format(
+        manifest=args.manifest
+    )
     # (name, description, metrics, one-line note, extra audit lines)
     variant_results: list[tuple[str, str, dict, str, list[str]]] = []
 
@@ -311,13 +380,34 @@ def main() -> int:
                 f"{resistant_carriers} resistant, {carriers - resistant_carriers} susceptible"
             )
         elif variant.get("feature_source") == "portal":
-            if not portal_path.exists():
-                variant_results.append(
-                    (name, variant.get("description", "").strip(), {},
-                     f"SKIPPED: {portal_path.name} not found; re-run script 10", [])
-                )
+            refusals = verify_portal_cache(
+                portal_path, provenance_path, cohort_cfg, args.manifest
+            )
+            if refusals:
+                variant_results.append((
+                    name, variant.get("description", "").strip(), {},
+                    "SKIPPED -- the cached portal rows cannot be trusted:",
+                    [f"        - {reason}" for reason in refusals]
+                    + [
+                        "",
+                        "      Re-run scripts/10_compare_portal.py to refresh the cache.",
+                        "      The variant is skipped rather than run on unverified data:",
+                        "      a comparison against the wrong portal release would look",
+                        "      like an annotation-quality difference, which is the one",
+                        "      thing this variant is supposed to measure.",
+                        "",
+                    ],
+                ))
                 continue
+
             portal = pd.read_csv(portal_path)
+            missing_columns = REQUIRED_PORTAL_COLUMNS - set(portal.columns)
+            if missing_columns:
+                variant_results.append((
+                    name, variant.get("description", "").strip(), {},
+                    f"SKIPPED: {portal_path.name} lacks {sorted(missing_columns)}", [],
+                ))
+                continue
             portal_calls = portal[
                 (portal["element_type"] == "AMR")
                 & (portal["element_subtype"] == "AMR")
@@ -568,7 +658,10 @@ def main() -> int:
                 if chunk.strip():
                     lines.append(f"      {chunk.strip()}")
         if not variant_result:
-            lines += [f"      {note}", ""]
+            # The extra lines carry WHY it was skipped, so they matter most
+            # here. Emitting only the note left the audit saying the cache
+            # "cannot be trusted" without saying what was wrong with it.
+            lines += [f"      {note}", *extra, ""]
             continue
         delta = variant_result["balanced_accuracy"] - result["balanced_accuracy"]
         if note:
