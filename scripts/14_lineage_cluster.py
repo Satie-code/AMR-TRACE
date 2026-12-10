@@ -49,6 +49,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
 
 from lineage_io import (
+    load_sibling_script,
     mantel_haenszel,
     odds_ratio_ci,
     subset_condensed,  # noqa: E402
@@ -223,6 +224,14 @@ def _verify_determinism(assignments: Path, sketch_dir: Path,
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", default="pilot")
+    # Mirrors script 13's flag, including its default. Our own AMRFinderPlus
+    # run covers the pilot only, so a cohort run must say "portal" explicitly
+    # rather than have a default quietly decide where its labels came from.
+    parser.add_argument("--labels", choices=("ours", "portal"), default="ours",
+                        help="source of the tetracycline-determinant labels "
+                             "recorded in the assignments table: our "
+                             "AMRFinder run (pilot only) or the AMR Portal's "
+                             "annotation (whole cohort)")
     parser.add_argument("--verify-determinism", action="store_true",
                         help="re-run in a fresh interpreter under a "
                              "different hash seed and compare the "
@@ -290,14 +299,65 @@ def main() -> int:
             manifest=args.manifest)).set_index("assembly_id")
     contigs = qc["n_contigs_measured"].reindex(accessions)
 
-    hits = pd.read_csv(PROJECT_ROOT / amr_cfg["outputs"][
-        "features_long"].format(manifest=args.manifest))
+    # Determinant labels for the assignments table's carrier column. No
+    # criterion in this script consumes it -- C1, the criterion that tests
+    # determinants, is computed in script 13 -- but it is written to a file
+    # that others will read, so where it came from is recorded rather than
+    # inferred from which manifest was run.
     subclass = str(amr_cfg["features"]["tetracycline_subclass"]).upper()
+    if args.labels == "portal":
+        portal_path = PROJECT_ROOT / amr_cfg["outputs"]["portal_genotype"].format(
+            manifest=args.manifest)
+        portal_provenance = PROJECT_ROOT / amr_cfg["outputs"][
+            "portal_provenance"].format(manifest=args.manifest)
+        # Script 11's gate, loaded rather than reimplemented, as script 13
+        # does it: the same cache must not be trusted here on weaker terms.
+        baseline = load_sibling_script("11_rule_baseline.py")
+        with (PROJECT_ROOT / "configs" / "cohort.yaml").open(encoding="utf-8") as handle:
+            cohort_cfg = yaml.safe_load(handle)
+        refusals = baseline.verify_portal_cache(
+            portal_path, portal_provenance, cohort_cfg, args.manifest)
+        if refusals:
+            print("ERROR: the portal cache cannot be trusted as a label source:",
+                  file=sys.stderr)
+            for reason in refusals:
+                print(f"  - {reason}", file=sys.stderr)
+            print("  Re-run scripts/10_compare_portal.py --manifest "
+                  f"{args.manifest} --fetch-only", file=sys.stderr)
+            return 2
+        hits = pd.read_csv(portal_path, dtype={"element_symbol": str})
+        label_source = f"AMR Portal cache ({portal_path.name})"
+    else:
+        hits_path = PROJECT_ROOT / amr_cfg["outputs"][
+            "features_long"].format(manifest=args.manifest)
+        if not hits_path.exists():
+            print(f"ERROR: {hits_path.name} does not exist.", file=sys.stderr)
+            print("  Our own AMRFinderPlus run covers the pilot only. For a "
+                  "cohort run pass --labels portal, or annotate the cohort "
+                  "first (M6).", file=sys.stderr)
+            return 2
+        hits = pd.read_csv(hits_path)
+        label_source = "our own AMRFinderPlus run"
+
     carriers = set(hits[
         (hits["element_type"] == "AMR") & (hits["element_subtype"] == "AMR")
         & (hits["drug_subclass"].astype(str).str.upper() == subclass)
         & (hits["assembly_id"].isin(accessions))
     ]["assembly_id"])
+
+    # A False in the carrier column means "the label source reported no such
+    # determinant", which is NOT the same as the gene being absent: an isolate
+    # the source never annotated is also False. The schema is left alone to
+    # keep the pilot's assignments checksum valid, so the distinction is
+    # recorded here instead of encoded there.
+    annotated_ids = set(hits["assembly_id"]) & set(accessions)
+    unannotated = [a for a in accessions if a not in annotated_ids]
+    print(f"Labels     : {label_source}")
+    print(f"Carriers   : {len(carriers)}/{len(accessions)} carry a {subclass} "
+          f"determinant ({len(annotated_ids)} of {len(accessions)} annotated)")
+    if unannotated:
+        print(f"             {len(unannotated)} isolates were never annotated "
+              f"by this source; their False is not evidence of absence")
 
     print("AMR-TRACE | M5 clustering and criteria C2-C6")
     print("=" * 72)
@@ -603,6 +663,22 @@ def main() -> int:
 
     summary = {
         "manifest": args.manifest,
+        # Where the carrier column's labels came from, and how many isolates
+        # the source never annotated. Recorded because a False in that column
+        # cannot distinguish "no determinant" from "never annotated", and the
+        # brief forbids reading a missing annotation as proof of absence.
+        "determinant_labels": {
+            "source": label_source,
+            "flag": args.labels,
+            "annotated": len(annotated_ids),
+            "unannotated": len(unannotated),
+            "carriers": len(carriers),
+            "caveat": (
+                "False in carries_target_determinant means this source "
+                "reported no such determinant, which includes isolates it "
+                "never annotated; it is not evidence of gene absence"
+            ),
+        },
         "linkage": method,
         "threshold": threshold,
         "selection_rule": (

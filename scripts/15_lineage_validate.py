@@ -766,8 +766,17 @@ def main() -> int:
         c3_ok = None
     elif cpd.get("identical"):
         add("  (b) two independent runs: BYTE-IDENTICAL.")
-        add(f"      reference SHA-256 {cpd['reference_sha256'][:32]}")
-        add(f"      re-run     SHA-256 {cpd.get('rerun_sha256', '')[:32]}")
+        # The WHOLE digest, on its own line. Truncating a SHA-256 to 32 hex
+        # characters and labelling it "SHA-256" produced a value the length of
+        # an MD5, and it was in fact mistaken for one while this audit was
+        # being written: an MD5 of the same file was compared against it and
+        # read as a mismatch. A provenance record that cannot be checked
+        # against the file without knowing it was cut is not a provenance
+        # record. The comparison itself always used the full digests.
+        add(f"      reference SHA-256")
+        add(f"        {cpd['reference_sha256']}")
+        add(f"      re-run    SHA-256")
+        add(f"        {cpd.get('rerun_sha256', '')}")
         add(f"      The re-run used a different PYTHONHASHSEED "
             f"({cpd.get('child_hash_seed')}), so a label that")
         add("      depended on string hash order would have differed here.")

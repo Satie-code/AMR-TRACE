@@ -1113,3 +1113,66 @@ def test_the_staged_record_warns_that_the_copy_can_go_stale():
     warning = cfg["staged_inputs"]["before_using_this_path"].lower()
     assert "re-verify" in warning
     assert "stale" in warning
+
+
+def test_script_14_has_the_same_label_flag_as_script_13():
+    """Script 14 writes a determinant column but read our own AMRFinderPlus
+    output unconditionally, which covers the pilot only. The full-cohort run
+    died on the missing file after script 13 had already succeeded with
+    --labels portal. The flag and its default must match script 13's, so a
+    cohort run cannot pick a label source by accident."""
+    thirteen = (SCRIPTS / "13_lineage_evaluate.py").read_text(encoding="utf-8")
+    fourteen = (SCRIPTS / "14_lineage_cluster.py").read_text(encoding="utf-8")
+    flag = '"--labels", choices=("ours", "portal"), default="ours"'
+    assert flag in thirteen
+    assert flag in fourteen, "script 14 must offer the same flag and default"
+    # The portal path must go through script 11's gate, not a second copy.
+    assert "verify_portal_cache" in fourteen
+    assert "load_sibling_script" in fourteen
+
+
+def test_script_14_refuses_missing_own_annotation_with_an_explanation():
+    """A cohort run with the default label source should say what to pass
+    instead, not raise FileNotFoundError from inside pandas."""
+    source = (SCRIPTS / "14_lineage_cluster.py").read_text(encoding="utf-8")
+    assert "covers the pilot only" in source
+    assert "--labels portal" in source
+
+
+def test_the_summary_records_where_determinant_labels_came_from(cfg):
+    """A False in carries_target_determinant cannot distinguish 'no
+    determinant' from 'never annotated'. The brief forbids reading a missing
+    annotation as proof of absence, so the counts must be recorded."""
+    summary = (PROJECT_ROOT / "data" / "interim" / "lineage" / "sketch_pilot"
+               / "cluster_summary.json")
+    if not summary.exists():
+        pytest.skip("no pilot summary")
+    labels = json.loads(summary.read_text(encoding="utf-8"))["determinant_labels"]
+    assert labels["flag"] in ("ours", "portal")
+    assert "annotated" in labels and "unannotated" in labels
+    assert labels["annotated"] + labels["unannotated"] >= labels["carriers"]
+    assert "not evidence of gene absence" in labels["caveat"]
+
+
+def test_the_audit_does_not_truncate_a_digest_it_calls_whole(cfg):
+    """The audit printed a SHA-256 cut to 32 hex characters under the label
+    "SHA-256" -- the length of an MD5, and it was mistaken for one: an MD5 of
+    the same file was compared against it and read as a mismatch. A prefix is
+    fine when it says it is one, as the input-checksum block does."""
+    audit = PROJECT_ROOT / cfg["outputs"]["validation_audit"].format(manifest="pilot")
+    if not audit.exists():
+        pytest.skip("no validation audit")
+    text = audit.read_text(encoding="utf-8")
+    if "reference SHA-256" not in text:
+        pytest.skip("no cross-process determinism recorded")
+    import re
+    # Every digest printed without a stated prefix length must be all 64 chars.
+    block = text[text.index("reference SHA-256"):]
+    block = block[:block.index("The re-run used")]
+    digests = re.findall(r"\b[0-9a-f]{32,64}\b", block)
+    assert digests, "no digest found to check"
+    for digest in digests:
+        assert len(digest) == 64, (
+            f"digest printed as {len(digest)} chars under a bare SHA-256 label")
+    # The honest prefix elsewhere states its length.
+    assert "first 16 hex digits" in text

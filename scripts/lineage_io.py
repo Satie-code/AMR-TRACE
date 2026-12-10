@@ -502,3 +502,20 @@ def resolve_population(
         "exclude_failures": bool(exclude_failures),
     }
     return table, attrition
+
+
+def load_sibling_script(filename: str):
+    """Import a digit-prefixed sibling script as a module.
+
+    `import 11_rule_baseline` is not valid Python, but reimplementing another
+    script's provenance gate is worse than loading it: two copies of a check
+    are two things to drift apart.
+    """
+    import importlib.util
+
+    path = Path(__file__).resolve().parent / filename
+    spec = importlib.util.spec_from_file_location(
+        "amrtrace_" + filename.replace(".py", ""), path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
