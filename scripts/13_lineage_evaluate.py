@@ -448,6 +448,8 @@ def main() -> int:
         "n_distinct_st": int(resolved.nunique()),
         "c1_all_pairs": overall,
         "c1_within_st": within,
+        "label_source": label_source,
+        "n_carriers": int(len(carriers)),
         "c1_within_st_composition": within_composition,
         "mash_version": lock["tools"]["mash"]["observed"],
         "mlst_version": lock["tools"]["mlst"]["observed"],

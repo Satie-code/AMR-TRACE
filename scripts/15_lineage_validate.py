@@ -35,6 +35,53 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = PROJECT_ROOT / "configs" / "lineage.yaml"
 AMR_CONFIG = PROJECT_ROOT / "configs" / "amrfinder.yaml"
 
+MANIFESTS = {
+    "pilot": Path("data") / "metadata" / "pilot_manifest.tsv",
+    "full": Path("data") / "metadata" / "assembly_manifest.tsv",
+}
+
+
+
+def sha256_of(path: Path) -> str:
+    """Checksum of an input, so the audit says exactly what it was computed on."""
+    import hashlib
+
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def size_histogram(sizes, buckets=((1, 1), (2, 2), (3, 4), (5, 9), (10, 24),
+                                   (25, 49), (50, 99), (100, None))) -> list[str]:
+    """Cluster-size distribution in buckets.
+
+    A mean or median cluster size says almost nothing about a partition whose
+    sizes span three orders of magnitude, which is what a lineage distribution
+    does. The buckets are fixed rather than data-derived so two runs can be
+    compared line by line.
+    """
+    total_clusters = len(sizes)
+    total_isolates = int(sizes.sum())
+    lines = [f"    {'size':>10}  {'clusters':>8}  {'isolates':>9}  "
+             f"{'% of isolates':>13}"]
+    for low, high in buckets:
+        if high is None:
+            selected = sizes[sizes >= low]
+            label = f"{low}+"
+        else:
+            selected = sizes[(sizes >= low) & (sizes <= high)]
+            label = f"{low}" if low == high else f"{low}-{high}"
+        if not len(selected):
+            continue
+        held = int(selected.sum())
+        lines.append(f"    {label:>10}  {len(selected):>8}  {held:>9}  "
+                     f"{held / total_isolates:>12.1%}")
+    lines.append(f"    {'total':>10}  {total_clusters:>8}  {total_isolates:>9}  "
+                 f"{1.0:>12.1%}")
+    return lines
+
 
 def wilson(successes: int, total: int, z: float = 1.959963985) -> tuple[float, float]:
     if total == 0:
@@ -153,6 +200,60 @@ def main() -> int:
     contigs = table["n_contigs"]
 
     structural, scale_free = structural_criteria(cfg, args.manifest)
+
+    # ---- reconciliation inputs, all measured ----------------------------
+    manifest_path = PROJECT_ROOT / MANIFESTS[args.manifest]
+    manifest_ids = set(
+        pd.read_csv(manifest_path, sep="\t", dtype=str)["assembly_id"])
+    verification_path = PROJECT_ROOT / "data" / "metadata" / "accession_verification.csv"
+    verified_ok = None
+    if verification_path.exists():
+        ver = pd.read_csv(verification_path, dtype=str)
+        status_column = "status" if "status" in ver.columns else ver.columns[-1]
+        verified_ok = int(
+            ver[ver["assembly_id"].isin(manifest_ids)][status_column]
+            .astype(str).str.lower().eq("ok").sum())
+    genome_dir = PROJECT_ROOT / "data" / "raw" / "genomes"
+    downloaded = sum(
+        1 for a in manifest_ids if (genome_dir / f"{a}.fna.gz").exists())
+    qc_path = PROJECT_ROOT / amr_cfg["outputs"]["qc_table"].format(
+        manifest=args.manifest)
+    qc_all = pd.read_csv(qc_path)
+    measured = int(qc_all["assembly_id"].isin(manifest_ids).sum())
+    qc_passing = int(qc_all[qc_all["assembly_id"].isin(manifest_ids)]["qc_pass"]
+                     .astype(bool).sum())
+    clustered = len(table)
+    unassigned = int(table["lineage"].isna().sum())
+
+    reconciliation = [
+        ("cohort / manifest", len(manifest_ids), "isolates the cohort declares"),
+        ("accession verified 'ok'",
+         verified_ok if verified_ok is not None else "n/a",
+         "NCBI length and contig counts available"),
+        ("assemblies downloaded", downloaded, "FASTA present on disk"),
+        ("QC measured", measured, "appear in the QC table"),
+        ("QC passing", qc_passing, "qc_pass is true"),
+        ("clustered", clustered, "rows in the lineage assignments"),
+        ("unassigned after clustering", unassigned, "clustered but no lineage"),
+    ]
+    reconciliation_balances = bool(qc_passing == clustered and unassigned == 0)
+
+    # ---- provenance ------------------------------------------------------
+    triangle_path = (PROJECT_ROOT / "data" / "interim" / "lineage"
+                     / f"sketch_{args.manifest}" / "mash_triangle.txt")
+    provenance_inputs = [
+        ("configs/lineage.yaml", CONFIG_PATH),
+        ("configs/amrfinder.yaml", AMR_CONFIG),
+        ("configs/lineage_versions.lock.json", lock_path),
+        (str(manifest_path.relative_to(PROJECT_ROOT)).replace("\\", "/"),
+         manifest_path),
+        (str(Path(qc_path).relative_to(PROJECT_ROOT)).replace("\\", "/"),
+         Path(qc_path)),
+    ]
+    if triangle_path.exists():
+        provenance_inputs.append(
+            (str(triangle_path.relative_to(PROJECT_ROOT)).replace("\\", "/"),
+             triangle_path))
     lines: list[str] = []
     verdicts: dict[str, str] = {}
 
@@ -280,7 +381,30 @@ def main() -> int:
             f"{shape['clusters_ge_5']:>5}")
     add("")
     chosen_shape = shapes["mash lineages"]
+    # Both threshold sets are reported. The registered criterion is the
+    # count-based one; the scale-free restatement was pre-registered before any
+    # full-cohort clustering and is shown ALONGSIDE it, not instead of it, so
+    # that nothing registered is quietly replaced.
+    registered = dict(cfg["criteria"]["C2_structure"]["thresholds"])
+    c2_registered_ok = satisfies_structure(chosen_shape, registered)
     c2_ok = satisfies_structure(chosen_shape, structural)
+    add("  Cluster-size distribution:")
+    for line in size_histogram(lineage.value_counts()):
+        add(line)
+    add("")
+    add(f"  As registered for the pilot: largest cluster <= "
+        f"{registered['max_largest_cluster_fraction']:.0%}, at least "
+        f"{registered['min_clusters_with_at_least_5']} clusters of 5+")
+    add(f"    observed: largest {chosen_shape['largest_fraction']:.1%}, "
+        f"{chosen_shape['clusters_ge_5']} clusters of 5+  -> "
+        f"{'PASS' if c2_registered_ok else 'FAIL'}")
+    if scale_free:
+        add("")
+        add("  NOTE: at this cohort size the count-based rule above is satisfied by")
+        add("  almost any partition, so it is reported for completeness but carries")
+        add("  little information. The scale-free restatement below was written into")
+        add("  configs/lineage.yaml before the cohort was clustered.")
+    add("")
     if scale_free:
         add("  Requirement (scale-free, pre-registered for the full cohort before")
         add("  it was clustered; the pilot's count-based rule would be satisfied by")
@@ -295,10 +419,8 @@ def main() -> int:
             f"{structural['max_singleton_fraction']:.0%}"
             f"   observed {chosen_shape['singleton_fraction']:.1%}")
     else:
-        add(f"  Requirement: largest cluster <= "
-            f"{structural['max_largest_cluster_fraction']:.0%} of isolates, and at "
-            f"least {structural['min_clusters_with_at_least_5']} clusters of 5 or "
-            f"more.")
+        # Already stated above as the registered requirement; not repeated.
+        pass
     add(f"  the selected partition has its largest cluster at "
         f"{chosen_shape['largest_fraction']:.1%}, "
         f"{chosen_shape['fraction_in_clusters_of_5_plus']:.1%} of isolates in "
@@ -575,6 +697,57 @@ def main() -> int:
     add("  rather than decorative.")
     add("")
 
+    # ======================= reconciliation ==============================
+    add("ISOLATE RECONCILIATION")
+    add("-" * 72)
+    add("  Every isolate the cohort declares, and where each one went. A")
+    add("  population that quietly shrank is what makes a later comparison")
+    add("  meaningless, so the attrition is itemised rather than summarised.")
+    add("")
+    for label, value, note in reconciliation:
+        add(f"    {label:<34} {value:>8}   {note}")
+    add("")
+    if reconciliation_balances:
+        add("  Balances: QC-passing equals clustered, and no clustered isolate")
+        add("  lacks a lineage.")
+    else:
+        add("  DOES NOT BALANCE. The counts above do not add up, which must be")
+        add("  explained before these lineages are used.")
+    add("")
+
+    # ======================= distributions ================================
+    add("PHENOTYPE AND TYPING DISTRIBUTIONS")
+    add("-" * 72)
+    counts = phenotype.value_counts()
+    add("  Phenotype across the clustered population:")
+    for value, count in counts.items():
+        add(f"    {str(value):<14} {count:>7}  {count / len(table):>7.1%}")
+    add("")
+    typed_mask = ~st.isin(["-", "nan", ""]) & st.notna()
+    add(f"  MLST: {int(typed_mask.sum()):,} of {len(table):,} typed "
+        f"({typed_mask.mean():.1%}), {st[typed_mask].nunique():,} distinct STs")
+    add(f"  Concordance with lineages: AMI {mash_summary['ami_vs_st']:.4f}, "
+        f"ARI {mash_summary['ari_vs_st']:.4f}")
+    add(f"    sequence types split across lineages : "
+        f"{contain['inner_split_across_outer']} of {contain['inner_groups']}")
+    add(f"    lineages merging several STs         : "
+        f"{contain['outer_merging_inner']} of {contain['outer_groups']}")
+    add("")
+    add("  Resistance prevalence by lineage size, which is where a confounded")
+    add("  partition would show itself:")
+    sizes_by_isolate = lineage.map(lineage.value_counts())
+    bands = [(1, 1, "singletons"), (2, 4, "2-4"), (5, 24, "5-24"),
+             (25, 10 ** 9, "25+")]
+    add(f"    {'band':<12} {'isolates':>9} {'resistant':>10} {'prevalence':>11}")
+    for low, high, label in bands:
+        mask = (sizes_by_isolate >= low) & (sizes_by_isolate <= high)
+        if not mask.any():
+            continue
+        n_band = int(mask.sum())
+        r_band = int((phenotype[mask] == "resistant").sum())
+        add(f"    {label:<12} {n_band:>9} {r_band:>10} {r_band / n_band:>10.1%}")
+    add("")
+
     add("GATE: IS FULL-COHORT PROCESSING UNBLOCKED?")
     add("-" * 72)
     for criterion in cfg["gate"]["pilot_must_pass"]:
@@ -619,6 +792,48 @@ def main() -> int:
     add("  and splits these groups, so L001 in one run and L001 in another are not")
     add("  the same lineage. Any re-run must assign labels afresh.")
     add("")
+    add("EXACT PROVENANCE")
+    add("-" * 72)
+    add("  Software, as observed in the environment rather than as declared:")
+    for name in ("mash", "mlst", "poppunk"):
+        entry = lock["tools"].get(name)
+        if entry:
+            add(f"    {name:<10} {entry['observed']}   (required "
+                f"{entry.get('required', entry['observed'])})")
+    for name, entry in lock.get("constraints", {}).items():
+        add(f"    {name:<10} {entry['observed']}   (constraint "
+            f"{entry['required']})")
+    add(f"    python     {sys.version.split()[0]}")
+    add("")
+    add("  Parameters:")
+    add(f"    sketch size             {c1['sketch_size']}")
+    add(f"    k-mer                   {c1['kmer']}")
+    add(f"    MLST scheme             {c1['scheme']}")
+    add(f"    linkage                 {mash_summary['linkage']}")
+    add(f"    distance threshold      {mash_summary['threshold']:.6f}")
+    add(f"    C1 label source         {c1.get('label_source', 'see summary')}")
+    add("")
+    add("  Input checksums (SHA-256, first 16 hex digits):")
+    for label, path in provenance_inputs:
+        try:
+            add(f"    {sha256_of(path)[:16]}  {label}")
+        except OSError:
+            add(f"    {'unavailable':<16}  {label}")
+    add("")
+    add("  Commands, in order:")
+    for command in (
+        f"scripts/05_download_genomes.py --manifest {args.manifest}",
+        f"scripts/08_assembly_qc.py --manifest {args.manifest}",
+        f"scripts/10_compare_portal.py --manifest {args.manifest} --fetch-only",
+        f"scripts/12_setup_lineage.py",
+        f"scripts/13_lineage_evaluate.py --manifest {args.manifest}"
+        + (" --labels portal" if args.manifest != "pilot" else ""),
+        f"scripts/14_lineage_cluster.py --manifest {args.manifest}",
+        f"scripts/15_lineage_validate.py --manifest {args.manifest}",
+    ):
+        add(f"    .venv\\Scripts\\python.exe {command}")
+    add("")
+
     add("NEXT STEP")
     add("-" * 72)
     add("  Confirm the full-cohort run, which re-tests C1 and C6 with power, then")
