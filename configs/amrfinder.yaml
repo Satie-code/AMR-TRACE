@@ -314,3 +314,43 @@ outputs:
   baseline_predictions: results/tables/rule_baseline_pilot.csv
   baseline_discordant: results/tables/rule_baseline_discordant_pilot.csv
   baseline_audit: results/tables/rule_baseline_pilot_audit.txt
+
+# ---------------------------------------------------------------------------
+# Assemblies staged on the WSL2 Linux filesystem.
+#
+# NOT YET USED BY ANY SCRIPT. Every script still reads the assemblies from the
+# repository path under /mnt/c, and this entry changes nothing on its own. It
+# records a verified copy so that the annotation run can be pointed at it
+# deliberately, as a reviewable change, rather than by someone editing a path
+# and hoping the data on the other end is the same data.
+#
+# Why it exists: reads from /mnt/c cross WSL2's 9p filesystem bridge. The
+# tool.wsl_root note above already applies this reasoning to the conda
+# environment and the BLAST database; the assemblies were the remaining input
+# still read across the boundary, and the annotation run opens all of them.
+staged_inputs:
+  genomes_wsl: "~/amrtrace/data/raw/genomes"
+  source: data/raw/genomes
+  status: verified_copy_not_yet_referenced_by_any_script
+
+  verification:
+    method: rsync --checksum against the source, reading both sides in full
+    files_compared: 8172
+    files_differing: 0
+    bytes: 13168612616
+    date: 2026-12-11
+    note: >
+      Content comparison, not size and mtime. The copy itself relied on
+      rsync's quick check, which a file truncated to the same length would
+      pass, so the checksum pass is the verification and was run separately.
+      An earlier version of that check omitted -r, compared zero files and
+      still printed a verdict; it now counts the files actually compared and
+      fails if that count falls short of the source.
+
+  before_using_this_path: >
+    Re-verify. This is a second copy of 12.26 GB, and nothing keeps it in step
+    with the source: any re-download, repair or addition to data/raw/genomes
+    leaves it stale, and a stale copy fails silently because the filenames are
+    identical. Checking the manifest's checksums against this directory before
+    an annotation run is cheaper than discovering afterwards that the features
+    came from superseded assemblies.

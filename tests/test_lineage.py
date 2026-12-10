@@ -1079,3 +1079,37 @@ def test_unresolved_items_are_derived_from_the_verdicts(cfg):
                           [("C6_fragmentation_robustness", "not demonstrated")]]:
         if verdict in text:
             assert name in section, f"{name} is undemonstrated but not listed"
+
+
+def test_the_staged_wsl_copy_is_recorded_but_not_wired_in():
+    """The WSL copy of the assemblies is recorded so an annotation run can be
+    pointed at it as a reviewable change. Until that change is made
+    deliberately, no script may read it: a second copy of the genomes that
+    something silently prefers is how features end up computed from stale
+    assemblies."""
+    cfg = yaml.safe_load(
+        (PROJECT_ROOT / "configs" / "amrfinder.yaml").read_text(encoding="utf-8"))
+    staged = cfg["staged_inputs"]
+    assert staged["status"] == "verified_copy_not_yet_referenced_by_any_script"
+    assert staged["verification"]["files_differing"] == 0
+    assert staged["verification"]["files_compared"] == 8172
+
+    # Nothing in the pipeline may reference the staged path yet.
+    wsl_path = staged["genomes_wsl"]
+    for script in sorted(SCRIPTS.glob("*.py")) + sorted(SCRIPTS.glob("*.sh")):
+        text = script.read_text(encoding="utf-8")
+        assert wsl_path not in text, (
+            f"{script.name} reads the staged copy; the switch must be a "
+            f"deliberate, reviewed change with a re-verification step")
+        assert "staged_inputs" not in text, (
+            f"{script.name} reads staged_inputs; see above")
+
+
+def test_the_staged_record_warns_that_the_copy_can_go_stale():
+    """Nothing keeps the second copy in step with the source, and identical
+    filenames mean a stale copy fails silently rather than loudly."""
+    cfg = yaml.safe_load(
+        (PROJECT_ROOT / "configs" / "amrfinder.yaml").read_text(encoding="utf-8"))
+    warning = cfg["staged_inputs"]["before_using_this_path"].lower()
+    assert "re-verify" in warning
+    assert "stale" in warning
