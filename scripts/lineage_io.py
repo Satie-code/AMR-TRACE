@@ -283,7 +283,8 @@ def describe_shape(sizes, total: int) -> dict:
 
 
 def resolve_population(
-    manifest_path: Path, qc_path: Path, exclude_failures: bool = True
+    manifest_path: Path, qc_path: Path, exclude_failures: bool = True,
+    verification_path: Path | None = None,
 ) -> tuple["pd.DataFrame", dict]:
     """The isolates to cluster, in manifest order, with why any were dropped.
 
@@ -299,6 +300,13 @@ def resolve_population(
     The attrition dict is returned rather than printed so the caller can put it
     in an audit: a population that quietly shrank is the kind of thing that
     makes a later comparison meaningless.
+
+    If `verification_path` is given, accessions whose verification is not 'ok'
+    are dropped BEFORE QC is consulted, and counted separately. The cohort is
+    the verified cohort: an accession that no longer matches the biosample or
+    the organism recorded for it is not a member, and an organism mismatch may
+    not be E. coli at all -- which in a mash distance matrix does not merely
+    add a row, it can move a cluster boundary.
     """
     import pandas as pd
 
@@ -306,6 +314,26 @@ def resolve_population(
     qc = pd.read_csv(qc_path).set_index("assembly_id")
 
     ordered = list(manifest["assembly_id"])
+
+    unverified: list[str] = []
+    verification_reasons: dict[str, int] = {}
+    if verification_path is not None and Path(verification_path).exists():
+        ver = pd.read_csv(verification_path, dtype=str)
+        column = "verification" if "verification" in ver.columns else None
+        if column is None:
+            raise ValueError(
+                f"{verification_path} has no 'verification' column; refusing to "
+                "guess which column carries the verdict, because picking the "
+                "wrong one would silently change the population"
+            )
+        verdict = dict(zip(ver["assembly_id"], ver[column].astype(str).str.lower()))
+        unverified = [a for a in ordered if verdict.get(a, "missing") != "ok"]
+        for a in unverified:
+            reason = verdict.get(a, "absent from the verification table")
+            verification_reasons[reason] = verification_reasons.get(reason, 0) + 1
+        dropped = set(unverified)
+        ordered = [a for a in ordered if a not in dropped]
+
     not_in_qc = [a for a in ordered if a not in qc.index]
     present = [a for a in ordered if a in qc.index]
     if exclude_failures:
@@ -321,7 +349,11 @@ def resolve_population(
         "n_contigs": qc.loc[kept, "number_of_contigs"].to_numpy(),
     })
     attrition = {
-        "manifest": len(ordered),
+        "manifest": len(ordered) + len(unverified),
+        "unverified": len(unverified),
+        "unverified_reasons": verification_reasons,
+        "unverified_examples": unverified[:5],
+        "verified": len(ordered),
         "absent_from_qc": len(not_in_qc),
         "absent_examples": not_in_qc[:5],
         "qc_failures": len(failed),

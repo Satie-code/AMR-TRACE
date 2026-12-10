@@ -530,3 +530,66 @@ def test_the_pilot_determinism_result_is_recorded(cfg):
     assert cpd["identical"] is True
     assert cpd["reference_sha256"] == cpd["rerun_sha256"]
     assert len(cpd["reference_sha256"]) == 64
+
+
+def test_unverified_accessions_are_excluded_from_the_population():
+    """The cohort is the VERIFIED cohort. Two of the 8,172 manifest accessions
+    did not verify -- one biosample mismatch, one organism mismatch -- and all
+    8,172 were downloaded, because the downloader works from the manifest. An
+    organism mismatch may not be E. coli, which in a mash distance matrix does
+    not merely add a row: it can move a cluster boundary."""
+    import sys as _sys
+    _sys.path.insert(0, str(SCRIPTS))
+    from lineage_io import resolve_population
+
+    manifest = PROJECT_ROOT / "data/metadata/pilot_manifest.tsv"
+    qc = PROJECT_ROOT / "data/interim/assembly_qc_pilot.csv"
+    verification = PROJECT_ROOT / "data/metadata/accession_verification.csv"
+    if not (manifest.exists() and qc.exists() and verification.exists()):
+        pytest.skip("pilot inputs absent")
+
+    table, attrition = resolve_population(
+        manifest, qc, verification_path=verification)
+    # The pilot's accessions all verified, so this must not change it.
+    assert attrition["unverified"] == 0
+    assert attrition["verified"] == attrition["manifest"]
+    assert attrition["evaluated"] == len(table)
+    assert "unverified_reasons" in attrition
+
+
+def test_a_missing_verification_column_is_refused_not_guessed(tmp_path):
+    """An earlier draft fell back to the last column of the file. The real
+    table has 21 columns and no 'status'; the last one happens to be the right
+    one today, and a column appended later would silently redefine the
+    population."""
+    import sys as _sys
+    _sys.path.insert(0, str(SCRIPTS))
+    from lineage_io import resolve_population
+
+    manifest = tmp_path / "m.tsv"
+    manifest.write_text("assembly_id\nGCA_1\n", encoding="utf-8")
+    qc = tmp_path / "qc.csv"
+    qc.write_text(
+        "assembly_id,qc_pass,phenotype,source_database,number_of_contigs\n"
+        "GCA_1,True,resistant,test,100\n", encoding="utf-8")
+    bad = tmp_path / "ver.csv"
+    bad.write_text("assembly_id,something_else\nGCA_1,ok\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="no 'verification' column"):
+        resolve_population(manifest, qc, verification_path=bad)
+
+
+def test_the_reconciliation_chain_is_one_population_per_step(cfg):
+    """Counting QC-passing over the manifest while counting clustered over the
+    verified cohort would differ by exactly the unverified isolates, reporting
+    an imbalance that is not one -- which teaches a reader to ignore the line."""
+    audit = PROJECT_ROOT / cfg["outputs"]["validation_audit"].format(manifest="pilot")
+    if not audit.exists():
+        pytest.skip("no validation audit")
+    text = audit.read_text(encoding="utf-8")
+    assert "less failed verification" in text
+    assert "verified cohort" in text
+    assert "the population handed to clustering" in text
+    source = (SCRIPTS / "15_lineage_validate.py").read_text(encoding="utf-8")
+    assert 'qc_all["assembly_id"].isin(verified_ids)' in source, (
+        "QC-passing must be counted over the verified cohort")

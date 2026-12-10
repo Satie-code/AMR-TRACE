@@ -222,6 +222,8 @@ def main() -> int:
         PROJECT_ROOT / amr_cfg["outputs"]["qc_table"].format(
             manifest=args.manifest),
         bool(amr_cfg["qc"]["exclude_failures"]),
+        verification_path=(
+            PROJECT_ROOT / "data" / "metadata" / "accession_verification.csv"),
     )
     accessions = population["assembly_id"].tolist()
     truth = population.set_index("assembly_id")["phenotype"]

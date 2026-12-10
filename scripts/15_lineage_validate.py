@@ -223,23 +223,56 @@ def main() -> int:
         manifest=args.manifest)
     qc_all = pd.read_csv(qc_path)
     measured = int(qc_all["assembly_id"].isin(manifest_ids).sum())
-    qc_passing = int(qc_all[qc_all["assembly_id"].isin(manifest_ids)]["qc_pass"]
+    # Counted over the VERIFIED cohort, which is the population that is
+    # actually clustered, not over the whole manifest. Mixing the two
+    # denominators is what would make this line misleading.
+    verified_ids = manifest_ids
+    unverified_n = 0
+    unverified_reasons: dict = {}
+    if verification_path.exists():
+        _ver = pd.read_csv(verification_path, dtype=str)
+        if "verification" in _ver.columns:
+            _verdict = dict(zip(_ver["assembly_id"],
+                                _ver["verification"].astype(str).str.lower()))
+            verified_ids = {a for a in manifest_ids
+                            if _verdict.get(a, "missing") == "ok"}
+            for a in sorted(manifest_ids - verified_ids):
+                reason = _verdict.get(a, "absent from the verification table")
+                unverified_reasons[reason] = unverified_reasons.get(reason, 0) + 1
+            unverified_n = len(manifest_ids) - len(verified_ids)
+    qc_measured_verified = int(qc_all["assembly_id"].isin(verified_ids).sum())
+    qc_passing = int(qc_all[qc_all["assembly_id"].isin(verified_ids)]["qc_pass"]
                      .astype(bool).sum())
     clustered = len(table)
     unassigned = int(table["lineage"].isna().sum())
 
+    # One chain, each count over the population the step above it left, so the
+    # reader can follow a single isolate from the manifest to a lineage.
     reconciliation = [
         ("cohort / manifest", len(manifest_ids), "isolates the cohort declares"),
-        ("accession verified 'ok'",
-         verified_ok if verified_ok is not None else "n/a",
-         "NCBI length and contig counts available"),
-        ("assemblies downloaded", downloaded, "FASTA present on disk"),
-        ("QC measured", measured, "appear in the QC table"),
-        ("QC passing", qc_passing, "qc_pass is true"),
+        ("  less failed verification", -unverified_n,
+         "biosample or organism mismatch"),
+        ("verified cohort", len(verified_ids), "the population to be clustered"),
+        ("  assemblies downloaded", downloaded,
+         "FASTA on disk (counted over the manifest)"),
+        ("  QC measured", qc_measured_verified, "appear in the QC table"),
+        ("  less QC failures", -(qc_measured_verified - qc_passing),
+         "qc_pass is false"),
+        ("QC passing", qc_passing, "the population handed to clustering"),
         ("clustered", clustered, "rows in the lineage assignments"),
-        ("unassigned after clustering", unassigned, "clustered but no lineage"),
+        ("  unassigned", unassigned, "clustered but carrying no lineage"),
     ]
-    reconciliation_balances = bool(qc_passing == clustered and unassigned == 0)
+    reconciliation_balances = bool(
+        len(verified_ids) + unverified_n == len(manifest_ids)
+        and qc_passing == clustered
+        and unassigned == 0)
+    if unverified_reasons:
+        _recon_notes = [
+            f"{n} excluded as {reason}" for reason, n in
+            sorted(unverified_reasons.items(), key=lambda kv: -kv[1])
+        ]
+    else:
+        _recon_notes = []
 
     # ---- provenance ------------------------------------------------------
     triangle_path = (PROJECT_ROOT / "data" / "interim" / "lineage"
@@ -875,8 +908,13 @@ def main() -> int:
     for label, value, note in reconciliation:
         add(f"    {label:<34} {value:>8}   {note}")
     add("")
+    for _note in _recon_notes:
+        add(f"    verification: {_note}")
+    if _recon_notes:
+        add("")
     if reconciliation_balances:
-        add("  Balances: QC-passing equals clustered, and no clustered isolate")
+        add("  Balances: verified plus unverified equals the manifest, QC-passing")
+        add("  over the verified cohort equals clustered, and no clustered isolate")
         add("  lacks a lineage.")
     else:
         add("  DOES NOT BALANCE. The counts above do not add up, which must be")
