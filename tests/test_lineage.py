@@ -609,3 +609,77 @@ def test_the_audit_header_does_not_claim_nothing_was_added(cfg):
     assert "NOT preregistered" in head
     # The unqualified claim must be gone.
     assert "Nothing was added or" not in head
+
+
+def test_the_registered_criteria_contain_no_threshold_or_selection_rule():
+    """Checked against the registration commit, not from memory. 656e71e
+    registered criteria and pinned tools and said it carried "no method
+    selected". Treating the selection procedure or 0.011500 as pre-specified
+    would claim an authority neither has."""
+    import subprocess
+    registered = subprocess.run(
+        ["git", "show", "656e71e:configs/lineage.yaml"],
+        cwd=str(PROJECT_ROOT), capture_output=True, text=True,
+    )
+    if registered.returncode != 0:
+        pytest.skip("registration commit not reachable")
+    text = registered.stdout
+    assert "no method selected" in text
+    # No selected threshold, and no selection objective, in the registration.
+    assert "0.0115" not in text
+    assert "ami_vs_st" not in text
+    assert "selection_rule" not in text
+
+
+def test_the_selected_threshold_is_not_a_constant_in_the_repository():
+    """0.011500 is the argmax the procedure returns, recomputed every run. If
+    it were ever hardcoded, the procedure would stop being the thing that
+    chooses and the audit's account of it would become false."""
+    # Only where the number could act as an INPUT: the selector and the
+    # configs. scripts/15 is a reporter and necessarily discusses the value,
+    # which is the opposite of hardcoding it.
+    offenders = []
+    candidates = [SCRIPTS / "13_lineage_evaluate.py",
+                  SCRIPTS / "14_lineage_cluster.py",
+                  SCRIPTS / "lineage_io.py"]
+    candidates += list((PROJECT_ROOT / "configs").glob("*.yaml"))
+    for path in candidates:
+        if not path.exists():
+            continue
+        body = path.read_text(encoding="utf-8")
+        for marker in ("0.0115", "0.011500"):
+            if marker in body:
+                offenders.append(f"{path.name} contains {marker}")
+    assert not offenders, "; ".join(offenders)
+
+
+def test_the_sensitivity_analysis_cannot_override_the_selection():
+    """It is computed after the operating point is fixed, written to its own
+    file, and absent from the gate."""
+    source = (SCRIPTS / "14_lineage_cluster.py").read_text(encoding="utf-8")
+    sens_at = source.index("sensitivity analysis at a fixed threshold")
+    best_at = source.index('best = usable.loc[usable["ami_vs_st"].idxmax()]')
+    assert best_at < sens_at, "the sensitivity block must come after selection"
+    assert "_sensitivity.csv" in source, "it must write to its own file"
+    # The selection must not read anything the sensitivity block produces.
+    # Matched as an identifier, not as the English word -- the C3 comment
+    # legitimately says "sensitivity to PYTHONHASHSEED".
+    import re
+    selection = source[best_at:sens_at]
+    uses = re.findall(r"sensitivity\s*[\[=.]|args\.sensitivity", selection)
+    assert not uses, f"selection reads the sensitivity analysis: {uses}"
+
+
+def test_c1_is_not_restated_per_threshold(cfg):
+    """C1 compares pairwise distances against determinant labels and never
+    sees a cluster, so it is identical under any threshold. Reporting it twice
+    would manufacture a difference that does not exist."""
+    audit = PROJECT_ROOT / cfg["outputs"]["validation_audit"].format(manifest="pilot")
+    if not audit.exists():
+        pytest.skip("no validation audit")
+    text = audit.read_text(encoding="utf-8")
+    if "SENSITIVITY ANALYSIS AT" not in text:
+        pytest.skip("no sensitivity analysis recorded")
+    assert "C1: identical under both" in text
+    assert "REGISTRATION SCOPE" in text
+    assert "NOT registered:" in text

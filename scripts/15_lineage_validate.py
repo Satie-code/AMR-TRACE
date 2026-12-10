@@ -329,6 +329,34 @@ def main() -> int:
     add("  Where the two disagree, the disagreement is explained and both")
     add("  statements stand.")
     add("")
+    add("REGISTRATION SCOPE -- what the pre-specification does and does not cover.")
+    add("")
+    add("  Registered in 656e71e, before any clustering:")
+    add("    - the six evaluation criteria C1 to C6 and their thresholds")
+    add("    - the pinned tool versions")
+    add("  That commit's own header states it carried \"no method selected\".")
+    add("")
+    add("  NOT registered:")
+    add("    - the threshold-selection procedure")
+    add("    - any fixed distance threshold, 0.011500 included")
+    add("  The config promised a stage 2 recording \"the selected method, its")
+    add("  parameters and the evidence that chose it\". That never landed:")
+    add("  3e4655e, the commit that selected the method, touched")
+    add("  configs/lineage.yaml only to add two tool constraints.")
+    add("")
+    add("  So the selection procedure exists only in")
+    add("  scripts/14_lineage_cluster.py, written alongside the pilot analysis:")
+    add("  three linkages by sixty thresholds over linspace(0.0005, 0.030),")
+    add("  filtered by the registered C2 thresholds, then the highest adjusted")
+    add("  mutual information with MLST sequence type. 0.011500 is what that")
+    add("  procedure returned on the pilot. It is not a constant anywhere in")
+    add("  the repository; it is recomputed on every run.")
+    add("")
+    add("  The procedure is applied to this population unchanged -- same grid,")
+    add("  same filter, same objective, no new thresholds -- and what it returns")
+    add("  is primary. It is reported as a documented, deterministic procedure")
+    add("  of pilot vintage, NOT as pre-specified, because it is not.")
+    add("")
 
     # ======================= C1 ===========================================
     add("C1  LABEL LEAKAGE  -- the criterion with veto power")
@@ -617,6 +645,87 @@ def main() -> int:
                 add("  supplementary result does not lift that block, and is recorded")
                 add("  only to say which aspect of the structure looked acceptable.")
         add("")
+
+    # ============== sensitivity analysis at the pilot threshold ===========
+    sens = mash_summary.get("sensitivity_analysis")
+    if sens:
+        s_shape = sens["structure"]
+        add("SENSITIVITY ANALYSIS AT THE PILOT THRESHOLD  --  NOT THE SELECTED POINT")
+        add("-" * 72)
+        add(f"  {sens['linkage']} linkage at {sens['threshold']:.6f}.")
+        add(f"  Provenance: {sens['provenance']}.")
+        add("")
+        if sens["same_as_selected"]:
+            add("  This IS the setting the selection procedure returned on this")
+            add("  population, so the two coincide and there is nothing to")
+            add("  reconcile. Reported anyway, so that the comparison is present")
+            add("  whether or not it happens to differ.")
+            add("")
+        add(f"  {'metric':<34} {'selected':>14} {'sensitivity':>14}")
+        chosen_struct = mash_summary["structure"]
+        rows = [
+            ("linkage", mash_summary["linkage"], sens["linkage"]),
+            ("threshold", f"{mash_summary['threshold']:.6f}",
+             f"{sens['threshold']:.6f}"),
+            ("clusters", f"{chosen_struct['n_clusters']:,}",
+             f"{s_shape['n_clusters']:,}"),
+            ("largest cluster",
+             f"{chosen_struct['largest_fraction']:.1%}",
+             f"{s_shape['largest_fraction']:.1%}"),
+            ("singletons",
+             f"{chosen_struct['singleton_fraction']:.1%}",
+             f"{s_shape['singleton_fraction']:.1%}"),
+            ("in clusters of 5+",
+             f"{chosen_struct['fraction_in_clusters_of_5_plus']:.1%}",
+             f"{s_shape['fraction_in_clusters_of_5_plus']:.1%}"),
+            ("AMI vs MLST ST", f"{mash_summary['ami_vs_st']:.4f}",
+             f"{sens['ami_vs_st']:.4f}"),
+            ("ARI vs MLST ST", f"{mash_summary['ari_vs_st']:.4f}",
+             f"{sens['ari_vs_st']:.4f}"),
+            ("AMI vs source database",
+             f"{mash_summary['ami_vs_source']:.4f}",
+             f"{sens['ami_vs_source']:.4f}"),
+            ("AMI vs phenotype",
+             f"{mash_summary['ami_vs_phenotype']:.4f}",
+             f"{sens['ami_vs_phenotype']:.4f}"),
+            ("C6 singleton odds ratio",
+             f"{mash_summary['fragmentation_singleton_odds_ratio']:.2f}",
+             f"{sens['fragmentation_singleton_odds_ratio']:.2f}"),
+            ("C6 p-value",
+             f"{mash_summary['fragmentation_singleton_p']:.3f}",
+             f"{sens['fragmentation_singleton_p']:.3f}"),
+            ("satisfies registered C2",
+             "yes" if satisfies_structure(chosen_struct, registered) else "NO",
+             "yes" if sens["satisfies_registered_c2"] else "NO"),
+        ]
+        for label, a, b in rows:
+            add(f"  {label:<34} {str(a):>14} {str(b):>14}")
+        add("")
+        add(f"  C1: identical under both. It compares pairwise distances against")
+        add("  determinant labels and never sees a cluster, so a threshold cannot")
+        add("  change it. Restating it per threshold would invent a difference.")
+        add("")
+        add(f"  The sensitivity partition is written to {sens['written_to']},")
+        add("  separate from the selected assignments, and nothing downstream")
+        add("  reads it. It does not override the selection and is not part of")
+        add("  the gate.")
+        add("")
+        if not sens["same_as_selected"]:
+            add("  DIVERGENCE between the pilot threshold and the selected one.")
+            add("  The selection procedure was applied unchanged; it simply")
+            add("  returns a different argmax on this population than on 95")
+            add("  isolates. Two reasons, both structural rather than a change of")
+            add("  method:")
+            add("    - the registered C2 filter admits a different set of settings")
+            add("      at this size, because its second threshold counts clusters")
+            add("      of five or more and that count grows with the cohort;")
+            add("    - agreement with MLST is itself scale-dependent: more")
+            add("      isolates per sequence type make finer cuts agree better,")
+            add("      so the argmax moves towards finer thresholds.")
+            add("  Neither is evidence that 0.011500 was wrong for the pilot, and")
+            add("  neither licenses carrying it forward as though the procedure")
+            add("  had chosen it here.")
+            add("")
 
     # ======================= C3 ===========================================
     add("C3  REPRODUCIBILITY")

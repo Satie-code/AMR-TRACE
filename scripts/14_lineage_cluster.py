@@ -78,6 +78,31 @@ def cluster_at(condensed: np.ndarray, method: str, threshold: float) -> np.ndarr
     return fcluster(tree, t=threshold, criterion="distance")
 
 
+
+def fragmentation_test(is_singleton, n_contigs) -> tuple[float, float]:
+    """Are the most fragmented assemblies disproportionately singletons?
+
+    C6 asks whether the partition is tracking assembly quality rather than
+    ancestry. A singleton that exists only because its assembly is shattered
+    into many contigs is an artefact, not a lineage.
+
+    Used for both the selected operating point and the sensitivity analysis, so
+    that the two numbers are produced by identical logic rather than by two
+    copies of it that can drift apart.
+    """
+    is_singleton = np.asarray(is_singleton, dtype=bool)
+    n_contigs = pd.Series(np.asarray(n_contigs)).astype(float)
+    worst_quartile = (n_contigs >= n_contigs.quantile(0.75)).to_numpy()
+    table = [
+        [int((worst_quartile & is_singleton).sum()),
+         int((worst_quartile & ~is_singleton).sum())],
+        [int((~worst_quartile & is_singleton).sum()),
+         int((~worst_quartile & ~is_singleton).sum())],
+    ]
+    odds, p_value = fisher_exact(table)
+    return float(odds), float(p_value)
+
+
 def describe(labels: np.ndarray) -> dict:
     sizes = pd.Series(labels).value_counts()
     return {
@@ -203,6 +228,12 @@ def main() -> int:
     parser.add_argument("--min-threshold", type=float, default=0.0005)
     parser.add_argument("--max-threshold", type=float, default=0.030)
     parser.add_argument("--steps", type=int, default=60)
+    parser.add_argument("--sensitivity-threshold", type=float, default=None,
+                        help="also cluster at this fixed threshold and report "
+                             "it as a labelled sensitivity analysis; it never "
+                             "overrides the selected operating point")
+    parser.add_argument("--sensitivity-linkage", default="average",
+                        help="linkage for --sensitivity-threshold")
     args = parser.parse_args()
 
     with CONFIG_PATH.open(encoding="utf-8") as handle:
@@ -381,6 +412,68 @@ def main() -> int:
     deterministic_in_process = bool(np.array_equal(labels, again))
     reproducible = deterministic_in_process  # kept for the summary's old key
 
+    # ---- sensitivity analysis at a fixed threshold ------------------------
+    # Computed AFTER the operating point is fixed, so it cannot influence the
+    # selection. Written to its own file and reported in its own section.
+    #
+    # C1 is deliberately not restated here: it compares pairwise distances
+    # against determinant labels and never sees a cluster, so it is identical
+    # under both settings. Reporting it twice would invent a difference.
+    sensitivity = None
+    if args.sensitivity_threshold is not None:
+        s_method = args.sensitivity_linkage
+        s_threshold = float(args.sensitivity_threshold)
+        s_labels = cluster_at(condensed, s_method, s_threshold)
+        s_shape = describe(s_labels)
+        s_series = pd.Series(s_labels)
+        s_singleton = s_series.map(s_series.value_counts()).eq(1).to_numpy()
+        s_odds, s_p = fragmentation_test(s_singleton, contigs.to_numpy())
+        sensitivity = {
+            "label": "sensitivity analysis, NOT the selected operating point",
+            "linkage": s_method,
+            "threshold": round(s_threshold, 6),
+            "provenance": (
+                "the threshold the selection procedure returned on the "
+                "95-isolate pilot, carried here unchanged to show how the "
+                "partition moves with cohort size"
+            ),
+            "structure": s_shape,
+            "ami_vs_st": float(adjusted_mutual_info_score(st.astype(str), s_labels)),
+            "ari_vs_st": float(adjusted_rand_score(st.astype(str), s_labels)),
+            "ami_vs_source": float(
+                adjusted_mutual_info_score(source.astype(str), s_labels)),
+            "ami_vs_phenotype": float(
+                adjusted_mutual_info_score(truth.astype(str), s_labels)),
+            "satisfies_registered_c2": bool(
+                satisfies_structure(s_shape, structural)),
+            "satisfies_supplementary": (
+                bool(satisfies_structure(s_shape, supplementary))
+                if supplementary else None),
+            "fragmentation_singleton_odds_ratio": s_odds,
+            "fragmentation_singleton_p": s_p,
+            "same_as_selected": bool(
+                s_method == method and abs(s_threshold - threshold) < 1e-9),
+            "c1_identical_by_construction": True,
+        }
+        out_sens = Path(str(PROJECT_ROOT / cfg["outputs"]["assignments"].format(
+            manifest=args.manifest)).replace(".csv", "_sensitivity.csv"))
+        pd.DataFrame({
+            "assembly_id": accessions,
+            "lineage": [f"S{int(c):04d}" for c in s_labels],
+            "sequence_type": st.to_numpy(),
+            "phenotype": truth.reindex(accessions).to_numpy(),
+        }).to_csv(out_sens, index=False, lineterminator="\n")
+        sensitivity["written_to"] = out_sens.name
+        print(f"\nSENSITIVITY ANALYSIS ({s_method} @ {s_threshold:.6f}) -- "
+              f"not the selected point:")
+        print(f"  {s_shape['n_clusters']} clusters, "
+              f"{s_shape['singleton_fraction']:.1%} singletons, "
+              f"largest {s_shape['largest_fraction']:.1%}, "
+              f"AMI vs ST {sensitivity['ami_vs_st']:.4f}")
+        print(f"  registered C2: "
+              f"{'satisfied' if sensitivity['satisfies_registered_c2'] else 'NOT satisfied'}"
+              f"  |  same as selected: {sensitivity['same_as_selected']}")
+
     # ---- C5 confounding ---------------------------------------------------
     ami_source = adjusted_mutual_info_score(source.astype(str), labels)
     ami_phenotype = adjusted_mutual_info_score(truth.astype(str), labels)
@@ -403,13 +496,8 @@ def main() -> int:
         if is_singleton.any() else float("nan")
     median_contigs_clustered = float(assignments.loc[~is_singleton, "n_contigs"].median()) \
         if (~is_singleton).any() else float("nan")
-    # Are the most fragmented assemblies disproportionately singletons?
-    worst_quartile = assignments["n_contigs"] >= assignments["n_contigs"].quantile(0.75)
-    table = [
-        [int((worst_quartile & is_singleton).sum()), int((worst_quartile & ~is_singleton).sum())],
-        [int((~worst_quartile & is_singleton).sum()), int((~worst_quartile & ~is_singleton).sum())],
-    ]
-    frag_odds, frag_p = fisher_exact(table)
+    frag_odds, frag_p = fragmentation_test(
+        is_singleton.to_numpy(), assignments["n_contigs"].to_numpy())
 
     out_assignments = PROJECT_ROOT / cfg["outputs"]["assignments"].format(
         manifest=args.manifest)
@@ -440,6 +528,7 @@ def main() -> int:
         "c2_registered_settings_satisfying": int(len(usable)),
         "c2_supplementary_thresholds": supplementary,
         "c2_supplementary_operating_point": supplementary_point,
+        "sensitivity_analysis": sensitivity,
         "fragmentation_singleton_odds_ratio": float(frag_odds),
         "fragmentation_singleton_p": float(frag_p),
         "median_contigs_singleton": median_contigs_singleton,
