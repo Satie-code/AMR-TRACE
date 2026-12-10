@@ -573,10 +573,51 @@ def main() -> int:
     # ======================= C3 ===========================================
     add("C3  REPRODUCIBILITY")
     add("-" * 72)
-    add(f"  mash route    : {'identical on re-run' if mash_summary['reproducible'] else 'FAILED'}")
-    add("  Average-linkage clustering of a fixed distance matrix is")
-    add("  deterministic, and mash itself uses a fixed hash seed, so there is no")
-    add("  stochastic step to control.")
+    add("  Registered requirement: byte-identical cluster assignments across two")
+    add("  independent runs. Two things are therefore reported separately, because")
+    add("  only the second is that requirement.")
+    add("")
+    in_proc = mash_summary.get("deterministic_in_process",
+                               mash_summary.get("reproducible"))
+    add(f"  (a) the clustering call, twice in one process: "
+        f"{'identical' if in_proc else 'FAILED'}")
+    add("      A necessary condition only. It cannot detect a different distance")
+    add("      matrix being read from disk, label numbering that depends on")
+    add("      iteration order, or anything sensitive to PYTHONHASHSEED -- which")
+    add("      is randomised per process, and is the bug class that an earlier")
+    add("      draft of this pipeline introduced by using hash() on strings for")
+    add("      sequence-type codes.")
+    add("")
+    cpd = mash_summary.get("cross_process_determinism")
+    if not cpd:
+        add("  (b) two independent runs: NOT RUN.")
+        add("      The registered criterion is therefore not demonstrated. Re-run")
+        add("      with:")
+        add(f"        .venv\\Scripts\\python.exe scripts/14_lineage_cluster.py "
+            f"--manifest {args.manifest} --verify-determinism")
+        c3_ok = None
+    elif cpd.get("identical"):
+        add("  (b) two independent runs: BYTE-IDENTICAL.")
+        add(f"      reference SHA-256 {cpd['reference_sha256'][:32]}")
+        add(f"      re-run     SHA-256 {cpd.get('rerun_sha256', '')[:32]}")
+        add(f"      The re-run used a different PYTHONHASHSEED "
+            f"({cpd.get('child_hash_seed')}), so a label that")
+        add("      depended on string hash order would have differed here.")
+        add("      The reference file was moved aside before the re-run, so a stale")
+        add("      output could not produce a false pass. That precaution is not")
+        add("      hypothetical: earlier in this work a hash comparison reported")
+        add("      IDENTICAL while comparing against the previous run's file, left")
+        add("      on disk because the run under test had crashed before writing.")
+        c3_ok = True
+    else:
+        add("  (b) two independent runs: FAILED.")
+        add(f"      {cpd.get('error', 'the two runs disagree')}")
+        c3_ok = False
+    add("")
+    add("  mash itself uses a fixed hash seed and average-linkage clustering of a")
+    add("  fixed distance matrix has no stochastic step, so determinism is")
+    add("  expected here; the point of (b) is that it is checked rather than")
+    add("  assumed.")
     add("")
     add("  PopPUNK route : reproducible only after two version constraints were")
     add("  found and pinned, which is itself a finding about this method:")
@@ -594,7 +635,14 @@ def main() -> int:
     add("  environment. Recorded because an undergraduate re-running this project")
     add("  in a year would otherwise lose a day to it, and because it is a real")
     add("  cost of the heavier method.")
-    verdicts["C3_reproducibility"] = "pass" if mash_summary["reproducible"] else "FAIL"
+    if c3_ok is True:
+        verdicts["C3_reproducibility"] = "pass"
+    elif c3_ok is False:
+        verdicts["C3_reproducibility"] = "FAIL"
+    else:
+        # An in-process check is not the registered criterion, so it does not
+        # earn a pass on its own.
+        verdicts["C3_reproducibility"] = "not demonstrated (cross-process re-run not done)"
     add("")
 
     # ======================= C4 ===========================================

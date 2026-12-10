@@ -486,3 +486,47 @@ def test_the_audit_states_how_the_two_structural_rules_relate(cfg):
     assert "HOW THE TWO RELATE" in text
     assert "registered only, not supplementary" in text
     assert "supplementary only, not registered" in text
+
+
+def test_c3_is_not_passed_on_an_in_process_check_alone(cfg):
+    """C3 registers "byte-identical cluster assignments across two independent
+    runs". Two calls inside one process do not establish that, and must not
+    earn a pass: they cannot see a different matrix read from disk, label
+    numbering that follows iteration order, or PYTHONHASHSEED sensitivity."""
+    requirement = cfg["criteria"]["C3_reproducibility"]["requirement"]
+    assert "independent runs" in requirement
+
+    source = (SCRIPTS / "15_lineage_validate.py").read_text(encoding="utf-8")
+    # Absent a recorded cross-process result, the verdict must not be a pass.
+    assert 'verdicts["C3_reproducibility"] = "not demonstrated' in source
+    assert "cross_process_determinism" in source
+
+
+def test_the_determinism_check_moves_the_reference_aside(cfg):
+    """A stale output must not be able to produce a false pass. This happened:
+    a hash comparison reported IDENTICAL against the previous run's file,
+    which was still on disk because the run under test had crashed."""
+    source = (SCRIPTS / "14_lineage_cluster.py").read_text(encoding="utf-8")
+    assert "assignments.rename(stash)" in source, "reference is not moved aside"
+    assert "PYTHONHASHSEED" in source, "the re-run does not vary the hash seed"
+    # And it must not pass the flag to its own child, which would recurse.
+    i = source.index("def _verify_determinism")
+    body = source[i:source.index("\ndef ", i + 10)]
+    assert "--verify-determinism" not in body, "the child would recurse"
+
+
+def test_the_pilot_determinism_result_is_recorded(cfg):
+    """If the pilot summary claims cross-process determinism, both hashes must
+    be present and equal -- a claim with nothing behind it is worse than none."""
+    import json
+    summary = (PROJECT_ROOT / "data/interim/lineage/sketch_pilot"
+               / "cluster_summary.json")
+    if not summary.exists():
+        pytest.skip("no pilot cluster summary")
+    cpd = json.loads(summary.read_text(encoding="utf-8")).get(
+        "cross_process_determinism")
+    if not cpd:
+        pytest.skip("cross-process check not run for the pilot")
+    assert cpd["identical"] is True
+    assert cpd["reference_sha256"] == cpd["rerun_sha256"]
+    assert len(cpd["reference_sha256"]) == 64

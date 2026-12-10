@@ -31,7 +31,10 @@ Usage (PowerShell, from the project root):
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -99,9 +102,104 @@ def wilson(successes: int, total: int, z: float = 1.959963985) -> tuple[float, f
     return (max(0.0, centre - half), min(1.0, centre + half))
 
 
+
+def _sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def _verify_determinism(assignments: Path, sketch_dir: Path,
+                        manifest: str) -> dict:
+    """Re-run this script in a fresh interpreter and compare byte for byte.
+
+    The registered C3 criterion is "byte-identical cluster assignments across
+    two independent runs", so it needs a second process, not a second function
+    call. The child gets a different PYTHONHASHSEED: if any label depended on
+    string hash order it would differ here, which is the failure an in-process
+    check cannot see.
+
+    The reference is MOVED ASIDE first. If the child fails to write, the
+    comparison must not silently succeed against the file already on disk --
+    that false pass happened earlier in this work and is the reason for the
+    move rather than a copy.
+    """
+    reference_sha = _sha256(assignments)
+    stash = assignments.with_suffix(assignments.suffix + ".determinism_ref")
+    summary_path = sketch_dir / "cluster_summary.json"
+    summary_stash = summary_path.with_suffix(".json.determinism_ref")
+
+    if stash.exists():
+        stash.unlink()
+    assignments.rename(stash)
+    if summary_path.exists():
+        if summary_stash.exists():
+            summary_stash.unlink()
+        summary_path.rename(summary_stash)
+
+    env = dict(os.environ)
+    env["PYTHONHASHSEED"] = "12345" if env.get("PYTHONHASHSEED") != "12345" else "999"
+    result = {
+        "checked": True,
+        "method": (
+            "re-ran scripts/14_lineage_cluster.py in a separate interpreter "
+            "with a different PYTHONHASHSEED; the reference file was moved "
+            "aside first so a stale output cannot produce a false pass"
+        ),
+        "child_hash_seed": env["PYTHONHASHSEED"],
+        "reference_sha256": reference_sha,
+    }
+    try:
+        completed = subprocess.run(
+            [sys.executable, str(Path(__file__).resolve()),
+             "--manifest", manifest],
+            cwd=str(PROJECT_ROOT), env=env,
+            capture_output=True, text=True, timeout=7200,
+        )
+        result["child_returncode"] = completed.returncode
+        if completed.returncode != 0:
+            result["identical"] = False
+            result["error"] = (
+                "the re-run failed, so determinism is NOT demonstrated: "
+                + (completed.stderr or "").strip()[-800:]
+            )
+        elif not assignments.exists():
+            result["identical"] = False
+            result["error"] = "the re-run wrote no assignments file"
+        else:
+            rerun_sha = _sha256(assignments)
+            result["rerun_sha256"] = rerun_sha
+            result["identical"] = (rerun_sha == reference_sha)
+            if not result["identical"]:
+                result["error"] = (
+                    "the two runs disagree, so the assignments are not "
+                    "reproducible from the same inputs"
+                )
+    except subprocess.TimeoutExpired:
+        result["identical"] = False
+        result["error"] = "the re-run exceeded the 2 hour timeout"
+    finally:
+        if not assignments.exists():
+            stash.rename(assignments)
+        else:
+            stash.unlink()
+        if not summary_path.exists() and summary_stash.exists():
+            summary_stash.rename(summary_path)
+        elif summary_stash.exists():
+            summary_stash.unlink()
+    return result
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", default="pilot")
+    parser.add_argument("--verify-determinism", action="store_true",
+                        help="re-run in a fresh interpreter under a "
+                             "different hash seed and compare the "
+                             "assignments byte for byte, which is what "
+                             "C3 registers")
     parser.add_argument("--min-threshold", type=float, default=0.0005)
     parser.add_argument("--max-threshold", type=float, default=0.030)
     parser.add_argument("--steps", type=int, default=60)
@@ -269,9 +367,17 @@ def main() -> int:
         "carries_target_determinant": [a in carriers for a in accessions],
     })
 
-    # ---- C3 reproducibility ----------------------------------------------
+    # ---- C3, part one: determinism of the clustering call itself ----------
+    # Two calls in THIS process on the SAME in-memory distance array. This is
+    # a necessary condition, not the registered criterion: it cannot detect a
+    # different matrix being read from disk, label numbering that depends on
+    # iteration order, or sensitivity to PYTHONHASHSEED. The registered
+    # criterion -- byte-identical assignments across two INDEPENDENT runs --
+    # is checked by --verify-determinism, which re-runs this script in a fresh
+    # interpreter under a different hash seed.
     again = cluster_at(condensed, method, threshold)
-    reproducible = bool(np.array_equal(labels, again))
+    deterministic_in_process = bool(np.array_equal(labels, again))
+    reproducible = deterministic_in_process  # kept for the summary's old key
 
     # ---- C5 confounding ---------------------------------------------------
     ami_source = adjusted_mutual_info_score(source.astype(str), labels)
@@ -326,7 +432,8 @@ def main() -> int:
         "ari_vs_st": float(best["ari_vs_st"]),
         "ami_vs_source": float(ami_source),
         "ami_vs_phenotype": float(ami_phenotype),
-        "reproducible": reproducible,
+        "deterministic_in_process": deterministic_in_process,
+        "cross_process_determinism": None,  # filled in by --verify-determinism
         "c2_registered_thresholds": structural,
         "c2_registered_settings_satisfying": int(len(usable)),
         "c2_supplementary_thresholds": supplementary,
@@ -340,7 +447,22 @@ def main() -> int:
         json.dumps(summary, indent=2, sort_keys=True) + "\n",
         encoding="utf-8", newline="\n")
 
-    print(f"\nC3 reproducibility : {'identical on re-run' if reproducible else 'FAILED'}")
+    if args.verify_determinism:
+        summary["cross_process_determinism"] = _verify_determinism(
+            out_assignments, sketch_dir, args.manifest)
+        (sketch_dir / "cluster_summary.json").write_text(
+            json.dumps(summary, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8", newline="\n")
+
+    print(f"\nC3 in-process      : "
+          f"{'identical' if deterministic_in_process else 'FAILED'}")
+    cpd = summary.get("cross_process_determinism")
+    if cpd is None:
+        print("C3 cross-process   : not run (pass --verify-determinism)")
+    else:
+        print(f"C3 cross-process   : "
+              f"{'byte-identical' if cpd['identical'] else 'FAILED'} "
+              f"({cpd['reference_sha256'][:16]})")
     print(f"C5 AMI vs source   : {ami_source:.4f}")
     print(f"C5 AMI vs phenotype: {ami_phenotype:.4f}")
     print(f"C6 fragmentation   : singleton odds ratio {frag_odds:.2f} (p={frag_p:.3f}); "
