@@ -28,6 +28,19 @@ tool:
     poppunk: "2.7.8"
     mlst: "2.35.0"
 
+  # Not a tool, a required constraint. PopPUNK 2.7.8 imports pkg_resources,
+  # which setuptools removed in 81; the solver otherwise installs 84 and
+  # PopPUNK dies with ModuleNotFoundError on its first real command. The
+  # environment is useless without this, so it is pinned here rather than
+  # fixed by hand afterwards.
+  constraints:
+    setuptools: "<81"
+    # PopPUNK 2.7.8 calls graph_tool.all.max_cliques. graph-tool 4.x
+    # reorganised its API and no longer exposes it, so --fit-model dies
+    # AFTER --create-db has already done the expensive sketching. 2.98 solves
+    # cleanly alongside PopPUNK and does expose it.
+    graph-tool: "<3"
+
   # ~444 MB of download, nearly all of it PopPUNK's scientific-Python and
   # graph dependencies (mash is 7 MB, mlst 21 MB). Recorded because it is a
   # larger footprint than M3's and should not be a surprise.

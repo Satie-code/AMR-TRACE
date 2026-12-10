@@ -18,7 +18,7 @@ M1 changes who is in the cohort, and everything downstream depends on that.
 | **M2** | Accession verification + 100-genome pilot download | 2–3 d | **done** — 8,170/8,172 usable, 100 downloaded |
 | **M3** | QC + independent AMRFinderPlus features (WSL2) | 3–5 d | **done** — 100/100 annotated, 95 × 83 matrix |
 | **M4** | Rule-based baseline, stated before any ML | 1 d | **done** — BA 0.9787 [0.9454, 1.0000], 2/95 discordant |
-| **M5** | Lineage assignment (Mash/PopPUNK) + threshold sensitivity | 3–4 d | **next** |
+| **M5** | Lineage assignment (Mash/PopPUNK) + threshold sensitivity | 3–4 d | **pilot validated** — 35 lineages, 0 STs split; full cohort gated |
 | **M6** | Scale-up to full cohort (~8,172 genomes) | ~21 h compute | blocked by M5 |
 | **M7** | Baseline models, random vs lineage-aware CV | 4–6 d | **= V0.2 core** |
 | **M8** | Calibration, uncertainty, abstention | 4–6 d | **completes V0.2** |
@@ -475,6 +475,134 @@ prevalence-by-cluster reported.
 **Failure points** — one giant cluster or all singletons (threshold wrong); **lineage
 confounded with source database** (assessment §3.4) — this must be measured and reported,
 not assumed away, because a lineage-aware split will partly act as a source split.
+
+---
+
+### M5 outcome (2026-12-10) — pilot validated, full cohort deliberately not started
+
+**Method selected: average-linkage clustering of mash distances at 0.011500**
+(mash 2.3, s=10000, k=21), with MLST (Achtman scheme) as the independent
+cross-check. PopPUNK 2.7.8 was evaluated and rejected on evidence, not on effort.
+
+**Specified before measuring, in `656e71e`.** That commit contains the three
+candidate methods, each with the concern that might rule it out, and six
+criteria — and no clustering and no selection. The two-stage split differs from
+M4's on purpose: there the rule could honestly be pre-specified in full, whereas
+here the choice genuinely depended on measurements, so pre-specifying a winner
+would have been false. What was fixed in advance is *how* the winner would be chosen.
+
+#### C1 — label leakage (the criterion with veto power): PASS, and my concern was wrong
+
+The registered worry: mash distance counts accessory content, tetracycline
+determinants are largely plasmid-borne, so isolates sharing a resistance plasmid
+might be drawn together *by the resistance itself* — and a lineage-aware split
+built on that would leak the label it exists to hold out.
+
+| comparison | sharing pairs | other | median distance | P(sharing closer) | p |
+|---|---|---|---|---|---|
+| all pairs | 861 | 3,604 | 0.027155 vs 0.028488 | 0.5572 | 1.8 × 10⁻⁷ |
+| within the same ST | 24 | 93 | 0.002989 vs 0.002252 | **0.3573** | 0.032 |
+
+The within-ST comparison is the informative one: resistant isolates genuinely do
+cluster phylogenetically — that is the effect this project studies — so finding
+sharing pairs closer *overall* proves nothing. Holding ancestry approximately
+constant is what separates shared descent from shared accessory content. Within a
+sequence type the association does not merely vanish, it **reverses**.
+
+**The pre-registered concern was not supported.** Recorded as refuted rather than
+quietly dropped. Two real limits travel with it: the reversal rests almost
+entirely on ST131 (66 of 117 within-ST pairs, 15 of 24 sharing pairs; ST167 shows
+nothing), so only the *absence of the dangerous direction* is established, not the
+reversal itself — and 117 pairs is little power. **Both C1 and C6 must be re-tested
+on the full cohort before the M7 splits are relied upon.**
+
+#### C2–C6 at the operating point
+
+| criterion | result |
+|---|---|
+| C2 structure | 35 lineages, largest 14 (14.7%), 20 singletons, 5 clusters ≥ 5 — **pass** |
+| C3 reproducibility | byte-identical across separate processes — **pass** |
+| C4 plausibility | AMI 0.643 / ARI 0.601 vs MLST; **0 of 62 STs split** — **pass** |
+| C5 confounding | AMI 0.074 vs source database, 0.072 vs phenotype — **low** |
+| C6 fragmentation | OR 2.46, p = 0.145 — **not demonstrated, underpowered** |
+
+**C4 is stronger than AMI 0.643 suggests, and the two directions must be read
+separately.** Not one of the 62 sequence types is split across lineages; every
+disagreement is a lineage *containing* several STs, which is what a lineage is. AMI
+penalises correct coarsening. The merges are recognisable: **L020 = ST167 + ST10 +
+ST226** (the ST10 clonal complex), **L007 = ST12 + ST73** (both phylogroup B2
+extraintestinal lineages). The pilot's dominant types — ST131 ×12, ST11 ×8, ST167
+×5, ST69 ×3, ST1193 ×3 — are the globally dominant AMR-associated *E. coli*
+lineages, which is what a cohort drawn from AMR surveillance should contain.
+
+**C5 holds across the whole sweep,** not just the chosen cutoff: across all 180
+settings (3 linkages × 60 thresholds) AMI against phenotype never exceeds **0.091**
+and against source database never exceeds **0.169**, so it is a property of the
+data rather than of the cutoff.
+This does **not** mean the cohort is unconfounded — source and phenotype are
+severely associated (`NCBI_antibiogram;NDARO;PATRIC` is 81 R / 7 S; the same set
+plus `CABBAGE_PubMed_data` is 1 R / 39 S). What C5 establishes is that lineage does
+not *add* to that confounding. The source–phenotype association remains an M7 problem.
+
+#### Why PopPUNK was rejected
+
+| | mash lineages | PopPUNK | MLST |
+|---|---|---|---|
+| clusters | 35 | 64 | 62 |
+| singletons | 20 | **53** | 50 |
+| STs split | **0** | 4 | — |
+| AMI vs MLST | 0.643 | **0.912** | — |
+
+PopPUNK reproduces sequence types rather than lineages (AMI 0.912, ARI 0.917), and
+at that granularity holding out a cluster approaches holding out a single isolate,
+so a lineage-aware split stops differing from a random one. It also leaves 53 of 95
+isolates as singletons and is the *less* clean partition by the measure C4 cares
+about — it splits 4 STs, the mash route splits none. C1 had already removed the
+reason to prefer its core/accessory decomposition.
+
+#### Three findings worth keeping
+
+1. **The MLST scheme names are a trap.** PubMLST ships `ecoli` (**Pasteur**:
+   dinB, icdA, pabB, polB, putP, trpA, trpB, uidA) and `ecoli_achtman_4`
+   (**Achtman**: adk, fumC, gyrB, icd, mdh, purA, recA). The obvious-looking name is
+   the wrong one. Under Pasteur the pilot typed **66/100** with unrecognisable
+   labels (ST43, ST628, ST2); under Achtman, **99/100** with ST131, ST11, ST167.
+   Since the whole point of the cross-check is comparability with published
+   population structure, this would have silently destroyed C4.
+2. **PopPUNK 2.7.8 needs two version constraints**, both found by failure:
+   `setuptools<81` (it imports `pkg_resources`, removed in 81) and `graph-tool<3`
+   (it calls `graph_tool.all.max_cliques`, which 4.x dropped). Both now pinned and
+   asserted. The second fails *after* `--create-db` has done the expensive work.
+3. **A version check is not a smoke test.** `mlst --version` and `import PopPUNK`
+   both succeeded while every real command failed. `mlst` resolves Perl through
+   `#!/usr/bin/env perl`, so calling it by absolute path without the environment's
+   bin on `PATH` finds a system Perl whose `@INC` lacks the installed modules. The
+   setup script now runs `mlst --list` and imports `PopPUNK.models` — the ends of
+   the chains that actually break. M3 taught this lesson; I applied it unevenly.
+
+#### Gate status
+
+All six criteria are satisfied, so the gate in `configs/lineage.yaml` is met and
+full-cohort processing is **technically unblocked but has not been started** — the
+8,170-genome run is ~13 GB of input and is a separate decision. C1 and C6 pass only
+as *not demonstrated*; that qualification must travel with any result built on
+these lineages.
+
+**Not done, deliberately:** ClermonTyping phylogroups. The roadmap lists them
+beside MLST as a biological cross-check. It is a GitHub tool rather than a pinnable
+conda package, and adding an unpinned dependency to duplicate a cross-check that
+MLST already provides at 95/95 typed would trade reproducibility for redundancy.
+Recorded as a choice, not an oversight.
+
+**Pilot lineage labels do not carry over to the full cohort.** Adding 8,075 genomes
+will merge and split these groups, so `L001` here and `L001` there are not the same
+lineage. The full-cohort run must assign labels afresh.
+
+**Outputs** — `data/processed/lineage_assignments_pilot.csv`,
+`results/tables/lineage_threshold_sensitivity_pilot.csv` (3 linkages × 60
+thresholds), `results/tables/lineage_validation_pilot.txt`. 111 tests pass; all
+outputs byte-identical across separate processes. M4's results are untouched and
+still reproduce at balanced accuracy 0.9787.
 
 ---
 

@@ -1,5 +1,17 @@
 {
   "_comment": "Written by scripts/wsl/12_setup_lineage.sh only after every declared version was checked against what is installed and the mash smoke test passed. Downstream scripts read versions from HERE, not from configs/lineage.yaml, so that they report what ran rather than what was intended.",
+  "constraints": {
+    "graph-tool": {
+      "observed": "2.98",
+      "reason": "PopPUNK 2.7.8 calls graph_tool.all.max_cliques, which graph-tool 4.x no longer exposes. --create-db succeeds and --fit-model then fails, so without this pin the failure arrives only after the expensive sketching step.",
+      "required": "<3"
+    },
+    "setuptools": {
+      "observed": "80.10.2",
+      "reason": "PopPUNK 2.7.8 imports pkg_resources, which setuptools removed in 81. Without this constraint the solver installs 84 and every PopPUNK command fails on import, while 'poppunk --version' and a plain 'import PopPUNK' both still succeed.",
+      "required": "<81"
+    }
+  },
   "declared_versions_verified_against_installed": true,
   "environment": {
     "micromamba": "2.10.0",
@@ -27,9 +39,11 @@
     "mlst": {
       "declared": "2.35.0",
       "executable": "/home/satie/amrtrace/envs/lineage-v1/bin/mlst",
+      "functional_check": "'mlst --list' ran and returned the schemes counted above, including ecoli. Checked because mlst resolves Perl through '#!/usr/bin/env perl': given a PATH without this environment's bin it finds a Perl whose @INC lacks the installed modules and dies in a BEGIN block, while 'mlst --version' still looks fine. Callers must put the environment's bin on PATH.",
       "observed": "2.35.0",
       "scheme_database": "/home/satie/amrtrace/envs/lineage-v1/db/pubmlst",
       "scheme_note": "The PubMLST data ships inside the conda package, so the scheme version is pinned with the tool rather than fetched live. ST labels are therefore reproducible, but they are a snapshot and will not include schemes added to PubMLST after this release.",
+      "schemes_listed_by_tool": 162,
       "schemes_present": 162
     },
     "poppunk": {
@@ -38,5 +52,5 @@
       "observed": "2.7.8"
     }
   },
-  "written_utc": "2026-12-10T09:11:14.757474+00:00"
+  "written_utc": "2026-12-10T09:41:27.291498+00:00"
 }

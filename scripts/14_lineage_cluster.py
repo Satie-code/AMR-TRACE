@@ -1,0 +1,289 @@
+"""
+AMR-TRACE | M5: cluster the pilot into lineages and test criteria C2-C6
+
+Takes the mash distances from scripts/13_lineage_evaluate.py, clusters them
+across a sweep of linkages and thresholds, and reports every criterion fixed
+in configs/lineage.yaml before any of this ran.
+
+HOW THE OPERATING THRESHOLD IS CHOSEN
+-------------------------------------
+Not by eye, and not by a number quoted from another study. MLST sequence types
+are an independent, externally defined partition of the same genomes, derived
+from seven housekeeping loci rather than from whole-genome k-mers. The
+threshold that maximises agreement with ST is therefore the one that best
+recovers population structure that was defined without reference to our
+distances at all. The sweep is reported in full either way, because the
+roadmap is explicit that no universal cutoff exists and a single number would
+misrepresent that.
+
+WHY AVERAGE LINKAGE IS THE DEFAULT, AND WHY SINGLE LINKAGE IS STILL REPORTED
+----------------------------------------------------------------------------
+Single linkage joins clusters on their closest pair, so one intermediate
+genome can merge two unrelated groups -- the "one giant cluster" failure the
+roadmap names. Average linkage resists that. Rather than assert this, the
+sweep runs all three linkages and the audit shows what each does, so the
+choice is visible as a measurement.
+
+Usage (PowerShell, from the project root):
+    .venv\\Scripts\\python.exe scripts\\14_lineage_cluster.py --manifest pilot
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import yaml
+from scipy.cluster.hierarchy import fcluster, linkage
+from scipy.spatial.distance import squareform
+from scipy.stats import fisher_exact
+from sklearn.metrics import adjusted_mutual_info_score, adjusted_rand_score
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+CONFIG_PATH = PROJECT_ROOT / "configs" / "lineage.yaml"
+AMR_CONFIG = PROJECT_ROOT / "configs" / "amrfinder.yaml"
+
+LINKAGES = ("single", "average", "complete")
+
+
+def distance_matrix(pairs: pd.DataFrame, accessions: list[str]) -> np.ndarray:
+    """Dense symmetric matrix in the order of `accessions`."""
+    index = {a: i for i, a in enumerate(accessions)}
+    size = len(accessions)
+    matrix = np.zeros((size, size), dtype=float)
+    rows = pairs["reference"].map(index).to_numpy()
+    cols = pairs["query"].map(index).to_numpy()
+    values = pairs["distance"].to_numpy()
+    matrix[rows, cols] = values
+    matrix[cols, rows] = values
+    np.fill_diagonal(matrix, 0.0)
+    return matrix
+
+
+def cluster_at(matrix: np.ndarray, method: str, threshold: float) -> np.ndarray:
+    condensed = squareform(matrix, checks=False)
+    tree = linkage(condensed, method=method)
+    return fcluster(tree, t=threshold, criterion="distance")
+
+
+def describe(labels: np.ndarray) -> dict:
+    sizes = pd.Series(labels).value_counts()
+    return {
+        "n_clusters": int(len(sizes)),
+        "largest": int(sizes.iloc[0]),
+        "largest_fraction": float(sizes.iloc[0] / len(labels)),
+        "singletons": int((sizes == 1).sum()),
+        "clusters_ge_5": int((sizes >= 5).sum()),
+    }
+
+
+def wilson(successes: int, total: int, z: float = 1.959963985) -> tuple[float, float]:
+    if total == 0:
+        return (float("nan"), float("nan"))
+    p = successes / total
+    denom = 1 + z**2 / total
+    centre = (p + z**2 / (2 * total)) / denom
+    half = z * np.sqrt(p * (1 - p) / total + z**2 / (4 * total**2)) / denom
+    return (max(0.0, centre - half), min(1.0, centre + half))
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--manifest", default="pilot")
+    parser.add_argument("--min-threshold", type=float, default=0.0005)
+    parser.add_argument("--max-threshold", type=float, default=0.030)
+    parser.add_argument("--steps", type=int, default=60)
+    args = parser.parse_args()
+
+    with CONFIG_PATH.open(encoding="utf-8") as handle:
+        cfg = yaml.safe_load(handle)
+    with AMR_CONFIG.open(encoding="utf-8") as handle:
+        amr_cfg = yaml.safe_load(handle)
+
+    sketch_dir = PROJECT_ROOT / "data" / "interim" / "lineage" / f"sketch_{args.manifest}"
+    pair_path = sketch_dir / "pair_table.csv"
+    if not pair_path.exists():
+        print(f"ERROR: {pair_path} is missing. Run scripts/13_lineage_evaluate.py first.",
+              file=sys.stderr)
+        return 2
+
+    matrix_table = pd.read_csv(PROJECT_ROOT / amr_cfg["outputs"]["feature_matrix"])
+    accessions = matrix_table["assembly_id"].tolist()
+    truth = matrix_table.set_index("assembly_id")["phenotype"]
+
+    pairs = pd.read_csv(pair_path)
+    matrix = distance_matrix(pairs, accessions)
+
+    mlst_raw = pd.read_csv(
+        sketch_dir / "mlst.tsv", sep="\t", header=None, dtype=str,
+        names=["file", "scheme", "st"] + [f"locus{i}" for i in range(1, 9)],
+    )
+    mlst_raw["assembly_id"] = (
+        mlst_raw["file"].str.split("/").str[-1].str.replace(".fna.gz", "", regex=False)
+    )
+    st = mlst_raw.set_index("assembly_id")["st"].reindex(accessions)
+
+    cohort = pd.read_csv(
+        PROJECT_ROOT / "data" / "metadata" / "cohort.csv", dtype=str
+    ).set_index("assembly_id")
+    source = cohort["source_database"].reindex(accessions).fillna("unknown")
+    qc = pd.read_csv(PROJECT_ROOT / amr_cfg["outputs"]["qc_table"]).set_index("assembly_id")
+    contigs = qc["n_contigs_measured"].reindex(accessions)
+
+    hits = pd.read_csv(PROJECT_ROOT / amr_cfg["outputs"]["features_long"])
+    subclass = str(amr_cfg["features"]["tetracycline_subclass"]).upper()
+    carriers = set(hits[
+        (hits["element_type"] == "AMR") & (hits["element_subtype"] == "AMR")
+        & (hits["drug_subclass"].astype(str).str.upper() == subclass)
+        & (hits["assembly_id"].isin(accessions))
+    ]["assembly_id"])
+
+    print("AMR-TRACE | M5 clustering and criteria C2-C6")
+    print("=" * 72)
+    print(f"Isolates   : {len(accessions)}")
+    print(f"STs        : {st.nunique()} distinct (Achtman scheme)")
+
+    # ---- the sweep --------------------------------------------------------
+    thresholds = np.linspace(args.min_threshold, args.max_threshold, args.steps)
+    rows = []
+    for method in LINKAGES:
+        condensed = squareform(matrix, checks=False)
+        tree = linkage(condensed, method=method)
+        for threshold in thresholds:
+            labels = fcluster(tree, t=threshold, criterion="distance")
+            shape = describe(labels)
+            rows.append({
+                "linkage": method,
+                "threshold": round(float(threshold), 6),
+                **shape,
+                "ami_vs_st": adjusted_mutual_info_score(st.astype(str), labels),
+                "ari_vs_st": adjusted_rand_score(st.astype(str), labels),
+                "ami_vs_source": adjusted_mutual_info_score(source.astype(str), labels),
+                "ami_vs_phenotype": adjusted_mutual_info_score(truth.astype(str), labels),
+            })
+    sweep = pd.DataFrame(rows)
+
+    # ---- the operating point ---------------------------------------------
+    # Among settings that satisfy C2's structural requirements, take the one
+    # agreeing best with MLST. Both parts matter: agreement alone would happily
+    # pick a setting that puts almost every genome in its own cluster.
+    structural = cfg["criteria"]["C2_structure"]["thresholds"]
+    usable = sweep[
+        (sweep["largest_fraction"] <= structural["max_largest_cluster_fraction"])
+        & (sweep["clusters_ge_5"] >= structural["min_clusters_with_at_least_5"])
+    ]
+    if usable.empty:
+        print("\nNo setting satisfies C2. The sweep is written out; nothing is chosen.",
+              file=sys.stderr)
+        sweep.to_csv(
+            PROJECT_ROOT / cfg["outputs"]["threshold_sensitivity"].format(
+                manifest=args.manifest),
+            index=False, lineterminator="\n")
+        return 1
+
+    best = usable.loc[usable["ami_vs_st"].idxmax()]
+    method, threshold = best["linkage"], float(best["threshold"])
+    labels = cluster_at(matrix, method, threshold)
+    chosen = describe(labels)
+
+    print(f"\nOperating point: {method} linkage at mash distance {threshold:.6f}")
+    print(f"  chosen as the best MLST agreement among the "
+          f"{len(usable)} of {len(sweep)} settings that satisfy C2")
+    print(f"  clusters {chosen['n_clusters']}, largest {chosen['largest']} "
+          f"({chosen['largest_fraction']:.1%}), singletons {chosen['singletons']}")
+    print(f"  AMI vs ST {best['ami_vs_st']:.4f}, ARI vs ST {best['ari_vs_st']:.4f}")
+
+    assignments = pd.DataFrame({
+        "assembly_id": accessions,
+        "lineage": [f"L{v:03d}" for v in labels],
+        "sequence_type": st.to_numpy(),
+        "phenotype": truth.reindex(accessions).to_numpy(),
+        "source_database": source.to_numpy(),
+        "n_contigs": contigs.to_numpy(),
+        "carries_target_determinant": [a in carriers for a in accessions],
+    })
+
+    # ---- C3 reproducibility ----------------------------------------------
+    again = cluster_at(matrix, method, threshold)
+    reproducible = bool(np.array_equal(labels, again))
+
+    # ---- C5 confounding ---------------------------------------------------
+    ami_source = adjusted_mutual_info_score(source.astype(str), labels)
+    ami_phenotype = adjusted_mutual_info_score(truth.astype(str), labels)
+
+    prevalence = (
+        assignments.groupby("lineage")
+        .agg(n=("assembly_id", "size"),
+             resistant=("phenotype", lambda s: int((s == "resistant").sum())))
+    )
+    prevalence["prevalence"] = prevalence["resistant"] / prevalence["n"]
+    prevalence[["ci_low", "ci_high"]] = [
+        wilson(int(r), int(n)) for r, n in zip(prevalence["resistant"], prevalence["n"])
+    ]
+
+    # ---- C6 fragmentation -------------------------------------------------
+    sizes = assignments["lineage"].value_counts()
+    singleton_ids = set(sizes[sizes == 1].index)
+    is_singleton = assignments["lineage"].isin(singleton_ids)
+    median_contigs_singleton = float(assignments.loc[is_singleton, "n_contigs"].median()) \
+        if is_singleton.any() else float("nan")
+    median_contigs_clustered = float(assignments.loc[~is_singleton, "n_contigs"].median()) \
+        if (~is_singleton).any() else float("nan")
+    # Are the most fragmented assemblies disproportionately singletons?
+    worst_quartile = assignments["n_contigs"] >= assignments["n_contigs"].quantile(0.75)
+    table = [
+        [int((worst_quartile & is_singleton).sum()), int((worst_quartile & ~is_singleton).sum())],
+        [int((~worst_quartile & is_singleton).sum()), int((~worst_quartile & ~is_singleton).sum())],
+    ]
+    frag_odds, frag_p = fisher_exact(table)
+
+    out_assignments = PROJECT_ROOT / cfg["outputs"]["assignments"].format(
+        manifest=args.manifest)
+    out_sweep = PROJECT_ROOT / cfg["outputs"]["threshold_sensitivity"].format(
+        manifest=args.manifest)
+    for path in (out_assignments, out_sweep):
+        path.parent.mkdir(parents=True, exist_ok=True)
+    assignments.sort_values(["lineage", "assembly_id"]).to_csv(
+        out_assignments, index=False, lineterminator="\n")
+    sweep.to_csv(out_sweep, index=False, lineterminator="\n")
+
+    summary = {
+        "manifest": args.manifest,
+        "linkage": method,
+        "threshold": threshold,
+        "selection_rule": (
+            "highest adjusted mutual information with MLST sequence type among "
+            "settings satisfying C2's structural requirements"
+        ),
+        "structure": chosen,
+        "ami_vs_st": float(best["ami_vs_st"]),
+        "ari_vs_st": float(best["ari_vs_st"]),
+        "ami_vs_source": float(ami_source),
+        "ami_vs_phenotype": float(ami_phenotype),
+        "reproducible": reproducible,
+        "fragmentation_singleton_odds_ratio": float(frag_odds),
+        "fragmentation_singleton_p": float(frag_p),
+        "median_contigs_singleton": median_contigs_singleton,
+        "median_contigs_clustered": median_contigs_clustered,
+    }
+    (sketch_dir / "cluster_summary.json").write_text(
+        json.dumps(summary, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8", newline="\n")
+
+    print(f"\nC3 reproducibility : {'identical on re-run' if reproducible else 'FAILED'}")
+    print(f"C5 AMI vs source   : {ami_source:.4f}")
+    print(f"C5 AMI vs phenotype: {ami_phenotype:.4f}")
+    print(f"C6 fragmentation   : singleton odds ratio {frag_odds:.2f} (p={frag_p:.3f}); "
+          f"median contigs {median_contigs_singleton:.0f} singleton vs "
+          f"{median_contigs_clustered:.0f} clustered")
+    print(f"\nWritten:\n  {out_assignments}\n  {out_sweep}\n"
+          f"  {sketch_dir / 'cluster_summary.json'}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

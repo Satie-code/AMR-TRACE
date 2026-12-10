@@ -28,6 +28,8 @@ ENV_NAME=""
 MASH_VERSION=""
 POPPUNK_VERSION=""
 MLST_VERSION=""
+SETUPTOOLS_CONSTRAINT="setuptools<81"
+GRAPHTOOL_CONSTRAINT="graph-tool<3"
 LOCK_OUT=""
 FORCE=0
 
@@ -102,6 +104,8 @@ else
     "mash==$MASH_VERSION" \
     "poppunk==$POPPUNK_VERSION" \
     "mlst==$MLST_VERSION" \
+    "$SETUPTOOLS_CONSTRAINT" \
+    "$GRAPHTOOL_CONSTRAINT" \
     || die "environment creation failed"
 fi
 
@@ -151,15 +155,65 @@ check_version mlst    "$MLST_VERSION"    "$OBSERVED_MLST"
 MLST_DB_DIR="$(find "$ENV_PREFIX" -type d -name pubmlst -print -quit 2>/dev/null || true)"
 MLST_SCHEMES=0
 MLST_HAS_ECOLI=0
+# PubMLST carries TWO E. coli schemes and the names are a trap:
+#
+#   ecoli            dinB icdA pabB polB putP trpA trpB uidA  -- the PASTEUR scheme
+#   ecoli_achtman_4  adk fumC gyrB icd mdh purA recA          -- the ACHTMAN scheme
+#
+# The obvious-looking "ecoli" is Pasteur. Achtman is the one whose numbering
+# the AMR literature uses: ST131, ST10, ST69, ST167, ST1193. Typing this pilot
+# under Pasteur produced unrecognisable labels (ST43, ST628, ST2) and typed
+# only 66 of 100 genomes; Achtman typed 99 of 100 and returned the expected
+# dominant lineages. Since the entire point of the MLST cross-check is
+# comparability with published population structure, the Achtman scheme is
+# what must be present.
 if [[ -n "$MLST_DB_DIR" ]]; then
   MLST_SCHEMES="$(find "$MLST_DB_DIR" -mindepth 1 -maxdepth 1 -type d | wc -l)"
-  # E. coli has two schemes in PubMLST: ecoli (Achtman) and ecoli_2 (Pasteur).
-  [[ -d "$MLST_DB_DIR/ecoli" ]] && MLST_HAS_ECOLI=1
+  [[ -d "$MLST_DB_DIR/ecoli_achtman_4" ]] && MLST_HAS_ECOLI=1
 fi
-log "mlst schemes: $MLST_SCHEMES found, ecoli scheme present: $MLST_HAS_ECOLI"
-[[ "$MLST_HAS_ECOLI" -eq 1 ]] || die "the bundled PubMLST data has no 'ecoli' scheme.
-       An E. coli MLST run would return empty calls that are indistinguishable
-       from real 'no match' results."
+log "mlst schemes: $MLST_SCHEMES found, ecoli_achtman_4 present: $MLST_HAS_ECOLI"
+
+# mlst must be able to RUN, not merely report a version. It begins
+# "#!/usr/bin/env perl", so it resolves Perl against PATH and dies in a BEGIN
+# block if it finds a Perl whose @INC lacks the modules this environment
+# installed. "mlst --list" exercises that whole stack and was exactly what
+# failed when a caller used the absolute path without putting this
+# environment's bin on PATH -- while "mlst --version" had looked fine. A
+# version check is not a smoke test; M3's lesson, applied unevenly the first
+# time this script was written.
+MLST_LISTED="$("$ENV_PREFIX/bin/mlst" --list 2>/dev/null | tr ' ' '\n' | grep -c . || true)"
+log "mlst --list : $MLST_LISTED scheme(s) returned"
+[[ "${MLST_LISTED:-0}" -ge 100 ]] || die "mlst installed and reports a version but
+       cannot run: 'mlst --list' returned ${MLST_LISTED:-0} schemes. Its Perl
+       dependencies are not resolving. Callers must put $ENV_PREFIX/bin on
+       PATH, not just invoke the absolute path."
+"$ENV_PREFIX/bin/mlst" --list 2>/dev/null | tr ' ' '\n' | grep -qx ecoli \
+  || die "'mlst --list' does not offer the 'ecoli' scheme"
+
+# PopPUNK needs the same treatment, and the first version of this check was
+# not deep enough: "import PopPUNK" succeeded while every real command failed,
+# because the package's __init__ does not pull in the module that breaks.
+# PopPUNK.models is what --create-db and --fit-model load, and it reaches
+# PopPUNK.unwords, which imports pkg_resources -- removed in setuptools 81.
+# Importing the end of that chain is the check that would have caught it.
+"$ENV_PREFIX/bin/python" -c "import pp_sketchlib" >/dev/null 2>&1 \
+  || die "pp_sketchlib does not import; PopPUNK cannot sketch"
+"$ENV_PREFIX/bin/python" -c "import graph_tool.all as gt; assert hasattr(gt, 'max_cliques')" >/dev/null 2>&1 \
+  || die "graph_tool.all has no max_cliques, which PopPUNK --fit-model calls.
+       graph-tool 4.x reorganised its API; this environment needs graph-tool<3.
+       Worth catching here: --create-db succeeds first, so the failure would
+       otherwise arrive only after the expensive sketching step."
+"$ENV_PREFIX/bin/python" -c "import PopPUNK.models" >/dev/null 2>&1 \
+  || die "PopPUNK reports a version but PopPUNK.models does not import, so every
+       --create-db and --fit-model run would fail. Usually setuptools is too
+       new: PopPUNK 2.7.8 needs pkg_resources, dropped in setuptools 81."
+OBSERVED_SETUPTOOLS="$("$ENV_PREFIX/bin/python" -c 'import setuptools; print(setuptools.__version__)' 2>/dev/null || echo unknown)"
+OBSERVED_GRAPHTOOL="$("$ENV_PREFIX/bin/python" -c 'import graph_tool; print(graph_tool.__version__.split()[0])' 2>/dev/null || echo unknown)"
+log "poppunk     : PopPUNK.models imports (setuptools $OBSERVED_SETUPTOOLS, graph-tool $OBSERVED_GRAPHTOOL)"
+[[ "$MLST_HAS_ECOLI" -eq 1 ]] || die "the bundled PubMLST data has no
+       'ecoli_achtman_4' scheme. The similarly named 'ecoli' scheme is Pasteur,
+       whose ST numbers are not the ones the E. coli literature uses, so it is
+       not a substitute."
 
 # ---------------------------------------------------------------------------
 # Smoke test: sketch two real sequences and check the distance is sane
@@ -238,6 +292,9 @@ DECLARED_POPPUNK="$POPPUNK_VERSION" \
 DECLARED_MLST="$MLST_VERSION" \
 MLST_DB_DIR="${MLST_DB_DIR:-}" \
 MLST_SCHEMES="$MLST_SCHEMES" \
+MLST_LISTED="$MLST_LISTED" \
+OBSERVED_SETUPTOOLS="$OBSERVED_SETUPTOOLS" \
+OBSERVED_GRAPHTOOL="$OBSERVED_GRAPHTOOL" \
 SELF_DIST="$SELF_DIST" \
 OTHER_DIST="$OTHER_DIST" \
 MICROMAMBA="$MICROMAMBA" \
@@ -310,11 +367,42 @@ lock = {
             "executable": env["ENV_PREFIX"] + "/bin/mlst",
             "scheme_database": env.get("MLST_DB_DIR") or None,
             "schemes_present": int(env["MLST_SCHEMES"]),
+            "schemes_listed_by_tool": int(env["MLST_LISTED"]),
+            "functional_check": (
+                "'mlst --list' ran and returned the schemes counted above, "
+                "including ecoli. Checked because mlst resolves Perl through "
+                "'#!/usr/bin/env perl': given a PATH without this environment's "
+                "bin it finds a Perl whose @INC lacks the installed modules and "
+                "dies in a BEGIN block, while 'mlst --version' still looks fine. "
+                "Callers must put the environment's bin on PATH."
+            ),
             "scheme_note": (
                 "The PubMLST data ships inside the conda package, so the scheme "
                 "version is pinned with the tool rather than fetched live. ST "
                 "labels are therefore reproducible, but they are a snapshot and "
                 "will not include schemes added to PubMLST after this release."
+            ),
+        },
+    },
+    "constraints": {
+        "setuptools": {
+            "required": "<81",
+            "observed": env.get("OBSERVED_SETUPTOOLS"),
+            "reason": (
+                "PopPUNK 2.7.8 imports pkg_resources, which setuptools removed "
+                "in 81. Without this constraint the solver installs 84 and every "
+                "PopPUNK command fails on import, while 'poppunk --version' and "
+                "a plain 'import PopPUNK' both still succeed."
+            ),
+        },
+        "graph-tool": {
+            "required": "<3",
+            "observed": env.get("OBSERVED_GRAPHTOOL"),
+            "reason": (
+                "PopPUNK 2.7.8 calls graph_tool.all.max_cliques, which "
+                "graph-tool 4.x no longer exposes. --create-db succeeds and "
+                "--fit-model then fails, so without this pin the failure "
+                "arrives only after the expensive sketching step."
             ),
         },
     },
