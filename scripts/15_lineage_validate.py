@@ -29,7 +29,11 @@ from sklearn.metrics import adjusted_mutual_info_score, adjusted_rand_score
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from lineage_io import satisfies_structure, structural_criteria  # noqa: E402
+from lineage_io import (  # noqa: E402
+    odds_ratio_ci,
+    satisfies_structure,
+    structural_criteria,
+)  # noqa: E402
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = PROJECT_ROOT / "configs" / "lineage.yaml"
@@ -51,6 +55,13 @@ def sha256_of(path: Path) -> str:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def _wrapped(text: str, indent: str = "  ", width: int = 72) -> list[str]:
+    """Hard-wrap a long sentence so the audit stays readable in a terminal."""
+    import textwrap
+    return textwrap.wrap(text, width=width, initial_indent=indent,
+                         subsequent_indent=indent) or [indent.rstrip()]
 
 
 def size_histogram(sizes, buckets=((1, 1), (2, 2), (3, 4), (5, 9), (10, 24),
@@ -1044,6 +1055,210 @@ def main() -> int:
         add("  DOES NOT BALANCE. The counts above do not add up, which must be")
         add("  explained before these lineages are used.")
     add("")
+
+    # ======================= C6 in depth ==================================
+    c6 = mash_summary.get("c6_analysis")
+    if c6:
+        add("C6 IN DEPTH: FRAGMENTATION, ITS WEIGHT AND ITS ROBUSTNESS")
+        add("-" * 72)
+        add("  The registered C6 criterion is unchanged: top contig quartile")
+        add("  against singleton status, Fisher's exact test. The statistic and")
+        add("  p-value below are the same numbers the criterion has always")
+        add("  produced. What follows is the evidence around them, so their")
+        add("  weight can be judged instead of taken on trust.")
+        add("")
+
+        add("  ACQUISITION-LEVEL ENRICHMENT IS NOT THE EVALUATED POPULATION.")
+        add("  scripts/04_prepare_pilot.py reserved five of the pilot's hundred")
+        add("  slots for the MOST fragmented assemblies in the cohort and five for")
+        add("  the least, deliberately, to stress the QC gate. All five of the")
+        add("  most-fragmented reservations FAILED QC and were excluded before")
+        add("  clustering, so none of them appears in any C6 result. The pilot was")
+        add("  therefore enriched for fragmentation at ACQUISITION and de-enriched")
+        add("  at EVALUATION, and only the second population is what C6 measured.")
+        add("  Conflating the two would overstate the pilot's coverage of the")
+        add("  quality axis.")
+        add("")
+
+        prim = c6["primary"]
+        add("  THE REGISTERED TEST, with its interval and sizes:")
+        add(f"    2x2 table           worst-quartile contigs: "
+            f"{prim['table'][0][0]} singleton / {prim['table'][0][1]} clustered")
+        add(f"                        rest                  : "
+            f"{prim['table'][1][0]} singleton / {prim['table'][1][1]} clustered")
+        add(f"    isolates            {prim['n']:,}")
+        add(f"    odds ratio          {prim['odds_ratio']:.2f}")
+        if prim["ci_low"] is not None:
+            add(f"    95% CI              [{prim['ci_low']:.2f}, {prim['ci_high']:.2f}]")
+        else:
+            add(f"    95% CI              not reported -- {prim['ci_note']}")
+        add(f"    Fisher's exact p    {prim['p_value']:.4f}")
+        add("")
+
+        if prim["ci_low"] is not None and prim["p_value"] >= 0.05:
+            add("  WHAT A NONSIGNIFICANT RESULT HERE DOES AND DOES NOT MEAN.")
+            add(f"  The interval runs from {prim['ci_low']:.2f} to "
+                f"{prim['ci_high']:.2f}. It contains 1, so no association is")
+            add("  demonstrated. It also contains values far from 1, so an")
+            add(f"  association as strong as {prim['ci_high']:.1f}-fold is equally")
+            add("  consistent with these data. This result does NOT support a")
+            add("  claim that fragmentation is unassociated with singleton")
+            add("  status; it fails to resolve the question. C6 is recorded as")
+            add("  not demonstrated for that reason, and the distinction must")
+            add("  travel with any downstream use.")
+            add("")
+
+        sing, clus = c6.get("contigs_singleton"), c6.get("contigs_clustered")
+        if sing and clus:
+            add("  CONTIG-COUNT DISTRIBUTION, singletons against clustered:")
+            add(f"    {'':<12} {'n':>7} {'q1':>8} {'median':>8} {'q3':>8} "
+                f"{'p90':>8} {'max':>8}")
+            for name, d in (("singletons", sing), ("clustered", clus)):
+                add(f"    {name:<12} {d['n']:>7,} {d['q1']:>8.0f} "
+                    f"{d['median']:>8.0f} {d['q3']:>8.0f} {d['p90']:>8.0f} "
+                    f"{d['max']:>8.0f}")
+            direction = ("more" if sing["median"] > clus["median"] else "less")
+            add(f"    Singletons are {direction} fragmented at the median "
+                f"({sing['median']:.0f} against {clus['median']:.0f} contigs).")
+            add("    A difference in the same direction as the odds ratio is")
+            add("    consistent with a real effect the test cannot resolve; it is")
+            add("    not independent confirmation of one.")
+            add("")
+
+        # Phenotype-stratified QC outcomes. If the gate excluded resistant
+        # isolates preferentially, the evaluated population would be
+        # confounded with the very outcome the project predicts, and nothing
+        # downstream could repair it. So it is tested, not assumed.
+        add("  PHENOTYPE-STRATIFIED QC OUTCOMES over this manifest.")
+        add("  The question is whether the QC gate is itself phenotype-biased.")
+        pheno_rows = []
+        for label, group in qc_all.groupby("phenotype", observed=True):
+            passed = group["qc_pass"].astype(bool)
+            pheno_rows.append((str(label), int(len(group)), int(passed.sum()),
+                               int((~passed).sum()),
+                               float(1 - passed.mean()) if len(group) else 0.0))
+        add(f"    {'phenotype':<14} {'measured':>9} {'passed':>8} {'failed':>7} "
+            f"{'fail rate':>10}")
+        for label, total, passed, failed, rate in sorted(pheno_rows):
+            add(f"    {label:<14} {total:>9,} {passed:>8,} {failed:>7,} "
+                f"{rate:>9.2%}")
+        if len(pheno_rows) == 2:
+            (l1, t1, p1, f1, _), (l2, t2, p2, f2, _) = sorted(pheno_rows)
+            qc_bias = odds_ratio_ci([[f1, p1], [f2, p2]])
+            add("")
+            add(f"    QC failure, {l1} against {l2}:")
+            add(f"      odds ratio        {qc_bias['odds_ratio']:.2f}")
+            if qc_bias["ci_low"] is not None:
+                add(f"      95% CI            [{qc_bias['ci_low']:.2f}, "
+                    f"{qc_bias['ci_high']:.2f}]")
+            else:
+                add(f"      95% CI            not reported -- {qc_bias['ci_note']}")
+            add(f"      Fisher's exact p  {qc_bias['p_value']:.4f}")
+            add(f"      isolates          {qc_bias['n']:,}")
+            if qc_bias["p_value"] >= 0.05:
+                for line in _wrapped(
+                    "No phenotype bias in the QC gate is demonstrated. As with "
+                    "C6, that is not the same as showing there is none: the "
+                    "interval above says which biases remain compatible with "
+                    "these counts.", indent="      "):
+                    add(line)
+            else:
+                for line in _wrapped(
+                    "The QC gate IS phenotype-biased at this size, which "
+                    "confounds the evaluated population with the predicted "
+                    "outcome and must be carried into every downstream claim.",
+                    indent="      "):
+                    add(line)
+        add("")
+
+        sweep_c6 = c6.get("qc_threshold_sensitivity") or []
+        if sweep_c6:
+            add("  SENSITIVITY TO THE QC EXCLUSION THRESHOLD.")
+            add("  The contig cut is tightened and the survivors re-clustered at")
+            add("  the SAME linkage and threshold, so only the population varies.")
+            add(f"  {'max contigs':>12} {'n':>7} {'clusters':>9} {'singl':>7} "
+                f"{'OR':>7} {'95% CI':>18} {'p':>8}")
+            for entry in sweep_c6:
+                if "odds_ratio" not in entry:
+                    add(f"  {entry['max_contigs']:>12} {entry['n']:>7,}   "
+                        f"{entry.get('note', '')}")
+                    continue
+                ci_text = ("[%.2f, %.2f]" % (entry["ci_low"], entry["ci_high"])
+                           if entry["ci_low"] is not None else "n/a")
+                mark = "  <- registered" if entry.get("is_registered_cut") else ""
+                add(f"  {entry['max_contigs']:>12} {entry['n']:>7,} "
+                    f"{entry['n_clusters']:>9,} "
+                    f"{entry['singleton_fraction']:>6.1%} "
+                    f"{entry['odds_ratio']:>7.2f} {ci_text:>18} "
+                    f"{entry['p_value']:>8.3f}{mark}")
+            add("")
+            for line in _wrapped(c6["qc_sweep_direction"].capitalize() + "."):
+                add(line)
+            tops = [e for e in sweep_c6 if "odds_ratio" in e]
+            if len(tops) > 1:
+                same_n = {e["n"] for e in tops[:3]}
+                if len(same_n) == 1:
+                    add("  The loosest cuts give identical rows because no")
+                    add("  QC-passing isolate reaches them: the registered 500-contig")
+                    add("  threshold is not binding on this population.")
+                ors = [e["odds_ratio"] for e in tops]
+                add(f"  The odds ratio ranges {min(ors):.2f} to {max(ors):.2f} across")
+                add("  these populations. A conclusion that moves this much under a")
+                add("  change of exclusion cut is a conclusion about the tail of the")
+                add("  quality distribution, not a stable property of the method.")
+            add("")
+
+        mh = c6.get("structure_stratified") or {}
+        add("  CONDITIONED ON POPULATION STRUCTURE.")
+        add("  A rare sequence type supplies singletons for reasons of ancestry")
+        add("  rather than assembly quality, so the unstratified association can")
+        add("  be structural. Mantel-Haenszel over sequence types, each ST a")
+        add("  stratum, implemented in lineage_io because statsmodels is not a")
+        add("  pinned dependency.")
+        if mh.get("odds_ratio") is not None:
+            add(f"    strata contributing   {mh['n_strata_used']:,} of "
+                f"{mh.get('n_strata_offered', 0):,}")
+            add(f"    isolates in strata    {mh.get('n_isolates_in_strata', 0):,}")
+            add(f"    untyped excluded      {mh.get('untyped_excluded', 0):,}")
+            add(f"    MH odds ratio         {mh['odds_ratio']:.2f}")
+            if mh.get("ci_low") is not None:
+                add(f"    95% CI (RBG)          [{mh['ci_low']:.2f}, "
+                    f"{mh['ci_high']:.2f}]")
+            if mh.get("p_value") is not None:
+                add(f"    MH test p             {mh['p_value']:.4f}")
+            crude = prim["odds_ratio"]
+            stratified = mh["odds_ratio"]
+            add("")
+            if stratified < crude - 0.2:
+                verdict = (
+                    "Conditioning on sequence type WEAKENS the association, so "
+                    "part of the crude effect was population structure rather "
+                    "than assembly quality.")
+            elif stratified > crude + 0.2:
+                verdict = (
+                    "Conditioning on sequence type STRENGTHENS the association, "
+                    "so structure was masking part of it.")
+            else:
+                verdict = (
+                    "Conditioning on sequence type leaves it essentially "
+                    "unchanged, so the crude association is not an artefact of "
+                    "sequence-type structure.")
+            for line in _wrapped(
+                f"Crude {crude:.2f} against stratified {stratified:.2f}. "
+                + verdict, indent="    "):
+                add(line)
+        else:
+            for line in _wrapped(
+                f"NOT ESTIMABLE on this population. "
+                f"{mh.get('n_strata_offered', 0):,} sequence types carry two "
+                f"or more isolates, covering "
+                f"{mh.get('n_isolates_in_strata', 0):,} isolates, but "
+                f"{mh.get('note', 'no stratum is informative')}.",
+                indent="    "):
+                add(line)
+            add("    Reported as not estimable rather than as an absence of")
+            add("    association.")
+        add("")
 
     # =============== pilot versus cohort comparability ====================
     # Only meaningful when both QC tables exist; computed, not narrated.

@@ -848,3 +848,141 @@ def test_the_comparability_section_reads_the_right_way_round(cfg):
     assert "WIDER range of assembly quality" in flat
     assert "less stringent test of the two" in flat
     assert "FAILED QC and never reached clustering" in flat
+
+
+# --------------------------------------------------------------------------
+# C6 statistics. Written by hand because statsmodels is not a pinned
+# dependency, so they are verified against cases with known answers rather
+# than trusted.
+# --------------------------------------------------------------------------
+
+def test_subset_condensed_matches_squareform():
+    """The fast path must agree with the obvious slow one. squareform on the
+    full cohort would allocate 0.53 GB, which is why the fast path exists."""
+    import sys as _sys
+    _sys.path.insert(0, str(SCRIPTS))
+    from lineage_io import subset_condensed
+    from scipy.spatial.distance import squareform
+
+    rng = np.random.default_rng(11)
+    for n, keep in ((9, [0, 3, 4, 8]), (12, [1, 2, 5, 6, 7, 11]),
+                    (6, [0, 1, 2, 3, 4, 5]), (5, [2, 4])):
+        condensed = rng.random(n * (n - 1) // 2)
+        square = squareform(condensed)
+        expected = squareform(square[np.ix_(keep, keep)], checks=False)
+        assert np.allclose(subset_condensed(condensed, n, keep), expected)
+
+
+def test_subset_condensed_refuses_an_unsorted_subset():
+    """The condensed layout is defined for i < j, so an unsorted subset would
+    read the wrong cells and return plausible nonsense rather than fail."""
+    import sys as _sys
+    _sys.path.insert(0, str(SCRIPTS))
+    from lineage_io import subset_condensed
+
+    with pytest.raises(ValueError, match="strictly increasing"):
+        subset_condensed(np.zeros(3), 3, [1, 0])
+    with pytest.raises(ValueError, match="outside the matrix"):
+        subset_condensed(np.zeros(3), 3, [0, 7])
+
+
+def test_odds_ratio_ci_keeps_the_registered_statistic():
+    """The interval is added beside the registered odds ratio, not instead of
+    it. scipy's conditional estimator gives a different point estimate, and
+    swapping it in would silently move a registered number."""
+    import sys as _sys
+    _sys.path.insert(0, str(SCRIPTS))
+    from lineage_io import odds_ratio_ci
+    from scipy.stats import fisher_exact
+
+    table = [[8, 16], [12, 59]]
+    fisher_or, fisher_p = fisher_exact(table)
+    result = odds_ratio_ci(table)
+    assert result["odds_ratio"] == pytest.approx(fisher_or)
+    assert result["p_value"] == pytest.approx(fisher_p)
+    assert result["n"] == 95
+    assert result["ci_low"] < result["odds_ratio"] < result["ci_high"]
+
+
+def test_odds_ratio_ci_reports_no_finite_interval_on_a_zero_cell():
+    """A zero cell makes the sample odds ratio unbounded on one side. Printing
+    a finite-looking interval there would misstate the evidence."""
+    import sys as _sys
+    _sys.path.insert(0, str(SCRIPTS))
+    from lineage_io import odds_ratio_ci
+
+    result = odds_ratio_ci([[0, 10], [5, 5]])
+    assert result["ci_low"] is None and result["ci_high"] is None
+    assert "zero cell" in result["ci_note"]
+
+
+def test_mantel_haenszel_recovers_a_known_common_odds_ratio():
+    """Three strata built with an odds ratio of exactly 4 and different
+    baseline rates must come back as 4."""
+    import sys as _sys
+    _sys.path.insert(0, str(SCRIPTS))
+    from lineage_io import mantel_haenszel
+
+    tables = [[[40, 10], [20, 20]], [[60, 20], [15, 20]], [[16, 8], [10, 20]]]
+    result = mantel_haenszel(tables)
+    assert result["odds_ratio"] == pytest.approx(4.0)
+    assert result["n_strata_used"] == 3
+    assert result["ci_low"] < 4.0 < result["ci_high"]
+    assert result["p_value"] < 0.001
+
+
+def test_mantel_haenszel_undoes_confounding_the_crude_estimate_shows():
+    """Every stratum has an odds ratio of 1 while the pooled table does not.
+    This is the case the stratified estimate exists to catch -- a structural
+    effect masquerading as a technical one."""
+    import sys as _sys
+    _sys.path.insert(0, str(SCRIPTS))
+    from lineage_io import mantel_haenszel, odds_ratio_ci
+
+    tables = [[[90, 10], [9, 1]], [[10, 90], [1, 9]]]
+    for table in tables:
+        assert odds_ratio_ci(table)["odds_ratio"] == pytest.approx(1.0)
+    assert mantel_haenszel(tables)["odds_ratio"] == pytest.approx(1.0)
+
+
+def test_mantel_haenszel_single_stratum_matches_the_unstratified_estimate():
+    import sys as _sys
+    _sys.path.insert(0, str(SCRIPTS))
+    from lineage_io import mantel_haenszel, odds_ratio_ci
+
+    table = [[8, 16], [12, 59]]
+    assert (mantel_haenszel([table])["odds_ratio"]
+            == pytest.approx(odds_ratio_ci(table)["odds_ratio"]))
+
+
+def test_mantel_haenszel_says_not_estimable_rather_than_guessing():
+    """An uninformative set of strata must report that it cannot be estimated,
+    not return a number or an absence of association."""
+    import sys as _sys
+    _sys.path.insert(0, str(SCRIPTS))
+    from lineage_io import mantel_haenszel
+
+    result = mantel_haenszel([[[2, 0], [3, 0]], [[1, 0], [4, 0]]])
+    assert result["odds_ratio"] is None
+    assert "not estimable" in result["note"]
+
+
+def test_the_audit_does_not_read_nonsignificance_as_no_association(cfg):
+    """Point 7 of the review. A p above 0.05 with an interval reaching 7-fold
+    is an unresolved question, not evidence of absence, and the audit must say
+    so in those terms."""
+    audit = PROJECT_ROOT / cfg["outputs"]["validation_audit"].format(manifest="pilot")
+    if not audit.exists():
+        pytest.skip("no validation audit")
+    flat = " ".join(audit.read_text(encoding="utf-8").split())
+    if "C6 IN DEPTH" not in flat:
+        pytest.skip("no C6 analysis recorded")
+    assert "does NOT support a claim that fragmentation is unassociated" in flat
+    assert "fails to resolve the question" in flat
+    # and the required evidence is all present
+    assert "ACQUISITION-LEVEL ENRICHMENT IS NOT THE EVALUATED POPULATION" in flat
+    assert "FAILED QC and were excluded before clustering" in flat
+    assert "95% CI" in flat
+    assert "SENSITIVITY TO THE QC EXCLUSION THRESHOLD" in flat
+    assert "CONDITIONED ON POPULATION STRUCTURE" in flat
+    assert "PHENOTYPE-STRATIFIED QC OUTCOMES" in flat

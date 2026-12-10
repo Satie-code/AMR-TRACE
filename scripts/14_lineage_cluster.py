@@ -48,7 +48,10 @@ from sklearn.metrics import adjusted_mutual_info_score, adjusted_rand_score
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
 
-from lineage_io import (  # noqa: E402
+from lineage_io import (
+    mantel_haenszel,
+    odds_ratio_ci,
+    subset_condensed,  # noqa: E402
     read_triangle,
     reorder_condensed,
     resolve_population,
@@ -499,6 +502,95 @@ def main() -> int:
     frag_odds, frag_p = fragmentation_test(
         is_singleton.to_numpy(), assignments["n_contigs"].to_numpy())
 
+    # ---- C6 in depth ------------------------------------------------------
+    # The registered test is unchanged; this reports the evidence around it.
+    contig_values = assignments["n_contigs"].astype(float).to_numpy()
+    singleton_mask = is_singleton.to_numpy()
+    worst = contig_values >= np.quantile(contig_values, 0.75)
+    primary_table = [
+        [int((worst & singleton_mask).sum()), int((worst & ~singleton_mask).sum())],
+        [int((~worst & singleton_mask).sum()), int((~worst & ~singleton_mask).sum())],
+    ]
+    c6_primary = odds_ratio_ci(primary_table)
+
+    def _quartiles(values):
+        if values.size == 0:
+            return None
+        return {
+            "n": int(values.size),
+            "median": float(np.median(values)),
+            "q1": float(np.quantile(values, 0.25)),
+            "q3": float(np.quantile(values, 0.75)),
+            "p90": float(np.quantile(values, 0.90)),
+            "max": float(values.max()),
+        }
+
+    # Sensitivity to the QC exclusion threshold, by tightening only.
+    qc_sweep = []
+    registered_cut = 500
+    for cut in (registered_cut, 450, 400, 350, 300, 250):
+        keep_idx = np.flatnonzero(contig_values <= cut)
+        if keep_idx.size < 50:
+            qc_sweep.append({"max_contigs": cut, "n": int(keep_idx.size),
+                             "note": "too few isolates left to cluster"})
+            continue
+        sub = subset_condensed(condensed, len(accessions), keep_idx)
+        sub_labels = cluster_at(sub, method, threshold)
+        sub_series = pd.Series(sub_labels)
+        sub_singleton = sub_series.map(sub_series.value_counts()).eq(1).to_numpy()
+        sub_contigs = contig_values[keep_idx]
+        sub_worst = sub_contigs >= np.quantile(sub_contigs, 0.75)
+        entry = odds_ratio_ci([
+            [int((sub_worst & sub_singleton).sum()),
+             int((sub_worst & ~sub_singleton).sum())],
+            [int((~sub_worst & sub_singleton).sum()),
+             int((~sub_worst & ~sub_singleton).sum())],
+        ])
+        entry["max_contigs"] = cut
+        entry["n_clusters"] = int(sub_series.nunique())
+        entry["singleton_fraction"] = float(sub_singleton.mean())
+        entry["is_registered_cut"] = bool(cut == registered_cut)
+        qc_sweep.append(entry)
+
+    # Conditioned on population structure: Mantel-Haenszel over sequence types.
+    st_values = st.astype(str).to_numpy()
+    typed = (st_values != "-") & (st_values != "nan") & (st_values != "")
+    strata, n_iso_in_strata = [], 0
+    for value in pd.unique(st_values[typed]):
+        rows = st_values == value
+        if rows.sum() < 2:
+            continue
+        w, s = worst[rows], singleton_mask[rows]
+        strata.append([
+            [int((w & s).sum()), int((w & ~s).sum())],
+            [int((~w & s).sum()), int((~w & ~s).sum())],
+        ])
+        n_iso_in_strata += int(rows.sum())
+    c6_structure = mantel_haenszel(strata) if strata else {
+        "note": "no sequence type carries two or more isolates"}
+    c6_structure["n_isolates_in_strata"] = n_iso_in_strata
+    c6_structure["n_strata_offered"] = len(strata)
+    c6_structure["untyped_excluded"] = int((~typed).sum())
+
+    c6_analysis = {
+        "registered_test_unchanged": (
+            "top contig quartile against singleton status, Fisher's exact; the "
+            "statistic and its p-value are the same numbers as before"
+        ),
+        "primary": c6_primary,
+        "contigs_singleton": _quartiles(contig_values[singleton_mask]),
+        "contigs_clustered": _quartiles(contig_values[~singleton_mask]),
+        "qc_threshold_sensitivity": qc_sweep,
+        "qc_sweep_direction": (
+            "tightening only: the distance matrix holds QC-passing isolates "
+            "alone, because scripts/13 sketches the population "
+            "resolve_population returns, so relaxing past the registered 500 "
+            "contigs would require re-sketching genomes that were never "
+            "sketched"
+        ),
+        "structure_stratified": c6_structure,
+    }
+
     out_assignments = PROJECT_ROOT / cfg["outputs"]["assignments"].format(
         manifest=args.manifest)
     out_sweep = PROJECT_ROOT / cfg["outputs"]["threshold_sensitivity"].format(
@@ -529,6 +621,7 @@ def main() -> int:
         "c2_supplementary_thresholds": supplementary,
         "c2_supplementary_operating_point": supplementary_point,
         "sensitivity_analysis": sensitivity,
+        "c6_analysis": c6_analysis,
         "fragmentation_singleton_odds_ratio": float(frag_odds),
         "fragmentation_singleton_p": float(frag_p),
         "median_contigs_singleton": median_contigs_singleton,
@@ -556,6 +649,16 @@ def main() -> int:
               f"({cpd['reference_sha256'][:16]})")
     print(f"C5 AMI vs source   : {ami_source:.4f}")
     print(f"C5 AMI vs phenotype: {ami_phenotype:.4f}")
+    ci = c6_primary
+    if ci["ci_low"] is not None:
+        print(f"C6 interval        : OR {ci['odds_ratio']:.2f} "
+              f"95% CI [{ci['ci_low']:.2f}, {ci['ci_high']:.2f}] "
+              f"p={ci['p_value']:.4f} n={ci['n']:,}")
+    mh = c6_analysis["structure_stratified"]
+    if mh.get("odds_ratio") is not None:
+        print(f"C6 by sequence type: MH OR {mh['odds_ratio']:.2f} "
+              f"over {mh['n_strata_used']} strata "
+              f"({mh['n_isolates_in_strata']:,} isolates)")
     print(f"C6 fragmentation   : singleton odds ratio {frag_odds:.2f} (p={frag_p:.3f}); "
           f"median contigs {median_contigs_singleton:.0f} singleton vs "
           f"{median_contigs_clustered:.0f} clustered")

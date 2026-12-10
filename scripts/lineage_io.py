@@ -235,6 +235,147 @@ def supplementary_criteria(cfg: dict) -> dict | None:
     return dict(block["thresholds"])
 
 
+
+def subset_condensed(condensed: np.ndarray, n: int,
+                     keep: "list[int] | np.ndarray") -> np.ndarray:
+    """The condensed distances among `keep` only, in the order given.
+
+    Row-wise rather than via squareform or triu_indices: on the full cohort
+    either of those allocates hundreds of megabytes to restate what the
+    condensed vector already holds.
+
+    For i < j the condensed index is n*i - i*(i+1)//2 + (j - i - 1), so one
+    row's distances to all later members are a single fancy-index slice.
+    """
+    keep = np.asarray(keep, dtype=np.int64)
+    if keep.size and (keep.min() < 0 or keep.max() >= n):
+        raise ValueError("keep holds an index outside the matrix")
+    if np.any(np.diff(keep) <= 0):
+        raise ValueError(
+            "keep must be strictly increasing: the condensed layout is defined "
+            "for i < j, and an unsorted subset would silently read the wrong "
+            "cells rather than fail"
+        )
+    m = keep.size
+    out = np.empty(m * (m - 1) // 2, dtype=condensed.dtype)
+    pos = 0
+    for offset, i in enumerate(keep[:-1]):
+        others = keep[offset + 1:]
+        base = n * i - i * (i + 1) // 2 - i - 1
+        count = others.size
+        out[pos:pos + count] = condensed[base + others]
+        pos += count
+    return out
+
+
+def odds_ratio_ci(table, confidence: float = 0.95) -> dict:
+    """Sample odds ratio, its confidence interval, Fisher's exact p, and sizes.
+
+    The sample estimator is used on purpose: it is what fisher_exact reports,
+    so the registered C6 number is unchanged and the interval is added beside
+    it rather than replacing it with a different estimator's point estimate.
+    """
+    from scipy.stats import fisher_exact
+    from scipy.stats.contingency import odds_ratio as _odds_ratio
+
+    rows = [[int(table[0][0]), int(table[0][1])],
+            [int(table[1][0]), int(table[1][1])]]
+    n_total = sum(sum(r) for r in rows)
+    sample_or, p_value = fisher_exact(rows)
+    result = {
+        "table": rows,
+        "n": n_total,
+        "odds_ratio": float(sample_or),
+        "p_value": float(p_value),
+        "ci_low": None,
+        "ci_high": None,
+        "ci_note": None,
+    }
+    # A zero cell makes the sample odds ratio 0 or infinite and the interval
+    # one-sided; say so rather than printing an interval that looks finite.
+    if min(rows[0] + rows[1]) == 0:
+        result["ci_note"] = (
+            "a zero cell: the sample odds ratio is unbounded on one side and no "
+            "finite interval is reported"
+        )
+        return result
+    try:
+        interval = _odds_ratio(rows, kind="sample").confidence_interval(confidence)
+        result["ci_low"] = float(interval.low)
+        result["ci_high"] = float(interval.high)
+    except Exception as error:                        # pragma: no cover
+        result["ci_note"] = f"interval unavailable: {error}"
+    return result
+
+
+def mantel_haenszel(tables: "list[list[list[int]]]") -> dict:
+    """Mantel-Haenszel odds ratio across strata, with a RBG interval and test.
+
+    Used to ask whether the C6 association survives conditioning on population
+    structure: a rare sequence type supplies singletons for reasons that have
+    nothing to do with assembly quality, so the unstratified association can be
+    structural rather than technical.
+
+    Implemented here because statsmodels is not among this project's pinned
+    packages. Strata with no variation contribute nothing to either sum, which
+    is the intended behaviour, not a silent drop.
+    """
+    import math
+
+    r_sum = s_sum = 0.0
+    a_sum = e_sum = v_sum = 0.0
+    # Robins-Breslow-Greenland accumulators
+    rbg_1 = rbg_2 = rbg_3 = 0.0
+    used = 0
+    for table in tables:
+        a, b = float(table[0][0]), float(table[0][1])
+        c, d = float(table[1][0]), float(table[1][1])
+        n = a + b + c + d
+        if n <= 1:
+            continue
+        used += 1
+        r = a * d / n
+        s = b * c / n
+        r_sum += r
+        s_sum += s
+        a_sum += a
+        e_sum += (a + b) * (a + c) / n
+        v_sum += ((a + b) * (c + d) * (a + c) * (b + d)) / (n * n * (n - 1))
+        rbg_1 += (a + d) * r / n
+        rbg_2 += ((a + d) * s + (b + c) * r) / n
+        rbg_3 += (b + c) * s / n
+
+    out = {
+        "n_strata_used": used,
+        "odds_ratio": None,
+        "ci_low": None,
+        "ci_high": None,
+        "p_value": None,
+        "note": None,
+    }
+    if r_sum == 0 or s_sum == 0:
+        out["note"] = (
+            "no stratum carries both a discordant pair and a concordant one, so "
+            "a stratified odds ratio is not estimable"
+        )
+        return out
+    or_mh = r_sum / s_sum
+    out["odds_ratio"] = float(or_mh)
+    var_log = (rbg_1 / (2 * r_sum ** 2)
+               + rbg_2 / (2 * r_sum * s_sum)
+               + rbg_3 / (2 * s_sum ** 2))
+    if var_log > 0:
+        se = math.sqrt(var_log)
+        out["ci_low"] = float(math.exp(math.log(or_mh) - 1.96 * se))
+        out["ci_high"] = float(math.exp(math.log(or_mh) + 1.96 * se))
+    if v_sum > 0:
+        from scipy.stats import chi2
+        chi_square = (abs(a_sum - e_sum) - 0.5) ** 2 / v_sum
+        out["p_value"] = float(chi2.sf(chi_square, 1))
+        out["chi_square"] = float(chi_square)
+    return out
+
+
 def structural_criteria(cfg: dict, manifest: str) -> tuple[dict, bool]:
     """Kept for callers that want one threshold set: always the registered one.
 
