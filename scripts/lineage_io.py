@@ -1,0 +1,212 @@
+"""
+AMR-TRACE | shared I/O for the lineage pipeline
+
+Reads mash's lower-triangular distance output into scipy's condensed form, and
+walks pairs a row at a time so that nothing ever holds all of them at once.
+
+Why a triangle rather than `mash dist`
+--------------------------------------
+`mash dist` of a sketch against itself writes one line per ORDERED pair, and
+each line repeats both absolute paths. On the 95-genome pilot that is 1.5 MB
+and nobody notices. On the 8,172-genome cohort it is 66,781,584 lines at about
+165 bytes each: roughly 11 GB of text to describe 0.27 GB of numbers, and a
+pandas read of it would need several GB of RAM.
+
+`mash triangle` writes the lower triangle in PHYLIP form -- each genome's name
+once, followed by its distances to the genomes above it -- which is 382 MB for
+the same information. It was verified to be bit-identical to `mash dist` on the
+pilot (maximum absolute difference exactly 0.0), so this is a change of
+encoding only, not of method, and the pilot's published numbers still stand.
+
+Pair enumeration
+----------------
+The C1 leakage test compares pair distances between groups, so it needs every
+pair's distance alongside both members' labels. Enumerating 33,386,706 pairs
+with itertools.combinations and collecting them into a DataFrame -- which is
+what the pilot did -- would be a 2.4 GB table. `iter_pair_blocks` instead
+yields one row of the triangle at a time, already vectorised, so peak memory is
+one row rather than the whole set.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Iterator
+
+import numpy as np
+
+
+def condensed_index(n: int, i: int, j: int) -> int:
+    """Position of pair (i, j), i < j, in scipy's condensed distance vector."""
+    if i > j:
+        i, j = j, i
+    return n * i - i * (i + 1) // 2 + (j - i - 1)
+
+
+def read_triangle(path: Path) -> tuple[list[str], np.ndarray]:
+    """Read a `mash triangle` file into (names, condensed distances).
+
+    The returned vector is exactly what scipy.cluster.hierarchy.linkage wants,
+    so no square matrix is ever built. mash writes a LOWER triangle (row i
+    holds the distances to rows 0..i-1) while scipy's condensed form is indexed
+    by (min, max), hence the index arithmetic rather than a plain copy.
+    """
+    with Path(path).open(encoding="utf-8") as handle:
+        header = handle.readline().strip()
+        if not header:
+            raise ValueError(f"{path} is empty")
+        try:
+            declared = int(header)
+        except ValueError as exc:
+            raise ValueError(
+                f"{path} does not start with a genome count; mash triangle "
+                f"writes one. First line was {header!r}"
+            ) from exc
+
+        names: list[str] = []
+        condensed = np.zeros(declared * (declared - 1) // 2, dtype=np.float64)
+        seen = 0
+        for line in handle:
+            line = line.rstrip("\n")
+            if not line:
+                continue
+            parts = line.split("\t")
+            index = len(names)
+            names.append(_accession(parts[0]))
+            values = parts[1:]
+            if len(values) != index:
+                raise ValueError(
+                    f"{path}: row {index} carries {len(values)} distances, "
+                    f"expected {index}. The triangle is malformed."
+                )
+            if index:
+                row = np.asarray(values, dtype=np.float64)
+                left = np.arange(index)
+                positions = (
+                    declared * left - left * (left + 1) // 2 + (index - left - 1)
+                )
+                condensed[positions] = row
+            seen += 1
+
+    if seen != declared:
+        raise ValueError(
+            f"{path}: header declares {declared} genomes but the file holds "
+            f"{seen} rows. A truncated distance file would silently change "
+            f"every cluster, so this is refused rather than padded."
+        )
+    return names, condensed
+
+
+def _accession(field: str) -> str:
+    """Strip mash's path and suffix, leaving the assembly accession."""
+    stem = field.strip().split("/")[-1]
+    for suffix in (".fna.gz", ".fna", ".fa.gz", ".fa", ".fasta.gz", ".fasta"):
+        if stem.endswith(suffix):
+            return stem[: -len(suffix)]
+    return stem
+
+
+def iter_pair_blocks(
+    condensed: np.ndarray, n: int
+) -> Iterator[tuple[int, np.ndarray, np.ndarray]]:
+    """Yield (i, partners, distances) for each i, with partners all j > i.
+
+    Walks the condensed vector in order, so each block is a contiguous slice
+    and no index arrays for the whole pair set are ever allocated. Together the
+    blocks cover every unordered pair exactly once.
+    """
+    expected = n * (n - 1) // 2
+    if condensed.shape[0] != expected:
+        raise ValueError(
+            f"condensed vector holds {condensed.shape[0]} values, but "
+            f"{n} genomes imply {expected}"
+        )
+    start = 0
+    for i in range(n - 1):
+        width = n - i - 1
+        yield i, np.arange(i + 1, n), condensed[start : start + width]
+        start += width
+
+
+def pair_group_distances(
+    condensed: np.ndarray,
+    n: int,
+    member: np.ndarray,
+    restrict_same: np.ndarray | None = None,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Split pair distances by whether BOTH members satisfy `member`.
+
+    `member` is a boolean per isolate -- here, carries an acquired
+    tetracycline determinant. `restrict_same`, when given, is an integer code
+    per isolate and only pairs sharing a code are considered, which is how the
+    within-sequence-type comparison holds ancestry approximately constant.
+
+    Returns (distances where both are members, distances where not both are).
+    Note the asymmetry: "sharing" means BOTH carry a determinant, so a pair of
+    one carrier and one non-carrier counts as not sharing. That is the right
+    reading for the question asked -- whether carrying the same determinant
+    draws two genomes together -- but it means the two groups are not a
+    carrier/non-carrier split and should not be described as one.
+    """
+    member = np.asarray(member, dtype=bool)
+    sharing: list[np.ndarray] = []
+    apart: list[np.ndarray] = []
+    for i, partners, distances in iter_pair_blocks(condensed, n):
+        if restrict_same is not None:
+            mask = restrict_same[partners] == restrict_same[i]
+            if not mask.any():
+                continue
+            partners, distances = partners[mask], distances[mask]
+        both = member[i] & member[partners]
+        if both.any():
+            sharing.append(distances[both])
+        other = ~both
+        if other.any():
+            apart.append(distances[other])
+    empty = np.empty(0, dtype=np.float64)
+    return (
+        np.concatenate(sharing) if sharing else empty,
+        np.concatenate(apart) if apart else empty,
+    )
+
+
+def reorder_condensed(
+    condensed: np.ndarray, from_names: list[str], to_names: list[str]
+) -> np.ndarray:
+    """Re-express a condensed distance vector in a different genome order.
+
+    mash sketches in the order of the list it was given, so its triangle
+    normally already matches the manifest. "Normally" is not good enough here:
+    if the orders ever diverged, every pair would be silently mispaired and the
+    clusters would be wrong in a way no downstream check would catch. So the
+    reindex is done explicitly rather than assumed.
+
+    Works a row at a time through the index arithmetic, so no square matrix is
+    built -- that would be 0.53 GB at full-cohort scale for a pure relabelling.
+    """
+    if from_names == to_names:
+        return condensed
+    missing = set(to_names) - set(from_names)
+    if missing:
+        raise ValueError(
+            f"{len(missing)} genome(s) absent from the distance file, e.g. "
+            f"{sorted(missing)[:5]}"
+        )
+    source = len(from_names)
+    position = {name: i for i, name in enumerate(from_names)}
+    mapped = np.array([position[name] for name in to_names], dtype=np.int64)
+
+    size = len(to_names)
+    out = np.zeros(size * (size - 1) // 2, dtype=condensed.dtype)
+    start = 0
+    for i in range(size - 1):
+        width = size - i - 1
+        a = mapped[i]
+        b = mapped[i + 1 :]
+        low = np.minimum(a, b)
+        high = np.maximum(a, b)
+        out[start : start + width] = condensed[
+            source * low - low * (low + 1) // 2 + (high - low - 1)
+        ]
+        start += width
+    return out

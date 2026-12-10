@@ -36,7 +36,6 @@ import json
 import subprocess
 import sys
 import tempfile
-from itertools import combinations
 from pathlib import Path
 
 import numpy as np
@@ -48,6 +47,11 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
 
 from wsl_bridge import WslError, check_distribution, to_wsl_path  # noqa: E402
+from lineage_io import (  # noqa: E402
+    iter_pair_blocks,
+    pair_group_distances,
+    read_triangle,
+)
 
 CONFIG_PATH = PROJECT_ROOT / "configs" / "lineage.yaml"
 AMR_CONFIG = PROJECT_ROOT / "configs" / "amrfinder.yaml"
@@ -97,25 +101,28 @@ def run_sketch(
         list_path.unlink(missing_ok=True)
 
 
-def read_distances(path: Path, accessions: set[str]) -> pd.DataFrame:
-    """Load mash dist output as an upper-triangle pair table."""
-    table = pd.read_csv(
-        path, sep="\t", header=None,
-        names=["reference", "query", "distance", "p_value", "shared_hashes"],
-        dtype={"reference": str, "query": str},
-    )
-    for column in ("reference", "query"):
-        table[column] = (
-            table[column].str.replace(r"\.fna\.gz$", "", regex=True).str.split("/").str[-1]
-        )
-    unknown = (set(table["reference"]) | set(table["query"])) - accessions
+def read_distances(path: Path, accessions: set[str]) -> tuple[list[str], np.ndarray]:
+    """Load mash's lower triangle as (names, condensed distances).
+
+    Returns scipy's condensed form rather than a pair table. At 8,172 genomes a
+    DataFrame of the 33,386,706 pairs is about 2.4 GB, and the ordered-pair
+    text `mash dist` would have written is 11 GB; the condensed vector is
+    0.27 GB and is what linkage consumes anyway.
+    """
+    names, condensed = read_triangle(path)
+    unknown = set(names) - accessions
     if unknown:
         raise SystemExit(
             f"ERROR: mash reported genomes not in the manifest: {sorted(unknown)[:5]}"
         )
-    # Each unordered pair appears twice plus the self-comparisons; keep one copy.
-    table = table[table["reference"] < table["query"]].reset_index(drop=True)
-    return table
+    missing = accessions - set(names)
+    if missing:
+        raise SystemExit(
+            f"ERROR: {len(missing)} manifest genome(s) absent from the distance "
+            f"file, e.g. {sorted(missing)[:5]}. Clustering a subset silently "
+            f"would change every lineage, so this is refused."
+        )
+    return names, condensed
 
 
 def read_mlst(path: Path) -> pd.DataFrame:
@@ -136,11 +143,13 @@ def read_mlst(path: Path) -> pd.DataFrame:
 
 
 def leakage_test(
-    pairs: pd.DataFrame, label: str
+    sharing: np.ndarray, apart: np.ndarray, label: str
 ) -> dict:
-    """Mann-Whitney U comparing distances of sharing against non-sharing pairs."""
-    sharing = pairs.loc[pairs["shares_target_gene"], "distance"].to_numpy()
-    apart = pairs.loc[~pairs["shares_target_gene"], "distance"].to_numpy()
+    """Mann-Whitney U comparing distances of sharing against non-sharing pairs.
+
+    Takes the two distance arrays directly rather than a pair table, so the
+    caller can stream them out of the condensed vector a row at a time.
+    """
     if len(sharing) < 3 or len(apart) < 3:
         return {
             "label": label, "n_sharing": len(sharing), "n_apart": len(apart),
@@ -168,6 +177,8 @@ def leakage_test(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", choices=sorted(MANIFESTS), default="pilot")
+    parser.add_argument("--max-pair-table", type=int, default=5_000_000,
+                        help="write pair_table.csv only below this many pairs")
     parser.add_argument("--sketch-size", type=int, default=10000)
     parser.add_argument("--kmer", type=int, default=21)
     parser.add_argument("--threads", type=int, default=4)
@@ -209,7 +220,7 @@ def main() -> int:
           f"(s={args.sketch_size}, k={args.kmer})")
     print(f"mlst       : {lock['tools']['mlst']['observed']}  scheme={args.scheme}")
 
-    distances_path = out_dir / "mash_distances.tsv"
+    distances_path = out_dir / "mash_triangle.txt"
     if args.reuse and distances_path.exists():
         print("\nReusing existing sketch output (--reuse)")
     else:
@@ -222,14 +233,19 @@ def main() -> int:
         run_sketch(accessions, out_dir, args.sketch_size, args.kmer,
                    env_prefix, args.threads, args.scheme)
 
-    pairs = read_distances(distances_path, set(accessions))
+    names, condensed = read_distances(distances_path, set(accessions))
+    # Every pair index below is relative to the distance file's own genome
+    # order, so that order is what the per-isolate arrays are built against.
+    order = names
+    n_genomes = len(order)
+    n_pairs = int(condensed.size)
     mlst = read_mlst(out_dir / "mlst.tsv").set_index("assembly_id")
-    print(f"\nPairs      : {len(pairs):,} unordered")
-    print(f"Distances  : min {pairs['distance'].min():.6f}, "
-          f"median {pairs['distance'].median():.6f}, "
-          f"max {pairs['distance'].max():.6f}")
+    print(f"\nPairs      : {n_pairs:,} unordered")
+    print(f"Distances  : min {condensed.min():.6f}, "
+          f"median {np.median(condensed):.6f}, "
+          f"max {condensed.max():.6f}")
 
-    typed = mlst["sequence_type"].reindex(accessions)
+    typed = mlst["sequence_type"].reindex(order)
     resolved = typed[~typed.isin(["", "-"]) & typed.notna()]
     print(f"MLST       : {len(resolved)}/{len(accessions)} typed, "
           f"{resolved.nunique()} distinct ST(s)")
@@ -249,18 +265,30 @@ def main() -> int:
     )
     print(f"Carriers   : {len(carriers)}/{len(accessions)} carry a {subclass} determinant")
 
-    pairs["shares_target_gene"] = (
-        pairs["reference"].isin(carriers) & pairs["query"].isin(carriers)
-    )
-    pairs["same_st"] = (
-        pairs["reference"].map(typed).eq(pairs["query"].map(typed))
-        & pairs["reference"].map(typed).isin(resolved.unique())
-    )
-    pairs["same_phenotype"] = pairs["reference"].map(truth).eq(pairs["query"].map(truth))
+    # Per-isolate arrays in the distance file's order. The pair properties are
+    # then derived inside the block walk instead of being stored per pair.
+    carrier = np.array([a in carriers for a in order], dtype=bool)
+    # Untyped isolates get a distinct negative code each, so they never count
+    # as sharing a sequence type with anything -- including each other.
+    # pd.factorize, not hash(): Python randomises string hashing per process
+    # unless PYTHONHASHSEED is fixed, so hashed codes would make the within-ST
+    # comparison non-reproducible between runs, and collisions would silently
+    # merge two sequence types. factorize is deterministic and collision-free.
+    st_series = pd.Series(typed.to_numpy())
+    resolved_values = set(resolved.unique())
+    codes = pd.factorize(st_series.where(st_series.isin(resolved_values)))[0]
+    st_codes = codes.astype(np.int64)
+    # factorize marks the untyped -1. Give each its own negative code so that
+    # two untyped isolates never count as sharing a sequence type.
+    untyped = st_codes < 0
+    st_codes[untyped] = -1 - np.arange(int(untyped.sum()))
 
     # ---- C1 ---------------------------------------------------------------
-    overall = leakage_test(pairs, "all pairs")
-    within = leakage_test(pairs[pairs["same_st"]].copy(), "pairs within the same ST")
+    overall = leakage_test(
+        *pair_group_distances(condensed, n_genomes, carrier), "all pairs")
+    within = leakage_test(
+        *pair_group_distances(condensed, n_genomes, carrier, restrict_same=st_codes),
+        "pairs within the same ST")
 
     print("\nC1  LABEL LEAKAGE")
     print("-" * 72)
@@ -277,15 +305,35 @@ def main() -> int:
               f"{result['probability_sharing_pair_is_closer']:.4f}")
         print(f"    Mann-Whitney p   : {result['p_value']:.3e}")
 
+    # The per-pair table is written only while it is small enough to be worth
+    # having. At 8,172 genomes it is 33,386,706 rows and about 2.4 GB of CSV
+    # that nothing downstream reads -- the condensed triangle it derives from
+    # is already on disk and is two orders of magnitude smaller.
     out_pairs = out_dir / "pair_table.csv"
-    pairs.to_csv(out_pairs, index=False, lineterminator="\n")
+    if n_pairs <= args.max_pair_table:
+        blocks = []
+        for i, partners, distances in iter_pair_blocks(condensed, n_genomes):
+            blocks.append(pd.DataFrame({
+                "reference": order[i],
+                "query": [order[j] for j in partners],
+                "distance": distances,
+                "shares_target_gene": carrier[i] & carrier[partners],
+                "same_st": st_codes[partners] == st_codes[i],
+            }))
+        pd.concat(blocks, ignore_index=True).to_csv(
+            out_pairs, index=False, lineterminator="\n")
+    else:
+        print(f"\n  pair table not written: {n_pairs:,} pairs is above "
+              f"--max-pair-table {args.max_pair_table:,}; the condensed "
+              f"triangle in mash_triangle.txt holds the same distances")
+        out_pairs = None
     summary = {
         "manifest": args.manifest,
         "sketch_size": args.sketch_size,
         "kmer": args.kmer,
         "scheme": args.scheme,
         "n_isolates": len(accessions),
-        "n_pairs": int(len(pairs)),
+        "n_pairs": int(n_pairs),
         "n_typed": int(len(resolved)),
         "n_distinct_st": int(resolved.nunique()),
         "c1_all_pairs": overall,

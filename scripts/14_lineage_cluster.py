@@ -39,33 +39,26 @@ import numpy as np
 import pandas as pd
 import yaml
 from scipy.cluster.hierarchy import fcluster, linkage
-from scipy.spatial.distance import squareform
 from scipy.stats import fisher_exact
 from sklearn.metrics import adjusted_mutual_info_score, adjusted_rand_score
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
+
+from lineage_io import read_triangle, reorder_condensed  # noqa: E402
 CONFIG_PATH = PROJECT_ROOT / "configs" / "lineage.yaml"
 AMR_CONFIG = PROJECT_ROOT / "configs" / "amrfinder.yaml"
 
 LINKAGES = ("single", "average", "complete")
 
 
-def distance_matrix(pairs: pd.DataFrame, accessions: list[str]) -> np.ndarray:
-    """Dense symmetric matrix in the order of `accessions`."""
-    index = {a: i for i, a in enumerate(accessions)}
-    size = len(accessions)
-    matrix = np.zeros((size, size), dtype=float)
-    rows = pairs["reference"].map(index).to_numpy()
-    cols = pairs["query"].map(index).to_numpy()
-    values = pairs["distance"].to_numpy()
-    matrix[rows, cols] = values
-    matrix[cols, rows] = values
-    np.fill_diagonal(matrix, 0.0)
-    return matrix
+def cluster_at(condensed: np.ndarray, method: str, threshold: float) -> np.ndarray:
+    """Cut a hierarchy of the condensed distances at `threshold`.
 
-
-def cluster_at(matrix: np.ndarray, method: str, threshold: float) -> np.ndarray:
-    condensed = squareform(matrix, checks=False)
+    Takes the condensed vector rather than a square matrix: squareform on
+    8,172 genomes would allocate 0.53 GB to hold what the 0.27 GB condensed
+    form already says, and linkage only wants the condensed form anyway.
+    """
     tree = linkage(condensed, method=method)
     return fcluster(tree, t=threshold, criterion="distance")
 
@@ -105,18 +98,21 @@ def main() -> int:
         amr_cfg = yaml.safe_load(handle)
 
     sketch_dir = PROJECT_ROOT / "data" / "interim" / "lineage" / f"sketch_{args.manifest}"
-    pair_path = sketch_dir / "pair_table.csv"
-    if not pair_path.exists():
-        print(f"ERROR: {pair_path} is missing. Run scripts/13_lineage_evaluate.py first.",
-              file=sys.stderr)
+    triangle_path = sketch_dir / "mash_triangle.txt"
+    if not triangle_path.exists():
+        print(f"ERROR: {triangle_path} is missing. "
+              f"Run scripts/13_lineage_evaluate.py first.", file=sys.stderr)
         return 2
 
     matrix_table = pd.read_csv(PROJECT_ROOT / amr_cfg["outputs"]["feature_matrix"])
     accessions = matrix_table["assembly_id"].tolist()
     truth = matrix_table.set_index("assembly_id")["phenotype"]
 
-    pairs = pd.read_csv(pair_path)
-    matrix = distance_matrix(pairs, accessions)
+    names, raw_condensed = read_triangle(triangle_path)
+    # mash sketches in the order it was given, so this is normally a no-op --
+    # but it is done explicitly, because a divergence would mispair every
+    # distance and nothing downstream would reveal it.
+    condensed = reorder_condensed(raw_condensed, names, accessions)
 
     mlst_raw = pd.read_csv(
         sketch_dir / "mlst.tsv", sep="\t", header=None, dtype=str,
@@ -151,7 +147,6 @@ def main() -> int:
     thresholds = np.linspace(args.min_threshold, args.max_threshold, args.steps)
     rows = []
     for method in LINKAGES:
-        condensed = squareform(matrix, checks=False)
         tree = linkage(condensed, method=method)
         for threshold in thresholds:
             labels = fcluster(tree, t=threshold, criterion="distance")
@@ -187,7 +182,7 @@ def main() -> int:
 
     best = usable.loc[usable["ami_vs_st"].idxmax()]
     method, threshold = best["linkage"], float(best["threshold"])
-    labels = cluster_at(matrix, method, threshold)
+    labels = cluster_at(condensed, method, threshold)
     chosen = describe(labels)
 
     print(f"\nOperating point: {method} linkage at mash distance {threshold:.6f}")
@@ -208,7 +203,7 @@ def main() -> int:
     })
 
     # ---- C3 reproducibility ----------------------------------------------
-    again = cluster_at(matrix, method, threshold)
+    again = cluster_at(condensed, method, threshold)
     reproducible = bool(np.array_equal(labels, again))
 
     # ---- C5 confounding ---------------------------------------------------

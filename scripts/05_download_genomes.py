@@ -66,7 +66,12 @@ MANIFESTS = {
     "pilot": META / "pilot_manifest.tsv",
     "full": META / "assembly_manifest.tsv",
 }
-BATCH_SIZE = 50
+# Accessions per call to the NCBI datasets CLI. Each call fetches one zip, so
+# this trades per-request overhead against how much work a failed batch loses.
+# 50 is fine for the 100-genome pilot; at full-cohort scale the per-request
+# overhead dominates (measured well under 1 MB/s against a much faster link),
+# so --batch-size raises it without changing the default.
+DEFAULT_BATCH_SIZE = 50
 # Tolerance on total sequence length vs NCBI's declared value. Should be exact;
 # a small allowance absorbs differences in how ambiguous bases are counted.
 LENGTH_TOLERANCE = 0.001
@@ -151,6 +156,9 @@ def main() -> int:
                         help="report what would be downloaded, then stop")
     parser.add_argument("--force", action="store_true",
                         help="re-download genomes already present")
+    parser.add_argument("--batch-size", type=int, default=DEFAULT_BATCH_SIZE,
+                        help=f"accessions per datasets call "
+                             f"(default {DEFAULT_BATCH_SIZE})")
     args = parser.parse_args()
 
     if not DATASETS.exists():
@@ -208,10 +216,11 @@ def main() -> int:
 
     ledger: list[dict] = []
     accessions = todo["assembly_id"].tolist()
+    batch_size = max(1, args.batch_size)
 
-    for start in range(0, len(accessions), BATCH_SIZE):
-        batch = accessions[start:start + BATCH_SIZE]
-        index = start // BATCH_SIZE + 1
+    for start in range(0, len(accessions), batch_size):
+        batch = accessions[start:start + batch_size]
+        index = start // batch_size + 1
         print(f"\n  batch {index}: {len(batch)} accessions")
 
         with tempfile.TemporaryDirectory(prefix="amrtrace_dl_") as tmp:

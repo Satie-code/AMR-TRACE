@@ -99,14 +99,18 @@ def test_the_achtman_mlst_scheme_is_required_not_the_pasteur_one():
 # --------------------------------------------------------------------------
 # Clustering behaviour
 # --------------------------------------------------------------------------
-def test_clustering_is_deterministic():
-    clusterer = load_module("14_lineage_cluster.py")
-    rng = np.random.default_rng(0)
-    points = rng.random((40, 3))
+def _condensed(points: np.ndarray) -> np.ndarray:
+    from scipy.spatial.distance import squareform
     matrix = np.abs(points[:, None, :] - points[None, :, :]).sum(axis=2)
     np.fill_diagonal(matrix, 0.0)
-    first = clusterer.cluster_at(matrix, "average", 0.5)
-    again = clusterer.cluster_at(matrix, "average", 0.5)
+    return squareform(matrix, checks=False)
+
+
+def test_clustering_is_deterministic():
+    clusterer = load_module("14_lineage_cluster.py")
+    condensed = _condensed(np.random.default_rng(0).random((40, 3)))
+    first = clusterer.cluster_at(condensed, "average", 0.5)
+    again = clusterer.cluster_at(condensed, "average", 0.5)
     assert np.array_equal(first, again)
 
 
@@ -114,28 +118,119 @@ def test_a_finer_threshold_never_gives_fewer_clusters():
     """Monotonicity. A sweep that violated this would mean the clustering is
     not a hierarchy cut and the sensitivity table could not be read as one."""
     clusterer = load_module("14_lineage_cluster.py")
-    rng = np.random.default_rng(1)
-    points = rng.random((50, 2))
-    matrix = np.abs(points[:, None, :] - points[None, :, :]).sum(axis=2)
-    np.fill_diagonal(matrix, 0.0)
+    condensed = _condensed(np.random.default_rng(1).random((50, 2)))
     counts = [
-        len(set(clusterer.cluster_at(matrix, "average", t)))
+        len(set(clusterer.cluster_at(condensed, "average", t)))
         for t in (0.05, 0.1, 0.2, 0.4, 0.8)
     ]
     assert counts == sorted(counts, reverse=True), counts
 
 
-def test_distance_matrix_is_symmetric_with_zero_diagonal():
-    clusterer = load_module("14_lineage_cluster.py")
-    pairs = pd.DataFrame({
-        "reference": ["a", "a", "b"],
-        "query": ["b", "c", "c"],
-        "distance": [0.1, 0.2, 0.3],
-    })
-    matrix = clusterer.distance_matrix(pairs, ["a", "b", "c"])
-    assert np.allclose(matrix, matrix.T)
-    assert np.allclose(np.diag(matrix), 0.0)
-    assert matrix[0, 1] == 0.1 and matrix[1, 0] == 0.1
+# --------------------------------------------------------------------------
+# The triangle encoding
+# --------------------------------------------------------------------------
+def test_triangle_round_trips_through_scipys_condensed_form(tmp_path):
+    """mash writes a LOWER triangle; scipy's condensed form is indexed by
+    (min, max). The index arithmetic between them is the one place a silent
+    transposition could mispair every distance."""
+    import sys as _sys
+    _sys.path.insert(0, str(SCRIPTS))
+    from lineage_io import read_triangle
+    from scipy.spatial.distance import squareform
+
+    rng = np.random.default_rng(3)
+    points = rng.random((12, 2))
+    square = np.abs(points[:, None, :] - points[None, :, :]).sum(axis=2)
+    np.fill_diagonal(square, 0.0)
+
+    names = [f"GCA_{i:09d}.1" for i in range(12)]
+    lines = ["\t12"]
+    for i, name in enumerate(names):
+        cells = "\t".join(f"{square[i, j]:.6f}" for j in range(i))
+        lines.append(f"/path/{name}.fna.gz" + ("\t" + cells if cells else ""))
+    path = tmp_path / "tri.txt"
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    read_names, condensed = read_triangle(path)
+    assert read_names == names
+    assert np.allclose(condensed, squareform(np.round(square, 6), checks=False))
+
+
+def test_a_truncated_triangle_is_refused(tmp_path):
+    """A short distance file would silently change every cluster, so it must
+    fail rather than be padded with zeros -- which would read as 'identical'."""
+    import sys as _sys
+    _sys.path.insert(0, str(SCRIPTS))
+    from lineage_io import read_triangle
+
+    path = tmp_path / "short.txt"
+    path.write_text("\t4\na\nb\t0.1\nc\t0.2\t0.3\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="declares 4 genomes"):
+        read_triangle(path)
+
+
+def test_a_malformed_triangle_row_is_refused(tmp_path):
+    import sys as _sys
+    _sys.path.insert(0, str(SCRIPTS))
+    from lineage_io import read_triangle
+
+    path = tmp_path / "bad.txt"
+    path.write_text("\t3\na\nb\t0.1\t0.9\nc\t0.2\t0.3\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="carries 2 distances"):
+        read_triangle(path)
+
+
+def test_reordering_distances_matches_a_square_permutation():
+    """mash sketches in the order it is given, so this is normally a no-op.
+    It is still done explicitly: a divergence would mispair every distance
+    and no downstream check would reveal it."""
+    import sys as _sys
+    _sys.path.insert(0, str(SCRIPTS))
+    from lineage_io import reorder_condensed
+    from scipy.spatial.distance import squareform
+
+    rng = np.random.default_rng(4)
+    points = rng.random((10, 2))
+    square = np.abs(points[:, None, :] - points[None, :, :]).sum(axis=2)
+    np.fill_diagonal(square, 0.0)
+    condensed = squareform(square, checks=False)
+    names = [f"g{i}" for i in range(10)]
+    target = list(rng.permutation(names))
+
+    moved = reorder_condensed(condensed, names, target)
+    index = [names.index(name) for name in target]
+    assert np.array_equal(moved, squareform(square[np.ix_(index, index)], checks=False))
+    assert reorder_condensed(condensed, names, names) is condensed
+
+
+def test_pair_blocks_cover_every_pair_exactly_once():
+    import sys as _sys
+    _sys.path.insert(0, str(SCRIPTS))
+    from lineage_io import iter_pair_blocks
+
+    n = 9
+    condensed = np.arange(n * (n - 1) // 2, dtype=np.float64)
+    seen = []
+    for i, partners, distances in iter_pair_blocks(condensed, n):
+        assert partners.min() > i
+        seen.extend(zip([i] * len(partners), partners.tolist()))
+    assert len(seen) == n * (n - 1) // 2
+    assert len(set(seen)) == len(seen)
+
+
+def test_sharing_means_both_members_carry_the_determinant():
+    """The two groups are not a carrier/non-carrier split: a pair of one
+    carrier and one non-carrier counts as NOT sharing. That is the right
+    reading of the question, and it must not drift."""
+    import sys as _sys
+    _sys.path.insert(0, str(SCRIPTS))
+    from lineage_io import pair_group_distances
+
+    # three isolates, carriers = {0, 1}; pairs (0,1) (0,2) (1,2)
+    condensed = np.array([0.1, 0.5, 0.6])
+    sharing, apart = pair_group_distances(condensed, 3, np.array([True, True, False]))
+    assert sharing.tolist() == [0.1]
+    assert sorted(apart.tolist()) == [0.5, 0.6]
 
 
 def test_containment_separates_splitting_from_merging():
