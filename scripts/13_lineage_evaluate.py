@@ -101,6 +101,24 @@ def run_sketch(
         list_path.unlink(missing_ok=True)
 
 
+
+def _load_script(filename: str):
+    """Import a digit-prefixed sibling script.
+
+    `import 11_rule_baseline` is not valid Python, but reimplementing that
+    script's portal-cache verification here would leave two copies of a
+    provenance gate to drift apart. Loading it is the lesser evil.
+    """
+    import importlib.util
+
+    path = Path(__file__).resolve().parent / filename
+    spec = importlib.util.spec_from_file_location(
+        "amrtrace_" + filename.replace(".py", ""), path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def read_distances(path: Path, accessions: set[str]) -> tuple[list[str], np.ndarray]:
     """Load mash's lower triangle as (names, condensed distances).
 
@@ -177,6 +195,10 @@ def leakage_test(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", choices=sorted(MANIFESTS), default="pilot")
+    parser.add_argument("--labels", choices=("ours", "portal"), default="ours",
+                        help="source of the tetracycline-determinant labels "
+                             "for C1: our AMRFinder run (pilot only) or the "
+                             "AMR Portal's annotation (whole cohort)")
     parser.add_argument("--max-pair-table", type=int, default=5_000_000,
                         help="write pair_table.csv only below this many pairs")
     parser.add_argument("--sketch-size", type=int, default=10000)
@@ -253,8 +275,47 @@ def main() -> int:
           f"{', '.join(f'ST{s} x{n}' for s, n in resolved.value_counts().head(5).items())}")
 
     # ---- which isolates carry a target-subclass determinant ----------------
-    hits = pd.read_csv(PROJECT_ROOT / amr_cfg["outputs"]["features_long"])
+    # Two possible label sources, and the choice is not cosmetic.
+    #
+    # "ours" is our own AMRFinderPlus run, which is what the pilot used and
+    # what M4's baseline was scored against. It covers the pilot only.
+    #
+    # "portal" is the AMR Portal's own annotation of the same assemblies,
+    # which covers the whole cohort. Using it means the full-cohort C1 result
+    # rests on a DIFFERENT label source than the pilot's, so the two are not
+    # strictly the same test repeated at scale. M4 measured how far the two
+    # sources agree on the pilot (median Jaccard 0.83 for AMR elements, with
+    # ours finding more), so this is a known and quantified difference rather
+    # than an unexamined substitution. The alternative -- running AMRFinder
+    # over 8,172 assemblies, roughly 21 hours -- belongs to M6.
     subclass = str(amr_cfg["features"]["tetracycline_subclass"]).upper()
+    if args.labels == "portal":
+        portal_path = PROJECT_ROOT / amr_cfg["outputs"]["portal_genotype"].format(
+            manifest=args.manifest)
+        portal_provenance = PROJECT_ROOT / amr_cfg["outputs"][
+            "portal_provenance"].format(manifest=args.manifest)
+        # The same verification gate script 11 applies, loaded rather than
+        # reimplemented: a second copy of a provenance check is a second thing
+        # to drift.
+        baseline = _load_script("11_rule_baseline.py")
+        with (PROJECT_ROOT / "configs" / "cohort.yaml").open(encoding="utf-8") as handle:
+            cohort_cfg = yaml.safe_load(handle)
+        refusals = baseline.verify_portal_cache(
+            portal_path, portal_provenance, cohort_cfg, args.manifest)
+        if refusals:
+            print("ERROR: the portal cache cannot be trusted as a label source:",
+                  file=sys.stderr)
+            for reason in refusals:
+                print(f"  - {reason}", file=sys.stderr)
+            print("  Re-run scripts/10_compare_portal.py --manifest "
+                  f"{args.manifest} --fetch-only", file=sys.stderr)
+            return 2
+        hits = pd.read_csv(portal_path, dtype={"element_symbol": str})
+        label_source = f"AMR Portal cache ({portal_path.name})"
+    else:
+        hits = pd.read_csv(PROJECT_ROOT / amr_cfg["outputs"]["features_long"])
+        label_source = "our own AMRFinderPlus run"
+
     carriers = set(
         hits[
             (hits["element_type"] == "AMR")
@@ -263,7 +324,10 @@ def main() -> int:
             & (hits["assembly_id"].isin(accessions))
         ]["assembly_id"]
     )
-    print(f"Carriers   : {len(carriers)}/{len(accessions)} carry a {subclass} determinant")
+    annotated = int(hits["assembly_id"].nunique())
+    print(f"Labels     : {label_source}")
+    print(f"Carriers   : {len(carriers)}/{len(accessions)} carry a {subclass} "
+          f"determinant ({annotated} assemblies annotated)")
 
     # Per-isolate arrays in the distance file's order. The pair properties are
     # then derived inside the block walk instead of being stored per pair.

@@ -113,6 +113,26 @@ criteria:
     thresholds:
       max_largest_cluster_fraction: 0.5
       min_clusters_with_at_least_5: 5
+    # The thresholds above were set for the 95-isolate pilot and are kept
+    # unchanged, because they are what the pilot was judged against and
+    # retrofitting them now would make that judgement meaningless. But
+    # `min_clusters_with_at_least_5: 5` is counted in clusters, not fractions,
+    # so at 8,172 isolates it is satisfied by almost any partition and carries
+    # no information. The scale-free restatement below is what the full cohort
+    # must pass. It is written here BEFORE the full cohort has been clustered;
+    # nothing in it was chosen with a full-cohort result in view.
+    full_cohort_thresholds:
+      max_largest_cluster_fraction: 0.5
+      min_fraction_in_clusters_of_5_plus: 0.30
+      max_singleton_fraction: 0.50
+    full_cohort_why: >
+      Fractions rather than counts, so the same numbers mean the same thing at
+      any cohort size. The singleton ceiling is the one that bites: a singleton
+      cannot serve as a held-out lineage, so a partition that is mostly
+      singletons gives an M7 split barely different from a random one. The
+      pilot sat at 21% singletons with the chosen operating point, and PopPUNK
+      at 56% -- which is why it was rejected -- so 50% separates the two
+      regimes already observed rather than being picked to be passed.
     why: >
       The roadmap names both degenerate outcomes as M5's failure points. A
       single cluster holding most isolates gives no held-out lineage; all

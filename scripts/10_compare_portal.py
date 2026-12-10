@@ -155,6 +155,10 @@ def gene_sets(frame: pd.DataFrame, subtype: str) -> dict[str, set[str]]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", choices=sorted(MANIFESTS), default="pilot")
+    parser.add_argument("--fetch-only", action="store_true",
+                        help="write the portal cache and its provenance "
+                             "sidecar, without comparing against our own "
+                             "annotations (which may not cover the manifest)")
     args = parser.parse_args()
 
     with CONFIG_PATH.open(encoding="utf-8") as handle:
@@ -164,7 +168,7 @@ def main() -> int:
 
     long_path = PROJECT_ROOT / cfg["outputs"]["features_long"]
     qc_path = PROJECT_ROOT / cfg["outputs"]["qc_table"]
-    if not long_path.exists() or not qc_path.exists():
+    if not args.fetch_only and (not long_path.exists() or not qc_path.exists()):
         print("ERROR: run scripts 07, 08 and 09 first.", file=sys.stderr)
         return 2
 
@@ -256,6 +260,14 @@ def main() -> int:
         encoding="utf-8",
         newline="\n",  # .gitattributes declares LF for .json; honour it here too
     )
+
+    if args.fetch_only:
+        covered = portal["assembly_id"].nunique()
+        print("\nFetch only: no comparison run.")
+        print(f"  portal covers {covered:,} of {len(accessions):,} assemblies "
+              f"({len(accessions) - covered:,} absent)")
+        print(f"\nWritten:\n  {portal_path}\n  {provenance_path}")
+        return 0
 
     absent = sorted(set(accessions) - set(portal["assembly_id"]))
 
