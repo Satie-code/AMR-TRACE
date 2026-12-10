@@ -639,17 +639,34 @@ def test_the_selected_threshold_is_not_a_constant_in_the_repository():
     # configs. scripts/15 is a reporter and necessarily discusses the value,
     # which is the opposite of hardcoding it.
     offenders = []
-    candidates = [SCRIPTS / "13_lineage_evaluate.py",
-                  SCRIPTS / "14_lineage_cluster.py",
-                  SCRIPTS / "lineage_io.py"]
-    candidates += list((PROJECT_ROOT / "configs").glob("*.yaml"))
-    for path in candidates:
+    for path in (SCRIPTS / "13_lineage_evaluate.py",
+                 SCRIPTS / "14_lineage_cluster.py",
+                 SCRIPTS / "lineage_io.py"):
         if not path.exists():
             continue
         body = path.read_text(encoding="utf-8")
         for marker in ("0.0115", "0.011500"):
             if marker in body:
                 offenders.append(f"{path.name} contains {marker}")
+
+    # In the configs the distinction is numeric value versus prose: a
+    # hardcoded threshold parses as a float, while the Stage 2 record
+    # legitimately DISCUSSES the value in documentation strings.
+    def floats(node):
+        if isinstance(node, float):
+            yield node
+        elif isinstance(node, dict):
+            for v in node.values():
+                yield from floats(v)
+        elif isinstance(node, list):
+            for v in node:
+                yield from floats(v)
+
+    for path in (PROJECT_ROOT / "configs").glob("*.yaml"):
+        parsed = yaml.safe_load(path.read_text(encoding="utf-8"))
+        for value in floats(parsed):
+            if abs(value - 0.0115) < 1e-12:
+                offenders.append(f"{path.name} holds {value} as a number")
     assert not offenders, "; ".join(offenders)
 
 
@@ -683,3 +700,112 @@ def test_c1_is_not_restated_per_threshold(cfg):
     assert "C1: identical under both" in text
     assert "REGISTRATION SCOPE" in text
     assert "NOT registered:" in text
+
+
+# --------------------------------------------------------------------------
+# Stage 1 integrity, Stage 2 honesty, and selector stability.
+#
+# The first of these caught a real regression: separating C2 from C2-S had
+# silently dropped C2_structure's registered `why` field. Comparing parsed
+# values against the registration commit is the only check that would have
+# noticed, since the thresholds themselves were untouched.
+# --------------------------------------------------------------------------
+
+def _registered_config():
+    import subprocess
+    result = subprocess.run(
+        ["git", "show", "656e71e:configs/lineage.yaml"],
+        cwd=str(PROJECT_ROOT), capture_output=True, text=True,
+    )
+    if result.returncode != 0:
+        pytest.skip("registration commit not reachable")
+    return yaml.safe_load(result.stdout)
+
+
+def test_stage_1_registration_is_unchanged(cfg):
+    """Every registered criterion, the gate and the pinned tools must match
+    656e71e exactly -- not merely in their thresholds. A dropped `why` or a
+    reworded question is a change to the pre-specification."""
+    registered = _registered_config()
+    for name, body in registered["criteria"].items():
+        assert cfg["criteria"].get(name) == body, (
+            f"{name} differs from its registration in 656e71e"
+        )
+    assert cfg["gate"] == registered["gate"]
+    assert cfg["tool"]["packages"] == registered["tool"]["packages"]
+
+
+def test_anything_added_since_registration_declares_itself(cfg):
+    """A criterion the registration does not contain must say what it is, so
+    it cannot be read as pre-specified."""
+    registered = _registered_config()
+    for name in set(cfg["criteria"]) - set(registered["criteria"]):
+        body = cfg["criteria"][name]
+        assert body.get("status", "").startswith("supplementary")
+        assert body.get("governs_gate") is False
+
+
+def test_the_stage_2_record_states_its_true_historical_status(cfg):
+    """It is retrospective documentation, post-pilot and pre-full-cohort. Each
+    of those claims is weaker than preregistration and must be present."""
+    record = cfg["stage_2_record"]
+    assert record["status"] == "retrospective_documentation_not_preregistration"
+    text = " ".join(record["what_this_is"]).lower()
+    assert "selected no method" in text
+    assert "never completed" in text
+    assert "already existed" in text
+    assert "retrospective documentation" in text
+    assert "no full-cohort result has informed" in text
+    # It must not claim the stronger word for itself.
+    assert "preregistration" in text or "preregistered" in text, (
+        "the record should name preregistration in order to disclaim it")
+    assert record["procedure"]["step_1_candidate_grid"]["total_settings"] == 180
+
+
+def test_the_stage_2_record_matches_the_selector_it_documents(cfg):
+    """Documentation that drifts from the code is worse than none. The exact
+    selection expression, the linkages and the grid must still be what the
+    selector contains."""
+    record = cfg["stage_2_record"]
+    source = (SCRIPTS / "14_lineage_cluster.py").read_text(encoding="utf-8")
+
+    assert record["version"]["selection_expression"] in source
+    grid = record["procedure"]["step_1_candidate_grid"]
+    assert tuple(grid["linkages"]) == ("single", "average", "complete")
+    assert "LINKAGES = (\"single\", \"average\", \"complete\")" in source
+    assert "np.linspace(args.min_threshold, args.max_threshold, args.steps)" in source
+    # the documented grid endpoints and step count are the code's defaults
+    assert 'default=0.0005' in source
+    assert 'default=0.030' in source
+    assert 'default=60' in source
+
+
+def test_the_documented_tie_break_is_what_pandas_actually_does():
+    """The record claims ties resolve to the first row in sweep order: single
+    before average before complete, lowest threshold within a linkage. That is
+    an observed behaviour, not a documented guarantee, so it is re-observed
+    here rather than trusted."""
+    rows = []
+    for method in ("single", "average", "complete"):
+        for threshold in (0.001, 0.002, 0.003):
+            rows.append({"linkage": method, "threshold": threshold,
+                         "ami_vs_st": 0.5})
+    sweep = pd.DataFrame(rows)
+    usable = sweep[sweep["threshold"] > 0.001]      # filtering keeps the index
+    best = usable.loc[usable["ami_vs_st"].idxmax()]
+    assert best["linkage"] == "single"
+    assert best["threshold"] == 0.002
+
+
+def test_no_candidate_setting_is_silently_skipped():
+    """The record states there is no try/except inside the sweep, so a failing
+    setting aborts the run rather than vanishing from the candidate pool. A
+    silently dropped candidate would move the argmax with no record of why."""
+    source = (SCRIPTS / "14_lineage_cluster.py").read_text(encoding="utf-8")
+    start = source.index("    rows = []")
+    end = source.index("sweep = pd.DataFrame(rows)")
+    assert "try" not in source[start:end]
+    assert "except" not in source[start:end]
+    # And an empty candidate pool must refuse rather than choose.
+    assert "No setting satisfies C2" in source
+    assert "return 1" in source

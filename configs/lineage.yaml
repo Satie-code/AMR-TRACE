@@ -113,6 +113,10 @@ criteria:
     thresholds:
       max_largest_cluster_fraction: 0.5
       min_clusters_with_at_least_5: 5
+    why: >
+      The roadmap names both degenerate outcomes as M5's failure points. A
+      single cluster holding most isolates gives no held-out lineage; all
+      singletons make a lineage-aware split equivalent to a random one.
     # The thresholds above are the REGISTERED criterion. They were fixed in
     # 656e71e before any clustering was run, they are what the pilot was
     # judged against, and they are not modified here: retrofitting them would
@@ -242,3 +246,127 @@ outputs:
   assignments: data/processed/lineage_assignments_{manifest}.csv
   threshold_sensitivity: results/tables/lineage_threshold_sensitivity_{manifest}.csv
   validation_audit: results/tables/lineage_validation_{manifest}.txt
+
+# ===========================================================================
+# STAGE 2 RECORD -- retrospective documentation of the selection procedure
+# ===========================================================================
+#
+# READ THIS BEFORE TREATING ANY OF IT AS PRE-SPECIFIED. It is not.
+#
+# The file's own header promised a stage 2 carrying "the selected method, its
+# parameters and the evidence that chose it", to be committed before the pilot
+# validation ran. That never happened: 3e4655e, the commit that selected the
+# method and validated it on the pilot, touched this file only to add the two
+# tool constraints above. The procedure went into scripts/14_lineage_cluster.py
+# and was never written down here.
+#
+# This block closes that gap by DESCRIBING what the code already does. It adds
+# no authority the procedure did not already have.
+stage_2_record:
+  status: retrospective_documentation_not_preregistration
+
+  # The five things a reader must not be allowed to misread.
+  what_this_is:
+    - >
+      Stage 1 (656e71e) registered the six evaluation criteria C1-C6 and the
+      pinned tool versions. It selected NO method; its own header says so.
+    - >
+      The Stage 2 registration this file promised was never completed before
+      the pilot method selection. It is being written now, afterwards.
+    - >
+      The procedure documented here already existed in
+      scripts/14_lineage_cluster.py and is the procedure that produced the
+      pilot result. Nothing about it is being invented or altered.
+    - >
+      This is retrospective documentation: post-pilot and pre-full-cohort
+      formalisation. That is a weaker claim than preregistration and must
+      never be reported as the stronger one.
+    - >
+      No full-cohort result has informed this procedure or this record. At the
+      time of writing, the full-cohort clustering had not been run.
+
+  # Exactly what the code does, in the order it does it.
+  procedure:
+    step_1_candidate_grid:
+      linkages: [single, average, complete]
+      note: >
+        In this order, which matters for tie-breaking. All three are valid on a
+        precomputed non-Euclidean distance; ward, centroid and median are
+        absent because they assume Euclidean coordinates that mash distances
+        do not provide.
+      thresholds: >
+        numpy.linspace(0.0005, 0.030, 60) -- 60 points from 0.000500 to
+        0.030000 inclusive, in steps of exactly 0.000500. Measured, not
+        inferred. 0.011500 is on the grid.
+      total_settings: 180
+      implementation: >
+        One scipy linkage per method, reused across all 60 thresholds via
+        fcluster(criterion="distance"); not 180 linkage calls.
+
+    step_2_filter:
+      rule: >
+        Keep only settings satisfying the REGISTERED C2 thresholds above:
+        max_largest_cluster_fraction 0.5 and min_clusters_with_at_least_5 5.
+      note: >
+        The registered criterion, at every scale. The supplementary
+        C2_S_structure_supplementary block is NOT used here and never has
+        been.
+
+    step_3_objective:
+      rule: >
+        Among the surviving settings, take the highest adjusted mutual
+        information against MLST sequence type (sklearn
+        adjusted_mutual_info_score), as
+        usable.loc[usable["ami_vs_st"].idxmax()].
+      note: >
+        Unchanged, character for character, since 3e4655e.
+
+  # Behaviours that are easy to assume wrongly, so they were run and observed.
+  deterministic_tie_breaking:
+    mechanism: >
+      pandas idxmax returns the FIRST occurrence of the maximum in index
+      order. The sweep is built by iterating linkages in the order listed
+      above and thresholds ascending within each linkage, and filtering with a
+      boolean mask preserves those original index labels.
+    resolution: >
+      A tie therefore resolves to single linkage before average before
+      complete, and to the lowest threshold within a linkage.
+    verified_by: >
+      Constructed a sweep with every AMI equal, filtered it the same way, and
+      observed the argmax land on the first surviving row. Not taken from
+      documentation.
+    caveat: >
+      This is deterministic but arbitrary: it is an artefact of row order, not
+      a principled preference for coarser linkage. An exact tie has not
+      occurred in practice, and if one ever decides the operating point that
+      fact belongs in the audit rather than hidden behind a stable answer.
+
+  candidate_failure_handling:
+    no_setting_satisfies_c2: >
+      If the C2 filter leaves nothing, the script writes the full sweep to the
+      threshold_sensitivity output, prints "No setting satisfies C2. The sweep
+      is written out; nothing is chosen." to stderr, and exits 1 WITHOUT
+      choosing or writing any assignments. A later pipeline step cannot then
+      proceed on a silently absent partition.
+    per_setting_errors: >
+      There is no try/except inside the sweep. An exception from linkage or
+      fcluster aborts the whole run rather than skipping that setting. This is
+      deliberate to the extent that a silently dropped candidate would change
+      the argmax without any record, but it is stated here rather than
+      presented as a designed fallback.
+    rejected_candidate_method: >
+      PopPUNK was evaluated and rejected on measured grounds, not excluded a
+      priori; see the audit's C2 and C3 sections. Its rejection is recorded
+      with the numbers that produced it.
+
+  version:
+    procedure_introduced_in: 3e4655e
+    selector_file: scripts/14_lineage_cluster.py
+    selection_expression: 'usable.loc[usable["ami_vs_st"].idxmax()]'
+    pinned_by: >
+      tests/test_lineage.py asserts this expression is still present in the
+      selector, so the code and this record cannot drift apart unnoticed. The
+      audit records the selector's live SHA-256 at run time, which a static
+      hash written here could not do without going stale.
+    record_written_in: >
+      This commit. Before it, the full-cohort clustering had not been run.
