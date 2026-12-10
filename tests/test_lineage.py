@@ -1012,3 +1012,70 @@ def test_the_audit_says_why_the_unverified_are_excluded(cfg):
     assert "sole reason they are excluded" in source
     # and the opposite case must be handled too, not just asserted
     assert "they would " in source and "have been removed anyway" in source
+
+
+def test_the_review_section_answers_all_four_questions(cfg):
+    """The reviewer should not have to assemble an answer from twelve
+    sections. Each question gets a heading and an answer derived from the
+    measured verdicts."""
+    audit = PROJECT_ROOT / cfg["outputs"]["validation_audit"].format(manifest="pilot")
+    if not audit.exists():
+        pytest.skip("no validation audit")
+    text = audit.read_text(encoding="utf-8")
+    assert "M5 REVIEW: THE FOUR QUESTIONS" in text
+    for heading in (
+        "1. IS THE SELECTED LINEAGE METHOD DEFENSIBLE?",
+        "2. DID THE REGISTERED CRITERIA ACTUALLY PASS?",
+        "3. WHICH QUESTIONS REMAIN UNRESOLVED?",
+        "4. IS THE COHORT READY FOR M6 MODELLING?",
+    ):
+        assert heading in text, f"missing: {heading}"
+
+
+def test_the_script_does_not_declare_m6_readiness(cfg):
+    """The report is the decision gate. A script that printed "ready" would be
+    making the call it exists to inform, from the same numbers the reviewer is
+    being asked to weigh."""
+    audit = PROJECT_ROOT / cfg["outputs"]["validation_audit"].format(manifest="pilot")
+    if not audit.exists():
+        pytest.skip("no validation audit")
+    flat = " ".join(audit.read_text(encoding="utf-8").split())
+    assert "This report does not answer that" in flat
+    assert "What a yes would additionally require the reviewer to accept" in flat
+    # No self-issued verdict on readiness.
+    for claim in ("the cohort is ready for M6", "ready to proceed to M6",
+                  "M6 may begin", "cleared for M6"):
+        assert claim.lower() not in flat.lower(), f"self-declared: {claim}"
+
+
+def test_the_review_section_carries_no_hardcoded_population_count(cfg):
+    """An earlier draft said "not that 8,144 genomes were typed" in the pilot
+    audit, which reports 95. A figure that is wrong for the population being
+    reported is the same error class as the stale pilot literals this audit
+    was rewritten to remove."""
+    source = (SCRIPTS / "15_lineage_validate.py").read_text(encoding="utf-8")
+    start = source.index("M5 REVIEW: THE FOUR QUESTIONS")
+    end = source.index('add("NEXT STEP")')
+    section = source[start:end]
+    for literal in ("8,144", "8144", "8,170", "8,172"):
+        assert literal not in section, (
+            f"the review section hardcodes {literal}; it must come from the data")
+
+
+def test_unresolved_items_are_derived_from_the_verdicts(cfg):
+    """The list must grow and shrink with the measurements rather than being a
+    fixed paragraph: a 'not demonstrated' criterion has to appear in it."""
+    source = (SCRIPTS / "15_lineage_validate.py").read_text(encoding="utf-8")
+    assert "for name in not_shown:" in source
+    assert "open_items.append(" in source
+
+    audit = PROJECT_ROOT / cfg["outputs"]["validation_audit"].format(manifest="pilot")
+    if not audit.exists():
+        pytest.skip("no validation audit")
+    text = audit.read_text(encoding="utf-8")
+    section = text[text.index("3. WHICH QUESTIONS REMAIN UNRESOLVED?"):
+                   text.index("4. IS THE COHORT READY")]
+    for name, verdict in [(k, v) for k, v in
+                          [("C6_fragmentation_robustness", "not demonstrated")]]:
+        if verdict in text:
+            assert name in section, f"{name} is undemonstrated but not listed"

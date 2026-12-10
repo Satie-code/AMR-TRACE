@@ -1563,6 +1563,185 @@ def main() -> int:
         add(f"    .venv\\Scripts\\python.exe {command}")
     add("")
 
+    # ======================= the four review questions ====================
+    add("M5 REVIEW: THE FOUR QUESTIONS")
+    add("=" * 72)
+    add("  Answered from the measurements above. The fourth is left open on")
+    add("  purpose: this report is the decision gate, not the decision.")
+    add("")
+
+    passed = [k for k, v in verdicts.items()
+              if v.startswith("pass") and "not demonstrated" not in v]
+    not_shown = [k for k, v in verdicts.items() if "not demonstrated" in v]
+    failed_now = [k for k, v in verdicts.items() if v.startswith("FAIL")]
+
+    # ---- 1. is the method defensible? -----------------------------------
+    add("  1. IS THE SELECTED LINEAGE METHOD DEFENSIBLE?")
+    add("")
+    add("     What supports it:")
+    add(f"       - Candidates were compared on measurements, not preference. "
+        f"PopPUNK")
+    add("         was run to completion and rejected on its cluster-size")
+    add("         distribution, which is recorded with the numbers that produced")
+    add("         it rather than as a verdict.")
+    if "C1_label_leakage" in verdicts:
+        add(f"       - C1, the criterion with veto power: "
+            f"{verdicts['C1_label_leakage']}.")
+    if "C4_biological_plausibility" in verdicts:
+        add(f"       - Concordance with MLST: AMI {mash_summary['ami_vs_st']:.4f}, "
+            f"ARI {mash_summary['ari_vs_st']:.4f}.")
+    cpd_ok = (mash_summary.get("cross_process_determinism") or {}).get("identical")
+    if cpd_ok:
+        add("       - Assignments reproduce byte-identically across two")
+        add("         independent processes under different hash seeds.")
+    add("       - Every tool version is pinned and verified as observed rather")
+    add("         than declared.")
+    add("")
+    add("     What a reviewer should weigh against it:")
+    for index, line in enumerate(_wrapped(
+            "The threshold-selection procedure is NOT part of the "
+            "registration. It was written alongside the pilot analysis and is "
+            "documented retrospectively in the Stage 2 record. It is "
+            "deterministic and now fully specified, but it does not carry "
+            "pre-specified authority, and a reviewer may reasonably weigh it "
+            "as a post-hoc choice.", indent="         ")):
+        add(("       - " + line.lstrip()) if index == 0 else line)
+    for index, line in enumerate(_wrapped(
+        "The selection objective maximises agreement with MLST. That makes the "
+        "lineages partly a restatement of sequence types rather than an "
+        "independent population structure, which is a real limitation of the "
+        "objective and not a defect of its implementation.",
+        indent="         ")):
+        add(("       - " + line.lstrip()) if index == 0 else line)
+    if len(table) > 1000:
+        for index, line in enumerate(_wrapped(
+            "C1's determinant labels come from the AMR portal rather than from "
+            "this project's own AMRFinderPlus run, which covers the pilot only. "
+            "On the pilot the substitution leaves the within-ST result "
+            "identical, but that is evidence from 95 isolates applied to a "
+            "cohort decision.", indent="         ")):
+            add(("       - " + line.lstrip()) if index == 0 else line)
+    add("")
+
+    # ---- 2. did the registered criteria pass? ---------------------------
+    add("  2. DID THE REGISTERED CRITERIA ACTUALLY PASS?")
+    add("")
+    add(f"     Registered criteria: {len(cfg['gate']['pilot_must_pass'])}. "
+        f"Population: {len(table):,} isolates.")
+    add("")
+    add(f"     Passed outright          {len(passed)}")
+    for name in cfg["gate"]["pilot_must_pass"]:
+        if name in passed:
+            add(f"       {name}")
+    add(f"     Passed but NOT DEMONSTRATED {len(not_shown)}")
+    for name in cfg["gate"]["pilot_must_pass"]:
+        if name in not_shown:
+            add(f"       {name:<32} {verdicts[name]}")
+    add(f"     Failed                   {len(failed_now)}")
+    for name in cfg["gate"]["pilot_must_pass"]:
+        if name in failed_now:
+            add(f"       {name:<32} {verdicts[name]}")
+    add("")
+    if not_shown:
+        for line in _wrapped(
+            "A criterion recorded as 'not demonstrated' is not a pass that has "
+            "been earned. It means the test ran and failed to resolve the "
+            "question, so the gate is satisfied on a technicality that a "
+            "reviewer is entitled to reject. The distinction is kept in every "
+            "section rather than collapsed into a pass count.", indent="     "):
+            add(line)
+        add("")
+    add("     Outside the registered set, and not counted above:")
+    if c2s_ok is not None:
+        add(f"       C2-S supplementary structural assessment: "
+            f"{'PASS' if c2s_ok else 'FAIL'}")
+        add("       Not preregistered, not part of the gate, did not select the")
+        add("       operating point. See the C2-S section.")
+    add("")
+
+    # ---- 3. what remains unresolved? ------------------------------------
+    add("  3. WHICH QUESTIONS REMAIN UNRESOLVED?")
+    add("")
+    open_items = []
+    for name in not_shown:
+        open_items.append(
+            f"{name}: the test ran and did not resolve the question. See that "
+            f"criterion's section for the interval, which says what effect "
+            f"sizes remain compatible with the data.")
+    if c6:
+        mh_or = (c6.get("structure_stratified") or {}).get("odds_ratio")
+        if mh_or is None:
+            open_items.append(
+                "C6 conditioned on population structure: not estimable on this "
+                "population, so whether the fragmentation association is "
+                "technical or structural is unanswered.")
+        sweep_c6 = [e for e in (c6.get("qc_threshold_sensitivity") or [])
+                    if "odds_ratio" in e]
+        if len(sweep_c6) > 1:
+            ors = [e["odds_ratio"] for e in sweep_c6]
+            if max(ors) - min(ors) > 0.5:
+                open_items.append(
+                    f"C6's sensitivity to the QC cut: the odds ratio moves "
+                    f"{min(ors):.2f} to {max(ors):.2f} as the contig threshold "
+                    f"is tightened, so the result is a statement about the tail "
+                    f"of the quality distribution rather than a stable property.")
+    if chosen_shape.get("singleton_fraction", 0) > 0.05:
+        open_items.append(
+            f"{chosen_shape['singletons']:,} isolates "
+            f"({chosen_shape['singleton_fraction']:.1%}) are singletons. A "
+            f"singleton cannot serve as a held-out lineage, so M7's fold "
+            f"construction needs a stated rule for them that does not exist yet.")
+    open_items.append(
+        "Phylogroup assignment (ClermonTyping) is deliberately omitted, so the "
+        "only biological cross-check is MLST. Recorded as a choice, not an "
+        "oversight, but it means one axis of plausibility is unexamined.")
+    open_items.append(
+        "The selection procedure is documented retrospectively rather than "
+        "preregistered, so its authority rests on being deterministic and "
+        "disclosed, not on having been fixed in advance.")
+    for index, item in enumerate(open_items, start=1):
+        for line in _wrapped(f"{index}. {item}", indent="     "):
+            add(line)
+        add("")
+
+    # ---- 4. ready for M6? -----------------------------------------------
+    add("  4. IS THE COHORT READY FOR M6 MODELLING?")
+    add("")
+    for line in _wrapped(
+        "This report does not answer that. The six-criterion report is the "
+        "decision gate, and a script that printed 'ready' would be making the "
+        "call it exists to inform, from the same numbers the reviewer is being "
+        "asked to weigh.", indent="     "):
+        add(line)
+    add("")
+    add("     What is established:")
+    add(f"       - A reconciled population: every one of the "
+        f"{len(manifest_ids):,} declared")
+    add("         isolates is accounted for through to a lineage or a stated")
+    add("         exclusion, and the counts balance.")
+    add(f"       - A partition of {len(table):,} isolates into "
+        f"{chosen_shape['n_clusters']:,} lineages, reproducible")
+    add("         byte-identically, with the method and parameters recorded.")
+    add(f"       - {len(passed)} of {len(cfg['gate']['pilot_must_pass'])} "
+        f"registered criteria passed outright.")
+    add("")
+    add("     What a yes would additionally require the reviewer to accept:")
+    add("       - that a 'not demonstrated' criterion is adequate for the use")
+    add("         the lineages will be put to;")
+    add("       - that lineages selected to agree with MLST are a meaningful")
+    add("         basis for testing generalisation to unseen population")
+    add("         structure, given that agreement was the selection objective;")
+    add("       - that the unresolved items in question 3 do not bear on the M6")
+    add("         claim, or that they will be resolved before M7 relies on them.")
+    add("")
+    for line in _wrapped(
+        f"The milestone worth claiming is not that {len(table):,} genomes were "
+        f"typed and clustered. It is whether the population and lineage "
+        f"structure are defensible enough that a later generalisation result "
+        f"means something. That judgement is the reviewer's.", indent="     "):
+        add(line)
+    add("")
+
     add("NEXT STEP")
     add("-" * 72)
     add("  Confirm the full-cohort run, which re-tests C1 and C6 with power, then")
