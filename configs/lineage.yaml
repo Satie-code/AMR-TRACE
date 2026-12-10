@@ -370,3 +370,40 @@ stage_2_record:
       hash written here could not do without going stale.
     record_written_in: >
       This commit. Before it, the full-cohort clustering had not been run.
+
+# ---------------------------------------------------------------------------
+# Which isolates make up the evaluated population.
+#
+# Not a criterion and not part of the gate: a record of a decision, so that a
+# later reader does not have to infer it from two counts failing to match.
+population:
+  definition: verified_cohort_intersected_with_qc_passing
+  manifest: data/metadata/assembly_manifest.tsv
+  order: >
+    Manifest order is preserved. scipy's fcluster numbers clusters by first
+    appearance in the input, so clustering the same isolates in a different
+    order gives the same partition under permuted labels, and a lineage
+    identifier would stop meaning what it meant in an earlier run.
+  verification:
+    source: data/metadata/accession_verification.csv
+    keep_only: ok
+    excluded_on_the_full_manifest: 2
+    reasons: [biosample_mismatch, organism_mismatch]
+    both_passed_qc: true
+    why: >
+      Verification is the sole reason these two are excluded: both passed QC,
+      so without this filter they would have been sketched, clustered and
+      counted, and the cohort would be reported as 8,172 where it is 8,170.
+      An accession that no longer matches the biosample or organism recorded
+      for it is not a member of the cohort, and an organism mismatch may not
+      be E. coli at all -- which in a mash distance matrix does not merely add
+      a row, it can move a cluster boundary. Confirmed on review rather than
+      assumed.
+  qc:
+    source: configs/amrfinder.yaml outputs.qc_table
+    keep_only: qc_pass
+    note: >
+      Counted over the verified cohort, not over the manifest. Mixing the two
+      denominators would make the reconciliation report an imbalance of
+      exactly the excluded isolates, which is worse than no check because it
+      teaches a reader to skip the line.

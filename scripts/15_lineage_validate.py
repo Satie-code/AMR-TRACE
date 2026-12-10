@@ -1046,6 +1046,31 @@ def main() -> int:
     for _note in _recon_notes:
         add(f"    verification: {_note}")
     if _recon_notes:
+        # Whether verification is the SOLE reason they are out. A reader could
+        # otherwise assume QC had already removed them, which would make the
+        # verification filter look redundant when it is not.
+        excluded_ids = manifest_ids - verified_ids
+        excluded_passing = int(
+            qc_all[qc_all["assembly_id"].isin(excluded_ids)]["qc_pass"]
+            .astype(bool).sum())
+        if excluded_passing:
+            for line in _wrapped(
+                f"{excluded_passing} of those {len(excluded_ids)} PASSED QC, so "
+                f"verification is the sole reason they are excluded: without "
+                f"this filter they would have been sketched, clustered and "
+                f"counted. The exclusion is a deliberate decision, confirmed on "
+                f"review, on the grounds that an accession no longer matching "
+                f"its recorded biosample or organism is not a cohort member -- "
+                f"and an organism mismatch may not be E. coli, which in a mash "
+                f"distance matrix does not merely add a row but can move a "
+                f"cluster boundary.", indent="    "):
+                add(line)
+        else:
+            for line in _wrapped(
+                f"None of those {len(excluded_ids)} passed QC, so they would "
+                f"have been removed anyway and the verification filter changes "
+                f"nothing on this population.", indent="    "):
+                add(line)
         add("")
     if reconciliation_balances:
         add("  Balances: verified plus unverified equals the manifest, QC-passing")

@@ -986,3 +986,29 @@ def test_the_audit_does_not_read_nonsignificance_as_no_association(cfg):
     assert "SENSITIVITY TO THE QC EXCLUSION THRESHOLD" in flat
     assert "CONDITIONED ON POPULATION STRUCTURE" in flat
     assert "PHENOTYPE-STRATIFIED QC OUTCOMES" in flat
+
+
+def test_the_population_record_matches_the_code_that_builds_it(cfg):
+    """The population definition is recorded in the config so a reader need not
+    infer it from two counts failing to match. It must agree with what
+    resolve_population actually does."""
+    record = cfg["population"]
+    assert record["definition"] == "verified_cohort_intersected_with_qc_passing"
+    assert record["verification"]["keep_only"] == "ok"
+
+    source = (SCRIPTS / "lineage_io.py").read_text(encoding="utf-8")
+    # verification is applied BEFORE qc, as the record implies by naming the
+    # verified cohort as the thing QC is counted over
+    assert source.index('verdict.get(a, "missing") != "ok"') < source.index(
+        'if exclude_failures:')
+
+
+def test_the_audit_says_why_the_unverified_are_excluded(cfg):
+    """Both excluded isolates passed QC, so verification is the sole reason
+    they are out. Without that sentence a reader could assume QC had already
+    removed them and conclude the verification filter is redundant."""
+    source = (SCRIPTS / "15_lineage_validate.py").read_text(encoding="utf-8")
+    assert "PASSED QC, so " in source
+    assert "sole reason they are excluded" in source
+    # and the opposite case must be handled too, not just asserted
+    assert "they would " in source and "have been removed anyway" in source
