@@ -319,8 +319,28 @@ def main() -> int:
     cohort = pd.read_csv(COHORT, dtype=str)
     verification = pd.read_csv(VERIFICATION, dtype=str)
 
+    # Phenotype comes from cohort.csv for every manifest. The pilot manifest
+    # carries its own copy, written by scripts/04_prepare_pilot.py from this
+    # same file; the full manifest carries only biosample_id and assembly_id.
+    # Selecting phenotype here and dropping the manifest's copy keeps one
+    # source of truth and avoids a phenotype_x/phenotype_y collision.
+    if "phenotype" in manifest.columns:
+        check = manifest[["assembly_id", "phenotype"]].merge(
+            cohort[["assembly_id", "phenotype"]], on="assembly_id",
+            how="left", suffixes=("_manifest", "_cohort"))
+        clash = check[check["phenotype_manifest"] != check["phenotype_cohort"]]
+        if len(clash):
+            raise SystemExit(
+                f"{manifest_path.name} and {COHORT.name} disagree on the "
+                f"phenotype of {len(clash)} accession(s), e.g. "
+                f"{clash['assembly_id'].head(3).tolist()}. Refusing to pick "
+                "one: the labels decide what every downstream result means."
+            )
+        manifest = manifest.drop(columns=["phenotype"])
+
     table = manifest.merge(
-        cohort[["assembly_id", "source_database", "collection_year", "country"]],
+        cohort[["assembly_id", "phenotype", "source_database",
+                "collection_year", "country"]],
         on="assembly_id",
         how="left",
     ).merge(
@@ -391,6 +411,14 @@ def main() -> int:
     n_pass = int(table["qc_pass"].sum())
     n_fail = len(table) - n_pass
 
+    missing_phenotype = table["phenotype"].isna().sum()
+    if missing_phenotype:
+        raise SystemExit(
+            f"{missing_phenotype} of {len(table)} isolates have no phenotype "
+            f"after joining {COHORT.name}. Refusing to continue: a missing "
+            "label would silently weaken C5's confounding test and the "
+            "phenotype distribution rather than fail."
+        )
     prevalence_before = (table["phenotype"] == "resistant").mean()
     passed = table[table["qc_pass"]]
     prevalence_after = (
