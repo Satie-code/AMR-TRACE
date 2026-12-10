@@ -200,6 +200,9 @@ def main() -> int:
     contigs = table["n_contigs"]
 
     structural, scale_free = structural_criteria(cfg, args.manifest)
+    sweep_path_early = PROJECT_ROOT / cfg["outputs"]["threshold_sensitivity"].format(
+        manifest=args.manifest)
+    sweep = pd.read_csv(sweep_path_early) if sweep_path_early.exists() else None
 
     # ---- reconciliation inputs, all measured ----------------------------
     manifest_path = PROJECT_ROOT / MANIFESTS[args.manifest]
@@ -364,9 +367,14 @@ def main() -> int:
         verdicts["C1_label_leakage"] = "FAIL"
     add("")
 
-    # ======================= C2 ===========================================
-    add("C2  CLUSTER-SIZE STRUCTURE")
+    # ======================= C2 (REGISTERED) ==============================
+    add("C2  CLUSTER-SIZE STRUCTURE  --  REGISTERED CRITERION")
     add("-" * 72)
+    add("  Registered in configs/lineage.yaml (criteria.C2_structure) in commit")
+    add("  656e71e, before any clustering was run. Not modified since. This is")
+    add("  the criterion the gate uses, and the one the operating point was")
+    add("  selected under, at every scale.")
+    add("")
     add(f"  {'partition':<22} {'clusters':>8} {'largest':>8} {'frac':>7} "
         f"{'singletons':>11} {'>=5':>5}")
     rows = [("mash lineages", lineage), ("MLST sequence types", st)]
@@ -381,59 +389,33 @@ def main() -> int:
             f"{shape['clusters_ge_5']:>5}")
     add("")
     chosen_shape = shapes["mash lineages"]
-    # Both threshold sets are reported. The registered criterion is the
-    # count-based one; the scale-free restatement was pre-registered before any
-    # full-cohort clustering and is shown ALONGSIDE it, not instead of it, so
-    # that nothing registered is quietly replaced.
     registered = dict(cfg["criteria"]["C2_structure"]["thresholds"])
     c2_registered_ok = satisfies_structure(chosen_shape, registered)
-    c2_ok = satisfies_structure(chosen_shape, structural)
-    add("  Cluster-size distribution:")
+    add("  Cluster-size distribution of the selected partition:")
     for line in size_histogram(lineage.value_counts()):
         add(line)
     add("")
-    add(f"  As registered for the pilot: largest cluster <= "
-        f"{registered['max_largest_cluster_fraction']:.0%}, at least "
-        f"{registered['min_clusters_with_at_least_5']} clusters of 5+")
-    add(f"    observed: largest {chosen_shape['largest_fraction']:.1%}, "
-        f"{chosen_shape['clusters_ge_5']} clusters of 5+  -> "
-        f"{'PASS' if c2_registered_ok else 'FAIL'}")
-    if scale_free:
-        add("")
-        add("  NOTE: at this cohort size the count-based rule above is satisfied by")
-        add("  almost any partition, so it is reported for completeness but carries")
-        add("  little information. The scale-free restatement below was written into")
-        add("  configs/lineage.yaml before the cohort was clustered.")
+    add("  Registered thresholds, and what was observed:")
+    add(f"    largest cluster       <= "
+        f"{registered['max_largest_cluster_fraction']:.0%}"
+        f"      observed {chosen_shape['largest_fraction']:.1%}")
+    add(f"    clusters of 5 or more >= "
+        f"{registered['min_clusters_with_at_least_5']}"
+        f"        observed {chosen_shape['clusters_ge_5']}")
     add("")
-    if scale_free:
-        add("  Requirement (scale-free, pre-registered for the full cohort before")
-        add("  it was clustered; the pilot's count-based rule would be satisfied by")
-        add("  almost any partition of 8,172 isolates and so would test nothing):")
-        add(f"    largest cluster          <= "
-            f"{structural['max_largest_cluster_fraction']:.0%}"
-            f"   observed {chosen_shape['largest_fraction']:.1%}")
-        add(f"    isolates in clusters >=5 >= "
-            f"{structural['min_fraction_in_clusters_of_5_plus']:.0%}"
-            f"   observed {chosen_shape['fraction_in_clusters_of_5_plus']:.1%}")
-        add(f"    singletons               <= "
-            f"{structural['max_singleton_fraction']:.0%}"
-            f"   observed {chosen_shape['singleton_fraction']:.1%}")
-    else:
-        # Already stated above as the registered requirement; not repeated.
-        pass
-    add(f"  the selected partition has its largest cluster at "
-        f"{chosen_shape['largest_fraction']:.1%}, "
-        f"{chosen_shape['fraction_in_clusters_of_5_plus']:.1%} of isolates in "
-        f"clusters of 5 or more,")
-    add(f"  and {chosen_shape['singleton_fraction']:.1%} singletons.")
-    add(f"  {'PASS' if c2_ok else 'FAIL'}")
+    add(f"  REGISTERED RESULT: {'PASS' if c2_registered_ok else 'FAIL'}")
+    add("")
+    add(f"  Singleton proportion {chosen_shape['singleton_fraction']:.1%}; "
+        f"{chosen_shape['fraction_in_clusters_of_5_plus']:.1%} of isolates lie in")
+    add("  clusters of five or more. Those two proportions are descriptive here:")
+    add("  the registered criterion does not test them.")
     add("")
     add("  Neither degenerate outcome the roadmap warns of occurred: no giant")
-    add("  cluster, and not all singletons. But "
-        f"{chosen_shape['singletons']} of {len(table)} isolates ARE singletons,")
-    add("  and a singleton cannot serve as a held-out lineage on its own. M7 will")
-    add("  have to group the small clusters into folds, and the audit for that")
-    add("  step should say how.")
+    add(f"  cluster, and not all singletons. But {chosen_shape['singletons']:,} of "
+        f"{len(table):,} isolates ARE")
+    add("  singletons, and a singleton cannot serve as a held-out lineage on its")
+    add("  own. M7 will have to group the small clusters into folds, and the audit")
+    add("  for that step should say how.")
     if poppunk is not None:
         pp_shape = shapes["PopPUNK clusters"]
         add("")
@@ -444,8 +426,149 @@ def main() -> int:
         add("  split can use: at that granularity holding out a cluster approaches")
         add("  holding out a single isolate, and the split stops differing")
         add("  meaningfully from a random one.")
-    verdicts["C2_structure"] = "pass" if c2_ok else "FAIL"
+    verdicts["C2_structure"] = "pass" if c2_registered_ok else "FAIL"
     add("")
+
+    # ============== C2-S (SUPPLEMENTARY, NOT REGISTERED) ==================
+    supp_block = cfg["criteria"].get("C2_S_structure_supplementary")
+    c2s_ok = None
+    if supp_block:
+        supp = dict(supp_block["thresholds"])
+        c2s_ok = satisfies_structure(chosen_shape, supp)
+        add("C2-S  SUPPLEMENTARY STRUCTURAL ASSESSMENT  --  NOT A REGISTERED CRITERION")
+        add("-" * 72)
+        add("  STATUS. Supplementary and post-pilot. This is NOT preregistered and")
+        add("  must not be reported as though it were. It was added to")
+        add(f"  configs/lineage.yaml in commit {supp_block['introduced_in']}, "
+            f"after the pilot had been")
+        add("  validated and its results recorded, and before the full cohort was")
+        add("  clustered. Post-pilot and pre-cohort is a weaker claim than")
+        add("  preregistration. It does not feed the gate, it did not select the")
+        add("  operating point, and it does not override the registered result.")
+        add("")
+        add("  DISCLOSURE. The commit that introduced it is titled \"Pre-register the")
+        add("  full-cohort structural criterion\". That title used the wrong word.")
+        add("  The history is not rewritten; this paragraph is the correction, and")
+        add("  configs/lineage.yaml carries the same correction.")
+        add("")
+        add("  RATIONALE. The registered criterion's second threshold counts")
+        add("  clusters rather than proportions, so it was expected to lose its")
+        add("  discriminating power as the cohort grows: five clusters of five or")
+        add("  more is a weak demand of 8,172 isolates. Whether it has actually")
+        add("  lost it at this scale is measured below rather than assumed -- on")
+        add("  the pilot it had not, admitting only 33 of 180 settings. Either way")
+        add("  this is reported as a limitation of the registered criterion, not")
+        add("  repaired in place.")
+        add("")
+        add("  THRESHOLD-SELECTION BASIS. All three come from regimes measured on")
+        add("  the pilot, before any full-cohort partition existed:")
+        add("    - singleton ceiling 50%: the selected pilot operating point sat at")
+        add("      21.1% singletons and the rejected PopPUNK partition at 55.8%, so")
+        add("      50% separates two already-observed regimes.")
+        add("    - floor of 30% of isolates in clusters of 5+: below the pilot's")
+        add("      observed 51.6%.")
+        add("    - largest-cluster ceiling 50%: carried over unchanged from the")
+        add("      registered criterion.")
+        add("  No full-cohort clustering result informed any of them.")
+        add("")
+        # Measured, not asserted. An earlier draft of this audit claimed the
+        # singleton ceiling was the binding constraint; on the pilot sweep it
+        # is not, and the direction matters for how C2-S should be read.
+        if sweep is not None:
+            reg_mask = sweep.apply(
+                lambda row: satisfies_structure(row.to_dict(), registered), axis=1)
+            sup_mask = sweep.apply(
+                lambda row: satisfies_structure(row.to_dict(), supp), axis=1)
+            only_reg = int((reg_mask & ~sup_mask).sum())
+            only_sup = int((sup_mask & ~reg_mask).sum())
+            add("  HOW THE TWO RELATE, over the whole sweep of "
+                f"{len(sweep)} settings:")
+            add(f"    satisfy the registered criterion      {int(reg_mask.sum()):>4}")
+            add(f"    satisfy this supplementary assessment {int(sup_mask.sum()):>4}")
+            add(f"    registered only, not supplementary    {only_reg:>4}")
+            add(f"    supplementary only, not registered    {only_sup:>4}")
+            add("")
+            if only_reg == 0 and only_sup > 0:
+                add("    So this supplementary assessment is MORE PERMISSIVE than the")
+                add("    registered criterion, not stricter: every setting the")
+                add("    registered criterion accepts, it also accepts, and it accepts")
+                add(f"    {only_sup} further settings that the registered criterion")
+                add("    rejects. It is a different shape constraint, not a tightening.")
+            elif only_sup == 0 and only_reg > 0:
+                add("    So this supplementary assessment is STRICTER than the")
+                add("    registered criterion over this sweep.")
+            else:
+                add("    Neither is uniformly stricter; each accepts settings the other")
+                add("    rejects.")
+            sup_point = mash_summary.get("c2_supplementary_operating_point") or {}
+            if sup_point.get("satisfiable") and not sup_point.get("same_as_registered"):
+                add("")
+                add("    Had it selected the operating point -- which it did not -- it")
+                add(f"    would have chosen {sup_point['linkage']} linkage at "
+                    f"{sup_point['threshold']:.6f}:")
+                add(f"      {sup_point['n_clusters']} clusters, "
+                    f"{sup_point['singleton_fraction']:.1%} singletons, AMI against "
+                    f"MLST {sup_point['ami_vs_st']:.4f}")
+                add("    A higher MLST agreement here means the partition is closer to")
+                add("    reproducing sequence types, which is the degeneracy the")
+                add("    selection rule exists to prevent. On this evidence, keeping")
+                add("    the registered criterion in charge of the choice is the better")
+                add("    outcome and not merely the procedurally required one.")
+            add("")
+        add("  Supplementary thresholds, and what was observed:")
+        add(f"    largest cluster          <= "
+            f"{supp['max_largest_cluster_fraction']:.0%}"
+            f"   observed {chosen_shape['largest_fraction']:.1%}")
+        add(f"    isolates in clusters >=5 >= "
+            f"{supp['min_fraction_in_clusters_of_5_plus']:.0%}"
+            f"   observed {chosen_shape['fraction_in_clusters_of_5_plus']:.1%}")
+        add(f"    singletons               <= "
+            f"{supp['max_singleton_fraction']:.0%}"
+            f"   observed {chosen_shape['singleton_fraction']:.1%}")
+        add("")
+        add(f"  SUPPLEMENTARY RESULT: {'PASS' if c2s_ok else 'FAIL'}")
+        add("")
+        add(f"  AGREEMENT WITH THE REGISTERED RESULT: "
+            f"{'they agree' if c2s_ok == c2_registered_ok else 'THEY DISAGREE'}")
+        if c2s_ok == c2_registered_ok:
+            if c2_registered_ok:
+                add("  Both pass. The registered result stands on its own evidence; the")
+                add("  supplementary assessment adds that the partition is also usable")
+                add("  by the proportion-based measures, which the registered criterion")
+                add("  does not examine. Nothing is merged: the gate records the")
+                add("  registered result only.")
+            else:
+                add("  Both fail, independently. The registered failure is the one that")
+                add("  blocks the gate.")
+        else:
+            add("  This disagreement is the informative case and must not be resolved")
+            add("  by preferring either result.")
+            if c2_registered_ok and not c2s_ok:
+                add("")
+                add("  The registered criterion PASSES and the supplementary FAILS. The")
+                add("  registered result governs, so C2 is recorded as passed. But the")
+                add("  reason for the split is that the registered criterion's")
+                add("  cluster-count threshold cannot distinguish a usable partition")
+                add("  from an unusable one at this scale, while the proportions can:")
+                add(f"    singletons {chosen_shape['singleton_fraction']:.1%} against a "
+                    f"{supp['max_singleton_fraction']:.0%} ceiling")
+                add(f"    isolates in clusters of 5+ "
+                    f"{chosen_shape['fraction_in_clusters_of_5_plus']:.1%} against a "
+                    f"{supp['min_fraction_in_clusters_of_5_plus']:.0%} floor")
+                add("  A partition that passes C2 as registered while failing on those")
+                add("  proportions is one whose held-out lineages would mostly be")
+                add("  single isolates, which is the failure mode the roadmap names.")
+                add("  So: C2 passes as registered, AND these lineages should not be")
+                add("  relied on for an M7 lineage-aware split without addressing the")
+                add("  singleton proportion. Both statements are true and neither")
+                add("  cancels the other.")
+            else:
+                add("")
+                add("  The registered criterion FAILS and the supplementary PASSES. The")
+                add("  registered failure governs and the gate is blocked. The")
+                add("  supplementary result does not lift that block, and is recorded")
+                add("  only to say which aspect of the structure looked acceptable.")
+        add("")
 
     # ======================= C3 ===========================================
     add("C3  REPRODUCIBILITY")
@@ -540,9 +663,6 @@ def main() -> int:
     add(f"  AMI(lineage, source_database) : {mash_summary['ami_vs_source']:.4f}")
     add(f"  AMI(lineage, phenotype)       : {mash_summary['ami_vs_phenotype']:.4f}")
     add("")
-    sweep_path = PROJECT_ROOT / cfg["outputs"]["threshold_sensitivity"].format(
-        manifest=args.manifest)
-    sweep = pd.read_csv(sweep_path) if sweep_path.exists() else None
     add("  Both are low. On this pilot a lineage-aware split would therefore act")
     add("  only weakly as a source split, which is the outcome the roadmap asks")
     add("  to have measured rather than assumed.")

@@ -53,9 +53,20 @@ def test_every_criterion_is_declared_with_a_reason(cfg):
     """The criteria are the pre-specification. Each needs a stated question so
     the audit cannot quietly reinterpret one after seeing a result."""
     criteria = cfg["criteria"]
-    assert set(cfg["gate"]["pilot_must_pass"]) <= set(criteria)
+    registered = cfg["gate"]["pilot_must_pass"]
+    assert set(registered) <= set(criteria)
+    for name in registered:
+        assert criteria[name].get("question", "").strip(), f"{name} has no question"
+
+    # Anything in the criteria block that is NOT registered must say so, so it
+    # cannot be mistaken for part of the pre-specification.
     for name, body in criteria.items():
-        assert body.get("question", "").strip(), f"{name} has no question"
+        if name in registered:
+            continue
+        assert body.get("status", "").startswith("supplementary"), (
+            f"{name} is not registered but does not declare a supplementary status"
+        )
+        assert body.get("governs_gate") is False, f"{name} must not govern the gate"
 
 
 def test_the_gate_blocks_full_cohort_processing(cfg):
@@ -416,24 +427,62 @@ def test_the_population_matches_what_the_feature_matrix_holds(cfg):
     )
 
 
-def test_scale_free_structure_rule_applies_only_beyond_the_pilot(cfg):
+def test_the_registered_criterion_governs_at_every_scale(cfg):
+    """The supplementary assessment must never displace the registered one.
+
+    An earlier version of structural_criteria returned the supplementary
+    thresholds for non-pilot manifests, which would have let a post-pilot
+    addition choose the operating point and so override the registered
+    criterion indirectly.
+    """
     import sys as _sys
     _sys.path.insert(0, str(SCRIPTS))
-    from lineage_io import satisfies_structure, structural_criteria
+    from lineage_io import (
+        registered_criteria,
+        structural_criteria,
+        supplementary_criteria,
+    )
 
-    pilot_limits, pilot_scale_free = structural_criteria(cfg, "pilot")
-    full_limits, full_scale_free = structural_criteria(cfg, "full")
-    assert pilot_scale_free is False
-    assert full_scale_free is True
-    assert "min_clusters_with_at_least_5" in pilot_limits
-    assert "max_singleton_fraction" in full_limits
+    registered = registered_criteria(cfg)
+    assert registered == cfg["criteria"]["C2_structure"]["thresholds"]
+    for manifest in ("pilot", "full"):
+        limits, scale_free = structural_criteria(cfg, manifest)
+        assert limits == registered, f"{manifest} does not use the registered limits"
+        assert scale_free is False
 
-    # PopPUNK's pilot shape -- 56% singletons -- must fail the scale-free rule,
-    # since that proportion is part of why it was rejected.
-    poppunk_like = {
-        "largest_fraction": 0.116,
-        "clusters_ge_5": 3,
-        "singleton_fraction": 0.558,
-        "fraction_in_clusters_of_5_plus": 0.20,
-    }
-    assert not satisfies_structure(poppunk_like, full_limits)
+    supplementary = supplementary_criteria(cfg)
+    assert supplementary is not None
+    assert supplementary != registered
+
+
+def test_the_supplementary_assessment_is_not_claimed_as_preregistered(cfg):
+    """It was added after the pilot was validated. Post-pilot and pre-cohort is
+    a weaker claim than preregistration and must not be reported as stronger."""
+    block = cfg["criteria"]["C2_S_structure_supplementary"]
+    assert block["status"] == "supplementary_post_pilot_not_registered"
+    assert block["governs_gate"] is False
+    assert "C2_S_structure_supplementary" not in cfg["gate"]["pilot_must_pass"]
+
+    audit = PROJECT_ROOT / cfg["outputs"]["validation_audit"].format(manifest="pilot")
+    if not audit.exists():
+        pytest.skip("no validation audit")
+    text = audit.read_text(encoding="utf-8")
+    assert "NOT A REGISTERED CRITERION" in text
+    assert "NOT preregistered" in text
+    # The misleading commit title must be disclosed, not quietly dropped.
+    assert "used the wrong word" in text
+    # And the two results must be reported separately.
+    assert "REGISTERED RESULT:" in text and "SUPPLEMENTARY RESULT:" in text
+
+
+def test_the_audit_states_how_the_two_structural_rules_relate(cfg):
+    """The direction matters and I got it wrong by assertion: the supplementary
+    assessment is more permissive than the registered one, not stricter. The
+    audit must compute that rather than claim it."""
+    audit = PROJECT_ROOT / cfg["outputs"]["validation_audit"].format(manifest="pilot")
+    if not audit.exists():
+        pytest.skip("no validation audit")
+    text = audit.read_text(encoding="utf-8")
+    assert "HOW THE TWO RELATE" in text
+    assert "registered only, not supplementary" in text
+    assert "supplementary only, not registered" in text

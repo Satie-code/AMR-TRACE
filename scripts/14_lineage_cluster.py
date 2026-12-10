@@ -49,8 +49,9 @@ from lineage_io import (  # noqa: E402
     read_triangle,
     reorder_condensed,
     resolve_population,
+    registered_criteria,
     satisfies_structure,
-    structural_criteria,
+    supplementary_criteria,
 )
 CONFIG_PATH = PROJECT_ROOT / "configs" / "lineage.yaml"
 AMR_CONFIG = PROJECT_ROOT / "configs" / "amrfinder.yaml"
@@ -192,9 +193,15 @@ def main() -> int:
     # Among settings that satisfy C2's structural requirements, take the one
     # agreeing best with MLST. Both parts matter: agreement alone would happily
     # pick a setting that puts almost every genome in its own cluster.
-    structural, scale_free = structural_criteria(cfg, args.manifest)
-    print(f"\nC2 thresholds ({'scale-free, full cohort' if scale_free else 'pilot'}): "
-          f"{structural}")
+    # The operating point is selected under the REGISTERED criterion, at every
+    # scale. Selecting it under the supplementary thresholds would let a
+    # post-pilot addition choose the parameters, which is overriding the
+    # registered criterion by the back door.
+    structural = registered_criteria(cfg)
+    supplementary = supplementary_criteria(cfg)
+    print(f"\nC2 registered thresholds (govern selection): {structural}")
+    if supplementary:
+        print(f"C2-S supplementary thresholds (reported only): {supplementary}")
     keep = sweep.apply(
         lambda row: satisfies_structure(row.to_dict(), structural), axis=1)
     usable = sweep[keep]
@@ -211,6 +218,39 @@ def main() -> int:
     method, threshold = best["linkage"], float(best["threshold"])
     labels = cluster_at(condensed, method, threshold)
     chosen = describe(labels)
+
+    # What the supplementary thresholds WOULD have selected, computed so the
+    # two can be compared, and deliberately not used.
+    supplementary_point = None
+    if supplementary:
+        keep_s = sweep.apply(
+            lambda row: satisfies_structure(row.to_dict(), supplementary), axis=1)
+        usable_s = sweep[keep_s]
+        if usable_s.empty:
+            supplementary_point = {"satisfiable": False}
+        else:
+            best_s = usable_s.loc[usable_s["ami_vs_st"].idxmax()]
+            supplementary_point = {
+                "satisfiable": True,
+                "n_settings": int(len(usable_s)),
+                "linkage": str(best_s["linkage"]),
+                "threshold": round(float(best_s["threshold"]), 6),
+                "n_clusters": int(best_s["n_clusters"]),
+                "largest_fraction": float(best_s["largest_fraction"]),
+                "singleton_fraction": float(best_s["singleton_fraction"]),
+                "fraction_in_clusters_of_5_plus": float(
+                    best_s["fraction_in_clusters_of_5_plus"]),
+                "ami_vs_st": float(best_s["ami_vs_st"]),
+                "same_as_registered": bool(
+                    str(best_s["linkage"]) == str(method)
+                    and abs(float(best_s["threshold"]) - threshold) < 1e-9),
+            }
+        print(f"\nC2-S would have selected: "
+              + ("no setting satisfies it" if not supplementary_point["satisfiable"]
+                 else f"{supplementary_point['linkage']} at "
+                      f"{supplementary_point['threshold']:.6f} "
+                      f"(same as registered: "
+                      f"{supplementary_point['same_as_registered']})"))
 
     print(f"\nOperating point: {method} linkage at mash distance {threshold:.6f}")
     print(f"  chosen as the best MLST agreement among the "
@@ -287,6 +327,10 @@ def main() -> int:
         "ami_vs_source": float(ami_source),
         "ami_vs_phenotype": float(ami_phenotype),
         "reproducible": reproducible,
+        "c2_registered_thresholds": structural,
+        "c2_registered_settings_satisfying": int(len(usable)),
+        "c2_supplementary_thresholds": supplementary,
+        "c2_supplementary_operating_point": supplementary_point,
         "fragmentation_singleton_odds_ratio": float(frag_odds),
         "fragmentation_singleton_p": float(frag_p),
         "median_contigs_singleton": median_contigs_singleton,

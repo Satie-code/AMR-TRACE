@@ -212,19 +212,37 @@ def reorder_condensed(
     return out
 
 
-def structural_criteria(cfg: dict, manifest: str) -> tuple[dict, bool]:
-    """The C2 thresholds that apply to this manifest, and whether they are
-    the scale-free set.
+def registered_criteria(cfg: dict) -> dict:
+    """The REGISTERED C2 thresholds, which govern at every scale.
 
-    The pilot keeps the thresholds it was judged against. The full cohort uses
-    the scale-free restatement, because `min_clusters_with_at_least_5` is a
-    count and so is satisfied by almost any partition of 8,172 isolates --
-    it would pass without testing anything.
+    Fixed before any clustering was run and never varied by manifest. This is
+    the criterion the gate uses and the one the operating point is selected
+    under, so that no later addition can displace it.
     """
-    block = cfg["criteria"]["C2_structure"]
-    if manifest == "pilot" or "full_cohort_thresholds" not in block:
-        return dict(block["thresholds"]), False
-    return dict(block["full_cohort_thresholds"]), True
+    return dict(cfg["criteria"]["C2_structure"]["thresholds"])
+
+
+def supplementary_criteria(cfg: dict) -> dict | None:
+    """The SUPPLEMENTARY structural thresholds, or None if absent.
+
+    Not a registered criterion and not preregistered: added after the pilot
+    was validated and before the full cohort was clustered. Reported alongside
+    the registered result, never merged with it and never used in its place.
+    """
+    block = cfg["criteria"].get("C2_S_structure_supplementary")
+    if not block:
+        return None
+    return dict(block["thresholds"])
+
+
+def structural_criteria(cfg: dict, manifest: str) -> tuple[dict, bool]:
+    """Kept for callers that want one threshold set: always the registered one.
+
+    An earlier version returned the supplementary set for non-pilot manifests,
+    which would have let a supplementary assessment choose the operating point
+    and so override the registered criterion indirectly. It no longer varies.
+    """
+    return registered_criteria(cfg), False
 
 
 def satisfies_structure(shape: dict, limits: dict) -> bool:

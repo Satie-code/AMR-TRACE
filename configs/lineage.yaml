@@ -113,26 +113,68 @@ criteria:
     thresholds:
       max_largest_cluster_fraction: 0.5
       min_clusters_with_at_least_5: 5
-    # The thresholds above were set for the 95-isolate pilot and are kept
-    # unchanged, because they are what the pilot was judged against and
-    # retrofitting them now would make that judgement meaningless. But
-    # `min_clusters_with_at_least_5: 5` is counted in clusters, not fractions,
-    # so at 8,172 isolates it is satisfied by almost any partition and carries
-    # no information. The scale-free restatement below is what the full cohort
-    # must pass. It is written here BEFORE the full cohort has been clustered;
-    # nothing in it was chosen with a full-cohort result in view.
-    full_cohort_thresholds:
+    # The thresholds above are the REGISTERED criterion. They were fixed in
+    # 656e71e before any clustering was run, they are what the pilot was
+    # judged against, and they are not modified here: retrofitting them would
+    # make that judgement meaningless. They remain the criterion that the
+    # gate uses, at every scale.
+
+  # ------------------------------------------------------------------------
+  # C2-S is a SUPPLEMENTARY assessment, NOT a registered criterion.
+  #
+  # It is NOT preregistered. It was written after the pilot had been validated
+  # and its results recorded (commit 3e4655e), and before the full cohort was
+  # clustered -- so it is post-pilot and pre-cohort, which is a weaker claim
+  # than preregistration and must not be reported as the stronger one. The
+  # commit that introduced it, 4dec24e, is titled "Pre-register the
+  # full-cohort structural criterion"; that title used the wrong word, and
+  # this entry is the correction. Git history is not rewritten to hide it.
+  #
+  # Why it exists: the registered `min_clusters_with_at_least_5: 5` counts
+  # clusters rather than fractions, so at 8,172 isolates almost any partition
+  # satisfies it and it discriminates nothing. That is a real limitation of
+  # the registered criterion at scale, and it is reported as such rather than
+  # repaired in place.
+  #
+  # How its thresholds were chosen: from two cluster-size regimes already
+  # measured on the pilot, before the cohort existed as clustered data. The
+  # selected pilot operating point sat at 21.1% singletons; PopPUNK sat at
+  # 55.8%, which was part of why PopPUNK was rejected. The 50% singleton
+  # ceiling separates those two observed regimes. The 30% floor for isolates
+  # in clusters of five or more sits below the pilot's observed 51.6%. The 50%
+  # largest-cluster ceiling is carried over unchanged from the registered
+  # criterion. No full-cohort clustering result informed any of the three.
+  #
+  # IT IS MORE PERMISSIVE THAN THE REGISTERED CRITERION, not stricter. An
+  # earlier version of this note claimed the singleton ceiling was "the one
+  # that bites". Measured on the pilot sweep that is false: the registered
+  # criterion admits 33 of 180 settings, this one admits 87, and no setting
+  # satisfies the registered criterion while failing this one -- registered is
+  # a strict subset. Had this assessment chosen the operating point it would
+  # have selected average linkage at 0.009000: 49 clusters, 34.7% singletons,
+  # AMI against MLST 0.8322, drifting towards reproducing sequence types,
+  # which is the degeneracy the selection rule exists to prevent. So keeping
+  # the registered criterion in charge is supported by the evidence and not
+  # only by procedure.
+  #
+  # Its result never overrides the registered result, never merges with it,
+  # and never feeds the gate.
+  C2_S_structure_supplementary:
+    status: supplementary_post_pilot_not_registered
+    governs_gate: false
+    introduced_in: 4dec24e
+    after: "pilot validated and recorded (3e4655e)"
+    before: "any full-cohort clustering"
+    thresholds:
       max_largest_cluster_fraction: 0.5
       min_fraction_in_clusters_of_5_plus: 0.30
       max_singleton_fraction: 0.50
-    full_cohort_why: >
+    threshold_basis: >
       Fractions rather than counts, so the same numbers mean the same thing at
-      any cohort size. The singleton ceiling is the one that bites: a singleton
-      cannot serve as a held-out lineage, so a partition that is mostly
-      singletons gives an M7 split barely different from a random one. The
-      pilot sat at 21% singletons with the chosen operating point, and PopPUNK
-      at 56% -- which is why it was rejected -- so 50% separates the two
-      regimes already observed rather than being picked to be passed.
+      any cohort size. Derived from regimes observed on the pilot only: 21.1%
+      singletons at the selected pilot operating point against 55.8% for the
+      rejected PopPUNK partition, and 51.6% of pilot isolates in clusters of
+      five or more. No full-cohort result informed them.
     why: >
       The roadmap names both degenerate outcomes as M5's failure points. A
       single cluster holding most isolates gives no held-out lineage; all
