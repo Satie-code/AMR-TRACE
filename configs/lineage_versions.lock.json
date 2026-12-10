@@ -1,0 +1,42 @@
+{
+  "_comment": "Written by scripts/wsl/12_setup_lineage.sh only after every declared version was checked against what is installed and the mash smoke test passed. Downstream scripts read versions from HERE, not from configs/lineage.yaml, so that they report what ran rather than what was intended.",
+  "declared_versions_verified_against_installed": true,
+  "environment": {
+    "micromamba": "2.10.0",
+    "name": "lineage-v1",
+    "prefix": "/home/satie/amrtrace/envs/lineage-v1"
+  },
+  "platform": {
+    "distribution": "Ubuntu 24.04.5 LTS",
+    "machine": "x86_64",
+    "release": "6.18.58.1-microsoft-standard-WSL2",
+    "system": "Linux"
+  },
+  "smoke_test": {
+    "description": "mash distance of a 200 kb random sequence against itself, and against a shuffle of itself with identical base composition.",
+    "passed": true,
+    "self_distance": 0.0,
+    "shuffled_distance": 1.0
+  },
+  "tools": {
+    "mash": {
+      "declared": "2.3",
+      "executable": "/home/satie/amrtrace/envs/lineage-v1/bin/mash",
+      "observed": "2.3"
+    },
+    "mlst": {
+      "declared": "2.35.0",
+      "executable": "/home/satie/amrtrace/envs/lineage-v1/bin/mlst",
+      "observed": "2.35.0",
+      "scheme_database": "/home/satie/amrtrace/envs/lineage-v1/db/pubmlst",
+      "scheme_note": "The PubMLST data ships inside the conda package, so the scheme version is pinned with the tool rather than fetched live. ST labels are therefore reproducible, but they are a snapshot and will not include schemes added to PubMLST after this release.",
+      "schemes_present": 162
+    },
+    "poppunk": {
+      "declared": "2.7.8",
+      "executable": "/home/satie/amrtrace/envs/lineage-v1/bin/poppunk",
+      "observed": "2.7.8"
+    }
+  },
+  "written_utc": "2026-12-10T09:11:14.757474+00:00"
+}

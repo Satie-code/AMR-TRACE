@@ -1,0 +1,169 @@
+# AMR-TRACE | M5 lineage assignment
+#
+# Single source of truth for the lineage-clustering tooling and, once the
+# evaluation below has run, for the selected method and its parameters.
+#
+# This file is committed in two stages, deliberately:
+#   stage 1 (this commit) -- pinned tool versions and the EVALUATION CRITERIA,
+#     written before any clustering has been run, with no method selected.
+#   stage 2 -- the selected method, its parameters and the evidence that chose
+#     it, committed before the pilot validation is run.
+# M4 showed the value of separating specification from result in the git
+# history; the same applies here, except that here the choice genuinely depends
+# on measurements, so pretending to have pre-specified a winner would be false.
+
+tool:
+  wsl_root: "~/amrtrace"
+  env_name: lineage-v1
+  channels: [conda-forge, bioconda]
+
+  # Pinned exactly, and verified declared-against-observed by the setup script,
+  # which refuses to write its lock file on any mismatch. Same discipline as
+  # the M3 AMRFinderPlus pin.
+  #
+  # The installer is already present and checksum-verified from M3
+  # (micromamba 2.10.0-0); M5 reuses it rather than downloading another.
+  packages:
+    mash: "2.3"
+    poppunk: "2.7.8"
+    mlst: "2.35.0"
+
+  # ~444 MB of download, nearly all of it PopPUNK's scientific-Python and
+  # graph dependencies (mash is 7 MB, mlst 21 MB). Recorded because it is a
+  # larger footprint than M3's and should not be a surprise.
+  approximate_download_mb: 444
+
+# ---------------------------------------------------------------------------
+# Candidate methods under evaluation
+# ---------------------------------------------------------------------------
+# The roadmap pre-specifies Mash and PopPUNK with ClermonTyping/MLST as
+# biological cross-checks. What it does not settle is which produces the
+# lineage definition that the M7 cross-validation splits on. That is what the
+# criteria below decide.
+candidates:
+  - name: mash_threshold
+    description: >
+      Mash sketch of each assembly, all-pairs distances, then clustering at a
+      distance threshold. Cheap, deterministic and trivial to pin.
+    known_concern: >
+      Mash distance is a whole-genome k-mer distance, so it counts accessory
+      content -- plasmids included. Tetracycline determinants in this cohort
+      are largely plasmid- and transposon-borne, so two isolates sharing a
+      resistance plasmid may be pulled closer together BY THE RESISTANCE
+      ITSELF. A split built on such clusters would leak the label it is meant
+      to hold out. Criterion C1 tests whether this happens here rather than
+      assuming it.
+
+  - name: poppunk
+    description: >
+      PopPUNK decomposes pairwise similarity into a CORE and an ACCESSORY
+      distance and clusters on the joint distribution, so lineage can be
+      defined on core divergence while accessory (plasmid) variation is
+      measured separately instead of silently contributing to it.
+    known_concern: >
+      Heavier install, and some of its model-fitting modes are stochastic.
+      Criterion C3 requires whichever mode is used to be reproducible from a
+      recorded seed and parameter set.
+
+  - name: mlst
+    description: >
+      Seven-locus sequence typing against the PubMLST scheme bundled with the
+      conda package, so the scheme version is pinned with the tool rather than
+      fetched live.
+    role: >
+      Interpretability cross-check, not the primary lineage definition. Seven
+      loci are too coarse to separate recently diverged lineages, and draft
+      assemblies yield partial or novel calls. Its value is that ST labels are
+      directly comparable to the E. coli literature, so a cluster can be
+      recognised as, say, ST131.
+
+# ---------------------------------------------------------------------------
+# Evaluation criteria, fixed before any of the above was run
+# ---------------------------------------------------------------------------
+criteria:
+  C1_label_leakage:
+    question: >
+      Does the distance measure encode the phenotype? Compare the distance
+      distribution of isolate pairs that SHARE a tetracycline determinant
+      against pairs that do not.
+    why_it_decides: >
+      The whole purpose of a lineage-aware split is to measure generalisation
+      to unseen population structure. If the lineage definition is itself
+      partly a function of the resistance label, the split leaks and the M7
+      result is meaningless. This is the criterion with veto power.
+    test: Mann-Whitney U on the two pair-distance distributions, with effect size.
+
+  C2_structure:
+    question: >
+      Does the method produce a usable cluster-size distribution -- neither one
+      giant cluster nor all singletons?
+    thresholds:
+      max_largest_cluster_fraction: 0.5
+      min_clusters_with_at_least_5: 5
+    why: >
+      The roadmap names both degenerate outcomes as M5's failure points. A
+      single cluster holding most isolates gives no held-out lineage; all
+      singletons make a lineage-aware split equivalent to a random one.
+
+  C3_reproducibility:
+    question: Does a re-run from the same inputs give identical assignments?
+    requirement: Byte-identical cluster assignments across two independent runs.
+
+  C4_biological_plausibility:
+    question: >
+      Do clusters correspond to recognised E. coli population structure?
+    test: >
+      Concordance with MLST sequence types, reported as adjusted mutual
+      information and as the ST composition of the largest clusters. Clusters
+      that split a single ST across many groups, or merge unrelated STs, are
+      not lineages.
+
+  C5_confounding:
+    question: >
+      How much are clusters confounded with source database and with the
+      phenotype itself?
+    why: >
+      Assessment section 3.4 and the source-by-phenotype table show severe
+      imbalance: in the full cohort NCBI_antibiogram;NDARO;PATRIC is 81
+      resistant against 7 susceptible, while the same set plus
+      CABBAGE_PubMed_data is 1 against 39. A lineage-aware split will
+      therefore partly act as a source split. This must be measured and
+      reported, not assumed away.
+    test: >
+      Adjusted mutual information between cluster and source_database, and
+      resistance prevalence per cluster with exact confidence intervals.
+
+  C6_fragmentation_robustness:
+    question: >
+      Is cluster assignment driven by assembly quality rather than ancestry?
+    why: >
+      Pilot assemblies range from 1 to 4,423 contigs (median 147). k-mer based
+      distances lose k-mers at every contig boundary, so a fragmented assembly
+      can look distant from its own relatives.
+    test: >
+      Association between cluster membership and contig count; and whether the
+      five QC-failing genomes are placed with their nearest QC-passing
+      relatives or isolated.
+
+# ---------------------------------------------------------------------------
+# Validation gate before any full-cohort processing
+# ---------------------------------------------------------------------------
+# The full cohort is 8,170 genomes and roughly 13 GB. Nothing at that scale
+# runs until the pilot satisfies C1-C6 on the 100-genome pilot and the result
+# is recorded.
+gate:
+  pilot_must_pass: [C1_label_leakage, C2_structure, C3_reproducibility,
+                    C4_biological_plausibility, C5_confounding,
+                    C6_fragmentation_robustness]
+  full_cohort_blocked_until_recorded: true
+
+outputs:
+  version_lock: configs/lineage_versions.lock.json
+  sketch_dir: data/interim/lineage/sketches
+  distances: data/interim/lineage/mash_distances_{manifest}.tsv
+  poppunk_dir: data/interim/lineage/poppunk_{manifest}
+  mlst_calls: data/interim/lineage/mlst_{manifest}.tsv
+  evaluation_audit: results/tables/lineage_method_evaluation_{manifest}.txt
+  assignments: data/processed/lineage_assignments_{manifest}.csv
+  threshold_sensitivity: results/tables/lineage_threshold_sensitivity_{manifest}.csv
+  validation_audit: results/tables/lineage_validation_{manifest}.txt
