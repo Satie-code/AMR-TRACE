@@ -51,6 +51,7 @@ from lineage_io import (  # noqa: E402
     iter_pair_blocks,
     pair_group_distances,
     read_triangle,
+    resolve_population,
 )
 
 CONFIG_PATH = PROJECT_ROOT / "configs" / "lineage.yaml"
@@ -226,11 +227,23 @@ def main() -> int:
     lock = json.loads(lock_path.read_text(encoding="utf-8"))
     env_prefix = lock["environment"]["prefix"]
 
-    # The baseline is evaluated on the matrix's isolates, so lineages must be
-    # defined on the same population or the M7 split will not line up with it.
-    matrix = pd.read_csv(PROJECT_ROOT / amr_cfg["outputs"]["feature_matrix"])
-    accessions = matrix["assembly_id"].tolist()
-    truth = matrix.set_index("assembly_id")["phenotype"]
+    # Lineages must be defined on the same population the baseline is scored
+    # on, or the M7 split will not line up with it. That population is
+    # "manifest order, restricted to qc_pass", which is exactly what script
+    # 09's feature matrix contains -- derived here from QC directly, because
+    # the feature matrix needs AMRFinderPlus to have annotated every assembly
+    # and the full cohort's annotation is a separate ~21-hour job.
+    population, attrition = resolve_population(
+        MANIFESTS[args.manifest],
+        PROJECT_ROOT / amr_cfg["outputs"]["qc_table"],
+        bool(amr_cfg["qc"]["exclude_failures"]),
+    )
+    accessions = population["assembly_id"].tolist()
+    truth = population.set_index("assembly_id")["phenotype"]
+    print(f"Population : {attrition['evaluated']:,} of {attrition['manifest']:,} "
+          f"manifest isolates "
+          f"({attrition['qc_failures']} failed QC, "
+          f"{attrition['absent_from_qc']} not measured)")
 
     out_dir = PROJECT_ROOT / "data" / "interim" / "lineage" / f"sketch_{args.manifest}"
     out_dir.mkdir(parents=True, exist_ok=True)

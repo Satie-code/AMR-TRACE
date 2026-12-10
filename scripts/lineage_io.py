@@ -262,3 +262,52 @@ def describe_shape(sizes, total: int) -> dict:
             sizes[sizes >= 5].sum() / total),
         "median_size": float(sizes.median()),
     }
+
+
+def resolve_population(
+    manifest_path: Path, qc_path: Path, exclude_failures: bool = True
+) -> tuple["pd.DataFrame", dict]:
+    """The isolates to cluster, in manifest order, with why any were dropped.
+
+    Returns (table, attrition). The table carries assembly_id, phenotype,
+    source_database and n_contigs -- everything the lineage scripts need about
+    an isolate that is not a distance or a sequence type.
+
+    Manifest order is preserved deliberately. scipy's fcluster numbers clusters
+    by first appearance in the input, so clustering the same isolates in a
+    different order yields the same partition under permuted labels, and
+    L001 would stop meaning what it meant in an earlier run.
+
+    The attrition dict is returned rather than printed so the caller can put it
+    in an audit: a population that quietly shrank is the kind of thing that
+    makes a later comparison meaningless.
+    """
+    import pandas as pd
+
+    manifest = pd.read_csv(manifest_path, sep="\t", dtype=str)
+    qc = pd.read_csv(qc_path).set_index("assembly_id")
+
+    ordered = list(manifest["assembly_id"])
+    not_in_qc = [a for a in ordered if a not in qc.index]
+    present = [a for a in ordered if a in qc.index]
+    if exclude_failures:
+        kept = [a for a in present if bool(qc.at[a, "qc_pass"])]
+    else:
+        kept = present
+    failed = [a for a in present if a not in set(kept)]
+
+    table = pd.DataFrame({
+        "assembly_id": kept,
+        "phenotype": qc.loc[kept, "phenotype"].to_numpy(),
+        "source_database": qc.loc[kept, "source_database"].to_numpy(),
+        "n_contigs": qc.loc[kept, "number_of_contigs"].to_numpy(),
+    })
+    attrition = {
+        "manifest": len(ordered),
+        "absent_from_qc": len(not_in_qc),
+        "absent_examples": not_in_qc[:5],
+        "qc_failures": len(failed),
+        "evaluated": len(kept),
+        "exclude_failures": bool(exclude_failures),
+    }
+    return table, attrition

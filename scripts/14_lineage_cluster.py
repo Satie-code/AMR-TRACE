@@ -48,6 +48,7 @@ sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
 from lineage_io import (  # noqa: E402
     read_triangle,
     reorder_condensed,
+    resolve_population,
     satisfies_structure,
     structural_criteria,
 )
@@ -55,6 +56,11 @@ CONFIG_PATH = PROJECT_ROOT / "configs" / "lineage.yaml"
 AMR_CONFIG = PROJECT_ROOT / "configs" / "amrfinder.yaml"
 
 LINKAGES = ("single", "average", "complete")
+
+MANIFESTS = {
+    "pilot": PROJECT_ROOT / "data" / "metadata" / "pilot_manifest.tsv",
+    "full": PROJECT_ROOT / "data" / "metadata" / "assembly_manifest.tsv",
+}
 
 
 def cluster_at(condensed: np.ndarray, method: str, threshold: float) -> np.ndarray:
@@ -112,9 +118,17 @@ def main() -> int:
               f"Run scripts/13_lineage_evaluate.py first.", file=sys.stderr)
         return 2
 
-    matrix_table = pd.read_csv(PROJECT_ROOT / amr_cfg["outputs"]["feature_matrix"])
-    accessions = matrix_table["assembly_id"].tolist()
-    truth = matrix_table.set_index("assembly_id")["phenotype"]
+    population, attrition = resolve_population(
+        MANIFESTS[args.manifest],
+        PROJECT_ROOT / amr_cfg["outputs"]["qc_table"],
+        bool(amr_cfg["qc"]["exclude_failures"]),
+    )
+    accessions = population["assembly_id"].tolist()
+    truth = population.set_index("assembly_id")["phenotype"]
+    print(f"Population : {attrition['evaluated']:,} of {attrition['manifest']:,} "
+          f"manifest isolates "
+          f"({attrition['qc_failures']} failed QC, "
+          f"{attrition['absent_from_qc']} not measured)")
 
     names, raw_condensed = read_triangle(triangle_path)
     # mash sketches in the order it was given, so this is normally a no-op --

@@ -324,3 +324,113 @@ def test_the_audit_states_that_pilot_labels_do_not_carry_to_the_full_cohort(cfg)
     if not path.exists():
         pytest.skip("no validation audit")
     assert "do NOT carry over" in path.read_text(encoding="utf-8")
+
+
+# --------------------------------------------------------------------------
+# The evaluated population
+# --------------------------------------------------------------------------
+def test_population_is_manifest_order_restricted_to_qc_pass(tmp_path):
+    """Order is not cosmetic: scipy numbers clusters by first appearance, so a
+    reordered population gives the same partition under permuted labels and
+    L001 stops meaning what it meant in an earlier run."""
+    import sys as _sys
+    _sys.path.insert(0, str(SCRIPTS))
+    from lineage_io import resolve_population
+
+    manifest = tmp_path / "m.tsv"
+    manifest.write_text(
+        "biosample_id\tassembly_id\n"
+        "S1\tGCA_000000003.1\nS2\tGCA_000000001.1\nS3\tGCA_000000002.1\n",
+        encoding="utf-8",
+    )
+    qc = tmp_path / "qc.csv"
+    # Deliberately written in sorted order, which is NOT the manifest order --
+    # this is the exact situation in the repository.
+    qc.write_text(
+        "assembly_id,phenotype,source_database,number_of_contigs,qc_pass\n"
+        "GCA_000000001.1,resistant,NARMS,100,True\n"
+        "GCA_000000002.1,susceptible,NARMS,200,False\n"
+        "GCA_000000003.1,susceptible,PATRIC,300,True\n",
+        encoding="utf-8",
+    )
+
+    table, attrition = resolve_population(manifest, qc)
+    assert table["assembly_id"].tolist() == ["GCA_000000003.1", "GCA_000000001.1"]
+    assert table["phenotype"].tolist() == ["susceptible", "resistant"]
+    assert attrition["manifest"] == 3
+    assert attrition["qc_failures"] == 1
+    assert attrition["absent_from_qc"] == 0
+    assert attrition["evaluated"] == 2
+
+
+def test_population_reports_isolates_it_could_not_measure(tmp_path):
+    """A cohort that quietly shrank -- because a download failed, say -- would
+    make any later comparison meaningless, so the attrition is returned."""
+    import sys as _sys
+    _sys.path.insert(0, str(SCRIPTS))
+    from lineage_io import resolve_population
+
+    manifest = tmp_path / "m.tsv"
+    manifest.write_text(
+        "biosample_id\tassembly_id\nS1\tGCA_000000001.1\nS2\tGCA_000000009.1\n",
+        encoding="utf-8",
+    )
+    qc = tmp_path / "qc.csv"
+    qc.write_text(
+        "assembly_id,phenotype,source_database,number_of_contigs,qc_pass\n"
+        "GCA_000000001.1,resistant,NARMS,100,True\n",
+        encoding="utf-8",
+    )
+    table, attrition = resolve_population(manifest, qc)
+    assert attrition["absent_from_qc"] == 1
+    assert attrition["absent_examples"] == ["GCA_000000009.1"]
+    assert len(table) == 1
+
+
+def test_the_population_matches_what_the_feature_matrix_holds(cfg):
+    """The feature matrix is script 09's output and defines the population the
+    M4 baseline was scored on. Deriving it from QC instead must give the same
+    isolates in the same order, or the lineages stop lining up with M4."""
+    import sys as _sys
+    _sys.path.insert(0, str(SCRIPTS))
+    from lineage_io import resolve_population
+
+    with (PROJECT_ROOT / "configs" / "amrfinder.yaml").open(encoding="utf-8") as handle:
+        amr_cfg = yaml.safe_load(handle)
+    matrix_path = PROJECT_ROOT / amr_cfg["outputs"]["feature_matrix"]
+    qc_path = PROJECT_ROOT / amr_cfg["outputs"]["qc_table"]
+    manifest_path = PROJECT_ROOT / "data" / "metadata" / "pilot_manifest.tsv"
+    if not matrix_path.exists() or not qc_path.exists():
+        pytest.skip("no pilot feature matrix")
+
+    table, _ = resolve_population(
+        manifest_path, qc_path, bool(amr_cfg["qc"]["exclude_failures"]))
+    matrix = pd.read_csv(matrix_path)
+    assert table["assembly_id"].tolist() == matrix["assembly_id"].tolist()
+    assert (
+        table.set_index("assembly_id")["phenotype"].tolist()
+        == matrix.set_index("assembly_id")["phenotype"].tolist()
+    )
+
+
+def test_scale_free_structure_rule_applies_only_beyond_the_pilot(cfg):
+    import sys as _sys
+    _sys.path.insert(0, str(SCRIPTS))
+    from lineage_io import satisfies_structure, structural_criteria
+
+    pilot_limits, pilot_scale_free = structural_criteria(cfg, "pilot")
+    full_limits, full_scale_free = structural_criteria(cfg, "full")
+    assert pilot_scale_free is False
+    assert full_scale_free is True
+    assert "min_clusters_with_at_least_5" in pilot_limits
+    assert "max_singleton_fraction" in full_limits
+
+    # PopPUNK's pilot shape -- 56% singletons -- must fail the scale-free rule,
+    # since that proportion is part of why it was rejected.
+    poppunk_like = {
+        "largest_fraction": 0.116,
+        "clusters_ge_5": 3,
+        "singleton_fraction": 0.558,
+        "fraction_in_clusters_of_5_plus": 0.20,
+    }
+    assert not satisfies_structure(poppunk_like, full_limits)
