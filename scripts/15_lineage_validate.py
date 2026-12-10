@@ -868,8 +868,14 @@ def main() -> int:
         add(f"    {label:<12} {n_band:>9} {r_band:>10} {r_band / n_band:>10.1%}")
     add("")
 
-    add("GATE: IS FULL-COHORT PROCESSING UNBLOCKED?")
+    pilot_scale = len(table) < 1000
+    add("GATE: ARE THE REGISTERED CRITERIA SATISFIED?")
     add("-" * 72)
+    add(f"  Population assessed: {len(table):,} isolates "
+        f"({'pilot' if pilot_scale else 'full cohort'}).")
+    add("  The six criteria below are the registered set, from")
+    add("  configs/lineage.yaml gate.pilot_must_pass. Nothing else counts here.")
+    add("")
     for criterion in cfg["gate"]["pilot_must_pass"]:
         verdict = verdicts.get(criterion, "not evaluated")
         add(f"  {criterion:<32} {verdict}")
@@ -878,23 +884,43 @@ def main() -> int:
     if failed:
         add(f"  BLOCKED. Failing: {', '.join(failed)}.")
     else:
-        add("  All six criteria are satisfied on the pilot, so the gate in")
-        add("  configs/lineage.yaml is met and full-cohort processing is")
-        add("  technically unblocked.")
+        add(f"  All six registered criteria are satisfied on this population, so")
+        add("  the gate in configs/lineage.yaml is met.")
+    add("")
+    # Reported after the gate table and plainly outside it. The supplementary
+    # assessment does not gate anything, whichever way it came out.
+    if c2s_ok is not None:
+        add(f"  Outside the gate -- C2-S supplementary assessment: "
+            f"{'PASS' if c2s_ok else 'FAIL'}")
+        add("  Not one of the registered six, not counted above, and it neither")
+        add("  unblocks nor blocks anything on its own. See the C2-S section.")
         add("")
-        add("  Two criteria pass only as 'not demonstrated', and that distinction")
+    not_demonstrated = [k for k, v in verdicts.items() if "not demonstrated" in v]
+    if not_demonstrated:
+        add("  Criteria passing only as 'not demonstrated', a distinction that")
         add("  should travel with any result built on these lineages:")
-        add(f"    - C1's within-ST test rests on "
-            f"{within['n_sharing'] + within['n_apart']:,} pairs.")
-        add(f"    - C6's fragmentation test has an odds ratio of {odds:.2f} at "
+        for k in not_demonstrated:
+            add(f"    - {k}")
+        add("")
+        add("  The numbers those rest on, and the related C1 figure:")
+        add(f"    C6's fragmentation test: odds ratio {odds:.2f} at "
             f"p = {p_value:.3f}.")
-        if len(table) < 1000:
+        add(f"    C1's within-ST test: "
+            f"{within['n_sharing'] + within['n_apart']:,} informative pairs "
+            f"(a pass, but on thin evidence).")
+        if pilot_scale:
             add("  Both must be re-run on the full cohort, where they have power, and")
             add("  BEFORE the M7 splits are relied upon -- not merely alongside them.")
+        else:
+            add("  These are the full-cohort results, so this is the powered re-run")
+            add("  the pilot audit called for. Where a criterion is still 'not")
+            add("  demonstrated' here, it is not a question of sample size and will")
+            add("  not be resolved by more genomes.")
         add("")
+    if pilot_scale:
         add("  No full-cohort processing has been started. The 8,170-genome run is")
         add("  roughly 13 GB of input and is a deliberate, separate decision.")
-    add("")
+        add("")
     add("WHAT THIS DOES NOT ESTABLISH")
     add("-" * 72)
     add("  Phylogroup assignment (ClermonTyping) is not included. The roadmap")
