@@ -593,3 +593,19 @@ def test_the_reconciliation_chain_is_one_population_per_step(cfg):
     source = (SCRIPTS / "15_lineage_validate.py").read_text(encoding="utf-8")
     assert 'qc_all["assembly_id"].isin(verified_ids)' in source, (
         "QC-passing must be counted over the verified cohort")
+
+
+def test_the_audit_header_does_not_claim_nothing_was_added(cfg):
+    """The header used to say "Nothing was added or reworded after seeing a
+    result". That is true of the six registered criteria and false of C2-S,
+    which sits in the same report -- so as a blanket statement it misleads
+    exactly where the reader most needs precision."""
+    audit = PROJECT_ROOT / cfg["outputs"]["validation_audit"].format(manifest="pilot")
+    if not audit.exists():
+        pytest.skip("no validation audit")
+    head = audit.read_text(encoding="utf-8")[:3000]
+    assert "TWO CLASSES OF EVIDENCE" in head
+    assert "REGISTERED." in head and "SUPPLEMENTARY." in head
+    assert "NOT preregistered" in head
+    # The unqualified claim must be gone.
+    assert "Nothing was added or" not in head
