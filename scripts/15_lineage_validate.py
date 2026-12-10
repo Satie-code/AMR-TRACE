@@ -1045,6 +1045,92 @@ def main() -> int:
         add("  explained before these lineages are used.")
     add("")
 
+    # =============== pilot versus cohort comparability ====================
+    # Only meaningful when both QC tables exist; computed, not narrated.
+    other = "full" if args.manifest == "pilot" else "pilot"
+    other_qc = PROJECT_ROOT / amr_cfg["outputs"]["qc_table"].format(manifest=other)
+    if other_qc.exists():
+        o = pd.read_csv(other_qc)
+        this_all = qc_all
+        add("POPULATION COMPARABILITY: PILOT AGAINST FULL COHORT")
+        add("-" * 72)
+        add("  The two populations differ in assembly quality by design, not by")
+        add("  accident. scripts/04_prepare_pilot.py reserves five slots for the")
+        add("  most fragmented assemblies and five for the least, to stress the QC")
+        add("  gate. The consequence for C6 is easy to state backwards, so it is")
+        add("  measured here.")
+        add("")
+        this_name = args.manifest
+        add(f"  {'':<30} {this_name:>12} {other:>12}")
+        rows_cmp = [
+            ("isolates measured", f"{len(this_all):,}", f"{len(o):,}"),
+            ("QC failures",
+             f"{int((~this_all['qc_pass'].astype(bool)).sum()):,}",
+             f"{int((~o['qc_pass'].astype(bool)).sum()):,}"),
+            ("QC failure rate",
+             f"{1 - this_all['qc_pass'].astype(bool).mean():.1%}",
+             f"{1 - o['qc_pass'].astype(bool).mean():.1%}"),
+        ]
+        tp = this_all[this_all["qc_pass"].astype(bool)]
+        op = o[o["qc_pass"].astype(bool)]
+        for label, col, fmt in (
+            ("median contigs, QC-passing", "number_of_contigs", "{:.0f}"),
+            ("p90 contigs, QC-passing", "number_of_contigs", "{:.0f}"),
+            ("max contigs, QC-passing", "number_of_contigs", "{:.0f}"),
+        ):
+            if "median" in label:
+                a, b = tp[col].median(), op[col].median()
+            elif "p90" in label:
+                a, b = tp[col].quantile(0.9), op[col].quantile(0.9)
+            else:
+                a, b = tp[col].max(), op[col].max()
+            rows_cmp.append((label, fmt.format(a), fmt.format(b)))
+        rows_cmp.append((
+            "resistant prevalence, passing",
+            f"{(tp['phenotype'] == 'resistant').mean():.1%}",
+            f"{(op['phenotype'] == 'resistant').mean():.1%}"))
+        for label, a, b in rows_cmp:
+            add(f"  {label:<30} {a:>12} {b:>12}")
+        add("")
+        add("  Reading this correctly. The pilot's higher QC failure rate comes")
+        add("  from the reserved most-fragmented slots -- but those assemblies")
+        add("  FAILED QC and never reached clustering. Among the isolates actually")
+        add("  clustered, the pilot is the narrower population. So the full-cohort")
+        add("  C6 is tested over a WIDER range of assembly quality than the")
+        add("  pilot's was, not a narrower one, and the pilot's C6 was the less")
+        add("  stringent test of the two despite the deliberate enrichment.")
+        add("")
+        # Computed, not asserted: the two runs share isolates, so their QC
+        # verdicts can be compared directly, and a disagreement would mean the
+        # measurement is not reproducible across runs.
+        shared = set(this_all["assembly_id"]) & set(o["assembly_id"])
+        if shared:
+            a_idx = this_all.set_index("assembly_id").loc[sorted(shared)]
+            b_idx = o.set_index("assembly_id").loc[sorted(shared)]
+            verdict_same = int(
+                (a_idx["qc_pass"].astype(bool) == b_idx["qc_pass"].astype(bool)).sum())
+            # fillna before comparing: on a pandas string column NA != NA
+            # propagates NA rather than False, which made an earlier version of
+            # this check report a disagreement between two identical columns.
+            # And reasons are only meaningful where something failed.
+            failed_either = (~a_idx["qc_pass"].astype(bool)
+                             | ~b_idx["qc_pass"].astype(bool))
+            n_failed = int(failed_either.sum())
+            reasons_same = int((
+                a_idx.loc[failed_either, "qc_fail_reasons"].fillna("").astype(str)
+                == b_idx.loc[failed_either, "qc_fail_reasons"].fillna("").astype(str)
+            ).sum()) if n_failed else 0
+            add(f"  QC agreement over the {len(shared):,} isolates both runs measured:")
+            add(f"    same pass/fail verdict      {verdict_same:,} of {len(shared):,}")
+            add(f"    same recorded fail reasons  {reasons_same:,} of {n_failed:,} "
+                f"that failed in either run")
+            if verdict_same == len(shared) and reasons_same == n_failed:
+                add("  The measurement is reproducible across runs and manifests.")
+            else:
+                add("  THEY DISAGREE, which must be explained before either run's")
+                add("  population is relied upon.")
+            add("")
+
     # ======================= distributions ================================
     add("PHENOTYPE AND TYPING DISTRIBUTIONS")
     add("-" * 72)

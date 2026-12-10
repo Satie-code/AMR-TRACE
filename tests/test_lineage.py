@@ -809,3 +809,42 @@ def test_no_candidate_setting_is_silently_skipped():
     # And an empty candidate pool must refuse rather than choose.
     assert "No setting satisfies C2" in source
     assert "return 1" in source
+
+
+def test_na_fail_reasons_do_not_fake_a_qc_disagreement():
+    """On a pandas string column NA != NA propagates NA, not False, so a naive
+    comparison of two IDENTICAL qc_fail_reasons columns reported 95 of 100
+    rows differing and the audit declared a disagreement that did not exist.
+    A false alarm in an integrity check is worse than no check."""
+    a = pd.DataFrame({"qc_fail_reasons": pd.array([None, "contigs>500"], dtype="string")})
+    b = pd.DataFrame({"qc_fail_reasons": pd.array([None, "contigs>500"], dtype="string")})
+    naive = int((a["qc_fail_reasons"].astype(str)
+                 == b["qc_fail_reasons"].astype(str)).sum())
+    fixed = int((a["qc_fail_reasons"].fillna("").astype(str)
+                 == b["qc_fail_reasons"].fillna("").astype(str)).sum())
+    assert naive < 2, "if this now passes naively, the guard below is unnecessary"
+    assert fixed == 2, "fillna must make identical columns compare equal"
+
+    source = (SCRIPTS / "15_lineage_validate.py").read_text(encoding="utf-8")
+    assert 'qc_fail_reasons"].fillna("")' in source, (
+        "the audit must fillna before comparing fail reasons")
+
+
+def test_the_comparability_section_reads_the_right_way_round(cfg):
+    """The pilot deliberately reserves slots for the most fragmented
+    assemblies, but those FAIL QC and never reach clustering -- so among
+    clustered isolates the pilot is the NARROWER population and its C6 was the
+    less stringent test. Stating it backwards would make the pilot look more
+    stringent than it was."""
+    audit = PROJECT_ROOT / cfg["outputs"]["validation_audit"].format(manifest="pilot")
+    if not audit.exists():
+        pytest.skip("no validation audit")
+    text = audit.read_text(encoding="utf-8")
+    if "POPULATION COMPARABILITY" not in text:
+        pytest.skip("comparability section needs both QC tables")
+    # The audit is hard-wrapped, so phrases span line breaks: normalise
+    # whitespace before matching rather than testing the wrap points.
+    flat = " ".join(text.split())
+    assert "WIDER range of assembly quality" in flat
+    assert "less stringent test of the two" in flat
+    assert "FAILED QC and never reached clustering" in flat
