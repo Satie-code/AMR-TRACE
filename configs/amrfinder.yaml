@@ -286,10 +286,12 @@ outputs:
   # control file added later. It also makes a glob over this directory safe,
   # which a glob over the old layout was not.
   annotations_dir: data/interim/amrfinder/genomes
-  qc_table: data/interim/assembly_qc.csv
-  qc_audit: data/interim/assembly_qc_audit.txt
-  features_long: data/interim/amrfinder_hits_long.csv
-  feature_matrix: data/processed/features_pilot.csv
+  # Qualified by manifest: scripts 08-11 write per-manifest results, and a
+  # shared path means a full-cohort run silently overwrites the pilot's.
+  qc_table: data/interim/assembly_qc_{manifest}.csv
+  qc_audit: data/interim/assembly_qc_{manifest}_audit.txt
+  features_long: data/interim/amrfinder_hits_long_{manifest}.csv
+  feature_matrix: data/processed/features_{manifest}.csv
   feature_dictionary: data/processed/features_pilot_dictionary.csv
   # The portal's raw genotype rows for the manifest, saved by script 10 so
   # that script 11 can run the portal-features variant without re-querying

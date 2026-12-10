@@ -84,7 +84,7 @@ def pilot() -> pd.DataFrame:
 
 @pytest.fixture(scope="module")
 def qc(cfg) -> pd.DataFrame:
-    path = PROJECT_ROOT / cfg["outputs"]["qc_table"]
+    path = PROJECT_ROOT / cfg["outputs"]["qc_table"].format(manifest="pilot")
     if not path.exists():
         pytest.skip("no QC table; run scripts/08_assembly_qc.py")
     return pd.read_csv(path)
@@ -92,7 +92,8 @@ def qc(cfg) -> pd.DataFrame:
 
 @pytest.fixture(scope="module")
 def matrix(cfg) -> pd.DataFrame:
-    path = PROJECT_ROOT / cfg["outputs"]["feature_matrix"]
+    path = PROJECT_ROOT / cfg["outputs"]["feature_matrix"].format(
+        manifest="pilot")
     if not path.exists():
         pytest.skip("no feature matrix; run scripts/09_build_features.py")
     return pd.read_csv(path)
@@ -108,7 +109,8 @@ def dictionary(cfg) -> pd.DataFrame:
 
 @pytest.fixture(scope="module")
 def hits(cfg) -> pd.DataFrame:
-    path = PROJECT_ROOT / cfg["outputs"]["features_long"]
+    path = PROJECT_ROOT / cfg["outputs"]["features_long"].format(
+        manifest="pilot")
     if not path.exists():
         pytest.skip("no long hits table")
     return pd.read_csv(path)
@@ -796,7 +798,8 @@ def test_baseline_agrees_with_the_feature_matrix_route(cfg, pilot):
     """The rule reads the long table; an M7 model will read the matrix. If the
     rare-feature filter removed a tetracycline gene the two would disagree and
     the baseline would be scored against features the model cannot see."""
-    matrix_path = PROJECT_ROOT / cfg["outputs"]["feature_matrix"]
+    matrix_path = PROJECT_ROOT / cfg["outputs"]["feature_matrix"].format(
+        manifest="pilot")
     predictions_path = PROJECT_ROOT / cfg["outputs"]["baseline_predictions"]
     if not matrix_path.exists() or not predictions_path.exists():
         pytest.skip("no baseline outputs")

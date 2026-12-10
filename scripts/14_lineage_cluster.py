@@ -120,7 +120,8 @@ def main() -> int:
 
     population, attrition = resolve_population(
         MANIFESTS[args.manifest],
-        PROJECT_ROOT / amr_cfg["outputs"]["qc_table"],
+        PROJECT_ROOT / amr_cfg["outputs"]["qc_table"].format(
+            manifest=args.manifest),
         bool(amr_cfg["qc"]["exclude_failures"]),
     )
     accessions = population["assembly_id"].tolist()
@@ -149,10 +150,13 @@ def main() -> int:
         PROJECT_ROOT / "data" / "metadata" / "cohort.csv", dtype=str
     ).set_index("assembly_id")
     source = cohort["source_database"].reindex(accessions).fillna("unknown")
-    qc = pd.read_csv(PROJECT_ROOT / amr_cfg["outputs"]["qc_table"]).set_index("assembly_id")
+    qc = pd.read_csv(
+        PROJECT_ROOT / amr_cfg["outputs"]["qc_table"].format(
+            manifest=args.manifest)).set_index("assembly_id")
     contigs = qc["n_contigs_measured"].reindex(accessions)
 
-    hits = pd.read_csv(PROJECT_ROOT / amr_cfg["outputs"]["features_long"])
+    hits = pd.read_csv(PROJECT_ROOT / amr_cfg["outputs"][
+        "features_long"].format(manifest=args.manifest))
     subclass = str(amr_cfg["features"]["tetracycline_subclass"]).upper()
     carriers = set(hits[
         (hits["element_type"] == "AMR") & (hits["element_subtype"] == "AMR")

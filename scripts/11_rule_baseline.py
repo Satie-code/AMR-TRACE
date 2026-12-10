@@ -278,9 +278,12 @@ def main() -> int:
     subclass = str(primary["subclass"]).upper()
     partial_methods = list(cfg["features"]["partial_methods"])
 
-    matrix_path = PROJECT_ROOT / cfg["outputs"]["feature_matrix"]
-    long_path = PROJECT_ROOT / cfg["outputs"]["features_long"]
-    qc_path = PROJECT_ROOT / cfg["outputs"]["qc_table"]
+    matrix_path = PROJECT_ROOT / cfg["outputs"]["feature_matrix"].format(
+        manifest=args.manifest)
+    long_path = PROJECT_ROOT / cfg["outputs"]["features_long"].format(
+        manifest=args.manifest)
+    qc_path = PROJECT_ROOT / cfg["outputs"]["qc_table"].format(
+        manifest=args.manifest)
     for required in (matrix_path, long_path, qc_path):
         if not required.exists():
             print(f"ERROR: {required} does not exist. Run scripts 07-09 first.",

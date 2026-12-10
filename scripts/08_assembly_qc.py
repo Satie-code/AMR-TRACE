@@ -381,8 +381,10 @@ def main() -> int:
     table["qc_pass"] = [passed for passed, _ in results]
     table["qc_fail_reasons"] = [reasons for _, reasons in results]
 
-    out_qc = PROJECT_ROOT / cfg["outputs"]["qc_table"]
-    out_audit = PROJECT_ROOT / cfg["outputs"]["qc_audit"]
+    out_qc = PROJECT_ROOT / cfg["outputs"]["qc_table"].format(
+        manifest=args.manifest)
+    out_audit = PROJECT_ROOT / cfg["outputs"]["qc_audit"].format(
+        manifest=args.manifest)
     out_qc.parent.mkdir(parents=True, exist_ok=True)
     table.sort_values("assembly_id").to_csv(out_qc, index=False, lineterminator="\n")
 

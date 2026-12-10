@@ -235,7 +235,8 @@ def main() -> int:
     # and the full cohort's annotation is a separate ~21-hour job.
     population, attrition = resolve_population(
         MANIFESTS[args.manifest],
-        PROJECT_ROOT / amr_cfg["outputs"]["qc_table"],
+        PROJECT_ROOT / amr_cfg["outputs"]["qc_table"].format(
+            manifest=args.manifest),
         bool(amr_cfg["qc"]["exclude_failures"]),
     )
     accessions = population["assembly_id"].tolist()
@@ -326,7 +327,8 @@ def main() -> int:
         hits = pd.read_csv(portal_path, dtype={"element_symbol": str})
         label_source = f"AMR Portal cache ({portal_path.name})"
     else:
-        hits = pd.read_csv(PROJECT_ROOT / amr_cfg["outputs"]["features_long"])
+        hits = pd.read_csv(PROJECT_ROOT / amr_cfg["outputs"][
+            "features_long"].format(manifest=args.manifest))
         label_source = "our own AMRFinderPlus run"
 
     carriers = set(

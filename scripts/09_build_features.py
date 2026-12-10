@@ -237,7 +237,8 @@ def main() -> int:
         cfg = yaml.safe_load(handle)
 
     raw_dir = PROJECT_ROOT / cfg["outputs"]["annotations_dir"]
-    qc_path = PROJECT_ROOT / cfg["outputs"]["qc_table"]
+    qc_path = PROJECT_ROOT / cfg["outputs"]["qc_table"].format(
+        manifest=args.manifest)
     lock_path = PROJECT_ROOT / cfg["outputs"]["version_lock"]
 
     for required in (raw_dir, qc_path, lock_path):
@@ -270,7 +271,8 @@ def main() -> int:
     long = read_annotations(raw_dir, all_accessions)
     no_elements = long.attrs.get("genomes_with_no_elements", [])
 
-    out_long = PROJECT_ROOT / cfg["outputs"]["features_long"]
+    out_long = PROJECT_ROOT / cfg["outputs"]["features_long"].format(
+        manifest=args.manifest)
     out_long.parent.mkdir(parents=True, exist_ok=True)
     long.sort_values(["assembly_id", "contig", "start"]).to_csv(
         out_long, index=False, lineterminator="\n"
@@ -322,7 +324,8 @@ def main() -> int:
     matrix.index.name = "assembly_id"
     matrix = matrix.reset_index()
 
-    out_matrix = PROJECT_ROOT / cfg["outputs"]["feature_matrix"]
+    out_matrix = PROJECT_ROOT / cfg["outputs"]["feature_matrix"].format(
+        manifest=args.manifest)
     out_matrix.parent.mkdir(parents=True, exist_ok=True)
     matrix.to_csv(out_matrix, index=False, lineterminator="\n")
 
@@ -470,7 +473,8 @@ def main() -> int:
         "  fragmentation costs features, and the QC gate would be protecting the",
         "  matrix. A rho near zero means the gate is discarding genomes without",
         "  a measured benefit -- which matters here, because QC failure is not",
-        "  phenotype-neutral (see data/interim/assembly_qc_audit.txt).",
+        f"  phenotype-neutral (see "
+        f"{cfg['outputs']['qc_audit'].format(manifest=args.manifest)}).",
         "",
         "GENOMES WITH NO ELEMENTS REPORTED AT ALL",
         "-" * 72,

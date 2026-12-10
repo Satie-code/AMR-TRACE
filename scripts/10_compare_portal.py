@@ -166,8 +166,10 @@ def main() -> int:
     with COHORT_CONFIG.open(encoding="utf-8") as handle:
         cohort_cfg = yaml.safe_load(handle)
 
-    long_path = PROJECT_ROOT / cfg["outputs"]["features_long"]
-    qc_path = PROJECT_ROOT / cfg["outputs"]["qc_table"]
+    long_path = PROJECT_ROOT / cfg["outputs"]["features_long"].format(
+        manifest=args.manifest)
+    qc_path = PROJECT_ROOT / cfg["outputs"]["qc_table"].format(
+        manifest=args.manifest)
     if not args.fetch_only and (not long_path.exists() or not qc_path.exists()):
         print("ERROR: run scripts 07, 08 and 09 first.", file=sys.stderr)
         return 2

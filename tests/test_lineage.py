@@ -258,7 +258,8 @@ def test_assignments_cover_exactly_the_evaluated_isolates(cfg, assignments):
     scored on, or the M7 split will not line up with the baseline."""
     with (PROJECT_ROOT / "configs" / "amrfinder.yaml").open(encoding="utf-8") as handle:
         amr_cfg = yaml.safe_load(handle)
-    matrix = pd.read_csv(PROJECT_ROOT / amr_cfg["outputs"]["feature_matrix"])
+    matrix = pd.read_csv(PROJECT_ROOT / amr_cfg["outputs"][
+        "feature_matrix"].format(manifest="pilot"))
     assert set(assignments["assembly_id"]) == set(matrix["assembly_id"])
     assert not assignments["assembly_id"].duplicated().any()
 
@@ -397,8 +398,10 @@ def test_the_population_matches_what_the_feature_matrix_holds(cfg):
 
     with (PROJECT_ROOT / "configs" / "amrfinder.yaml").open(encoding="utf-8") as handle:
         amr_cfg = yaml.safe_load(handle)
-    matrix_path = PROJECT_ROOT / amr_cfg["outputs"]["feature_matrix"]
-    qc_path = PROJECT_ROOT / amr_cfg["outputs"]["qc_table"]
+    matrix_path = PROJECT_ROOT / amr_cfg["outputs"]["feature_matrix"].format(
+        manifest="pilot")
+    qc_path = PROJECT_ROOT / amr_cfg["outputs"]["qc_table"].format(
+        manifest="pilot")
     manifest_path = PROJECT_ROOT / "data" / "metadata" / "pilot_manifest.tsv"
     if not matrix_path.exists() or not qc_path.exists():
         pytest.skip("no pilot feature matrix")

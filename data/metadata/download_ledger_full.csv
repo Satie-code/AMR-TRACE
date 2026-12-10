@@ -7499,606 +7499,6 @@ GCA_044688065.1,2026-12-10T13:37:11.897640+00:00,data\raw\genomes\GCA_044688065.
 GCA_044095925.1,2026-12-10T13:37:13.273078+00:00,data\raw\genomes\GCA_044095925.1.fna.gz,1588001.0,a30912aaba2e5c3a3ef23e8a0a07804d399f7f86e203b4bc8c897b681d1278cb,127.0,5063804.0,5063804.0,127.0,Contig,ok,
 GCA_044081375.1,2026-12-10T13:37:14.512994+00:00,data\raw\genomes\GCA_044081375.1.fna.gz,1606142.0,1dc462e63a8590ad1acdec0e22ebcc9f38cb9220911868e05d20d8a3220f37c0,218.0,5116261.0,5116261.0,218.0,Contig,ok,
 GCA_044688045.1,2026-12-10T13:37:15.736252+00:00,data\raw\genomes\GCA_044688045.1.fna.gz,1615130.0,694920669e3c7b3fc0394005195975e4b398d6b7793e2ba706890b8cb47ceaa3,218.0,5162061.0,5162061.0,218.0,Contig,ok,
-GCA_044082855.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044144945.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044132305.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044097685.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688125.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044097625.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044082775.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688245.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044094465.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044082835.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688185.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044689645.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044689745.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044690585.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044689705.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044689685.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044143245.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044689845.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044693645.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044096045.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044689825.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044689905.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044693565.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044132255.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044689885.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044702545.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044132495.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044132205.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044077725.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044702645.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044095945.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044079015.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044143305.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044693665.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044079575.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044702705.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044080765.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044693745.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044097215.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044097265.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044081915.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044143405.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688725.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044095115.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044693905.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044693985.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044079595.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044702785.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044148795.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044148835.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044163505.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044702825.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044148825.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044689725.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044689665.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044689765.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044163535.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044692785.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044085215.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044689805.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044163485.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044681765.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688805.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044689865.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044076755.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044689945.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044132845.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044690915.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044145065.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044689185.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044689925.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044693615.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044689965.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044694025.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044094585.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044693925.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044702655.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044702665.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044082025.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044079735.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044702725.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044702745.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044702805.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044145155.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044702855.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044076655.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044702885.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044132835.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044133285.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044692885.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044089875.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044094165.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044702905.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044702945.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044096765.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044702925.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044133075.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044702955.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044133105.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044702985.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044084735.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044132965.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044703025.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044690385.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044703795.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044080975.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044094655.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044703725.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044091295.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044145305.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044146265.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044703865.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044681865.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044703815.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044703845.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044079175.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044097845.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044690365.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044690425.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688325.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044097805.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044097825.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688295.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044145365.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688345.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044133225.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044082715.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688405.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044084075.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044690905.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044133175.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688365.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044693785.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688385.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688485.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044693705.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044690445.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044690465.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044134785.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688445.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044159185.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044134685.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044089895.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044105285.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044083975.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688465.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044134725.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688505.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044083855.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044152985.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688545.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044163355.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044151705.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044163895.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044163655.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688555.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044152165.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688585.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044149475.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688625.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044150905.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688845.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688745.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688705.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044693945.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044693125.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044692555.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044690485.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044692545.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044085245.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044692985.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044084375.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044692665.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044692705.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044082295.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044690505.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044082255.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044102815.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044102875.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044692815.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044692925.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044681985.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044150825.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044103125.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044690925.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044693025.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044703925.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044681645.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688865.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044693685.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044681725.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044681795.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044163525.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044681925.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044103175.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044693825.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044681945.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044105075.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044693085.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044693165.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044150785.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044693185.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044693225.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688905.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044105515.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044105555.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044694005.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044693305.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044150965.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044150875.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688885.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688925.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688645.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688785.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044105495.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688825.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044692465.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688945.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044083555.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044692505.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044692645.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044150985.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044692725.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044479565.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044694065.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044692845.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044151005.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044105695.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044151095.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044692965.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044694085.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044703905.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044105805.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044684875.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044690565.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044158945.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044703945.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044151055.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044151085.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044692525.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044083785.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044681635.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044720515.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044681825.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044158925.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044693045.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044158965.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044681885.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044159245.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044159165.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044159385.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044681995.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044693065.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044690525.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044085355.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044693105.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044151965.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044693205.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044084195.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044693265.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044149285.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044688665.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044161515.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044693725.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044081635.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044690965.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044102735.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044690605.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044152245.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044095425.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044149365.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044149325.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044095505.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044085155.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044095455.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044102715.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044693845.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044102675.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044084205.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044693965.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044693295.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044152195.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044692605.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044152225.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044149395.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044152185.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044084275.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044149425.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044152285.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044084255.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044152305.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044103295.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044152865.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044151025.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044152415.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044162155.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044149785.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044152355.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044690685.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
-GCA_044690625.1,,,,,,,,,,batch_download_failed,"download failed (exit 1): New version of client (18.42.0) available at https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/LATEST/win64/datasets.exe.
-Error: Internal error (invalid zip archive). Pl"
 GCA_044151165.1,2026-12-10T13:38:57.956420+00:00,data\raw\genomes\GCA_044151165.1.fna.gz,1853787.0,e0c17687f83b1d8b13f9171e40a0fca78f5a37d180b241574437a16ba059db69,508.0,5909942.0,5909942.0,508.0,Contig,ok,
 GCA_044681705.1,2026-12-10T13:38:59.350053+00:00,data\raw\genomes\GCA_044681705.1.fna.gz,1727322.0,0f03a0295c4672b0762efa7a8927b63c6773a3eb5e4135ef7682988b2a0ec829,81.0,5529681.0,5529681.0,81.0,Contig,ok,
 GCA_044105645.1,2026-12-10T13:39:00.648782+00:00,data\raw\genomes\GCA_044105645.1.fna.gz,1751008.0,5dce8b2574b1765d9ec450101d3e28d776f72abb559604665502ebf13c06c641,176.0,5616478.0,5616478.0,176.0,Contig,ok,
@@ -8221,3 +7621,303 @@ GCA_049209075.1,2026-12-10T13:41:25.310102+00:00,data\raw\genomes\GCA_049209075.
 GCA_049209115.1,2026-12-10T13:41:26.546111+00:00,data\raw\genomes\GCA_049209115.1.fna.gz,1502335.0,0d9a5d1027b0f99998389dc45a8a19d4027f9a4eaabf758c6d9a1f11f3b27d71,127.0,4793466.0,4793466.0,127.0,Contig,ok,
 GCA_049209095.1,2026-12-10T13:41:27.673681+00:00,data\raw\genomes\GCA_049209095.1.fna.gz,1491783.0,2db2eca9b1d0799668847c71019232ef44c4edf711297bef7413eaff48f86ff7,141.0,4747727.0,4747727.0,141.0,Contig,ok,
 GCA_051200755.1,2026-12-10T13:41:28.819849+00:00,data\raw\genomes\GCA_051200755.1.fna.gz,1491712.0,499e63fa07c8954b2cf31f92e24eb0607169deeae10c7c13f88cadeb5510e317,3.0,4799179.0,4799179.0,3.0,Complete Genome,ok,
+GCA_044082855.1,2026-12-10T13:48:04.666697+00:00,data\raw\genomes\GCA_044082855.1.fna.gz,1688312,74b08b8155a37418c88fbee91bf97f2630a8792c880bee4fabab8fe66985bd4a,182,5389938,5389938,182,Contig,ok,
+GCA_044144945.1,2026-12-10T13:48:06.056556+00:00,data\raw\genomes\GCA_044144945.1.fna.gz,1544223,7debb3d9e88b56644d4306c41c3f2804059a141a0c54188db731eaf79569919e,146,4920598,4920598,146,Contig,ok,
+GCA_044132305.1,2026-12-10T13:48:07.338765+00:00,data\raw\genomes\GCA_044132305.1.fna.gz,1839532,0932c61311a3b9978709fe400e2aa4bf8a4c2f7bab05c614a8228bd1c5466edf,432,5855214,5855214,432,Contig,ok,
+GCA_044097685.1,2026-12-10T13:48:08.899997+00:00,data\raw\genomes\GCA_044097685.1.fna.gz,1769794,129a4d542df718854efe8e41445e4882d80b78135a88cc22644302571108f965,327,5631191,5631191,327,Contig,ok,
+GCA_044688125.1,2026-12-10T13:48:10.366441+00:00,data\raw\genomes\GCA_044688125.1.fna.gz,1638103,53070cc875515f5ef3bd72043aaf8ccbe924302aebd5530c2cd0e7df9040c7fa,114,5235724,5235724,114,Contig,ok,
+GCA_044097625.1,2026-12-10T13:48:11.729079+00:00,data\raw\genomes\GCA_044097625.1.fna.gz,1589372,f030d7b16276f63b9eebef86cf81c6b9acfc7933de3cc6eed4ad41ca4d554c3a,119,5074241,5074241,119,Contig,ok,
+GCA_044082775.1,2026-12-10T13:48:13.069717+00:00,data\raw\genomes\GCA_044082775.1.fna.gz,1585097,00f39c096896c6b43b80f8838b4c5fb781018765b544ea832b038d539718c400,113,5069436,5069436,113,Contig,ok,
+GCA_044688245.1,2026-12-10T13:48:14.397909+00:00,data\raw\genomes\GCA_044688245.1.fna.gz,1696735,98638286967ec3ffcd29c961763bf5581d5bba3f9c950538dfbfa7c870e6477c,209,5418915,5418915,209,Contig,ok,
+GCA_044094465.1,2026-12-10T13:48:15.825870+00:00,data\raw\genomes\GCA_044094465.1.fna.gz,1767319,29501b21140a6f994c6024eafc1ec224daa9744ff611a6af9a72dd260028f268,390,5622007,5622007,390,Contig,ok,
+GCA_044082835.1,2026-12-10T13:48:17.358808+00:00,data\raw\genomes\GCA_044082835.1.fna.gz,1525016,44572345808c91e9102e8c054eb260c8538c4828c2215f5bedf252ead9fa4288,137,4866385,4866385,137,Contig,ok,
+GCA_044688185.1,2026-12-10T13:48:18.694606+00:00,data\raw\genomes\GCA_044688185.1.fna.gz,1681726,3c531bc1a7b0a6a410058db37bb3b381d8d60de5d182cc4fd4f1b88422089fd1,396,5363489,5363489,396,Contig,ok,
+GCA_044689645.1,2026-12-10T13:48:20.151172+00:00,data\raw\genomes\GCA_044689645.1.fna.gz,1675654,38d2aa99e20ebf69e34483d12f429c51dab4e86fcd2281306010cddabc83cf05,314,5350402,5350402,314,Contig,ok,
+GCA_044689745.1,2026-12-10T13:48:21.597881+00:00,data\raw\genomes\GCA_044689745.1.fna.gz,1652337,3c9f68390a26b449a30ed3d6466f37f367274b11b70144d566f4a93fbdb3a907,139,5276643,5276643,139,Contig,ok,
+GCA_044690585.1,2026-12-10T13:48:23.010237+00:00,data\raw\genomes\GCA_044690585.1.fna.gz,1616312,594d640556dc3dac0f7ea5f9320a0b1488968e3338b7f737c8b2c04425576739,211,5153906,5153906,211,Contig,ok,
+GCA_044689705.1,2026-12-10T13:48:24.335718+00:00,data\raw\genomes\GCA_044689705.1.fna.gz,1683233,3cbf582045916600399085a02563007d8740221ad63b85f3a6905148e7ea5071,315,5371903,5371903,315,Contig,ok,
+GCA_044689685.1,2026-12-10T13:48:25.733956+00:00,data\raw\genomes\GCA_044689685.1.fna.gz,1802656,7d707a5cbee25900850283c38e83efde6c602f22a966d63c8fefb7f0db0d3501,388,5744082,5744082,388,Contig,ok,
+GCA_044143245.1,2026-12-10T13:48:27.229436+00:00,data\raw\genomes\GCA_044143245.1.fna.gz,1734086,06a36a726381503f56f606c384b156c459b7a879651c4b9b847ae94291eaa47c,316,5519618,5519618,316,Contig,ok,
+GCA_044689845.1,2026-12-10T13:48:28.659958+00:00,data\raw\genomes\GCA_044689845.1.fna.gz,1774617,7c210f548e5c2fe8566232ecd085165645d1ef54f219b9194cc551e196c93523,303,5659350,5659350,303,Contig,ok,
+GCA_044693645.1,2026-12-10T13:48:30.195388+00:00,data\raw\genomes\GCA_044693645.1.fna.gz,1592671,60a365f222121a960e13c4ca6865812421fe4cdd18efe6ae5b54257b5d80919b,128,5085847,5085847,128,Contig,ok,
+GCA_044096045.1,2026-12-10T13:48:31.464067+00:00,data\raw\genomes\GCA_044096045.1.fna.gz,1643308,db26d212704c00e6ae7548abfad86465a999039525d4302c213826d3332b76a7,138,5239637,5239637,138,Contig,ok,
+GCA_044689825.1,2026-12-10T13:48:32.820705+00:00,data\raw\genomes\GCA_044689825.1.fna.gz,1806221,721379fdd4b15af2cacffd34ee9340322f063111a314df6c69234a942822ebe2,439,5749482,5749482,439,Contig,ok,
+GCA_044689905.1,2026-12-10T13:48:34.305534+00:00,data\raw\genomes\GCA_044689905.1.fna.gz,1859278,b43d8e15cf8afe28084264a9ef7ba8e54c4fe2034315ac7ba7d9d0f9e1a1132e,386,5932527,5932527,386,Contig,ok,
+GCA_044693565.1,2026-12-10T13:48:35.835143+00:00,data\raw\genomes\GCA_044693565.1.fna.gz,1766779,fc53663b1059c500c3d136d5dc95e218004f17eecdc4ba6965bc6eae632ce269,271,5632843,5632843,271,Contig,ok,
+GCA_044132255.1,2026-12-10T13:48:37.280612+00:00,data\raw\genomes\GCA_044132255.1.fna.gz,1775081,ecb26f1e9b69d498744c4ebff12f5bb73020193c8b67b748fe0956500e049ad8,339,5645832,5645832,339,Contig,ok,
+GCA_044689885.1,2026-12-10T13:48:38.731108+00:00,data\raw\genomes\GCA_044689885.1.fna.gz,1761473,0fbcde76a72241591e935b943cc00278960b567b75d1b1cdda0c6d8a921263a3,464,5605116,5605116,464,Contig,ok,
+GCA_044702545.1,2026-12-10T13:48:40.184926+00:00,data\raw\genomes\GCA_044702545.1.fna.gz,1794183,119af94a6febe2227072bc69cf646d2f48c5217ea560feda978f464137c3a0c5,269,5724481,5724481,269,Contig,ok,
+GCA_044132495.1,2026-12-10T13:48:41.663242+00:00,data\raw\genomes\GCA_044132495.1.fna.gz,1614887,1870d3fe028cf30912d5643f6580359472ee2ccb2792dd07a744845c99896a51,173,5149102,5149102,173,Contig,ok,
+GCA_044132205.1,2026-12-10T13:48:42.989721+00:00,data\raw\genomes\GCA_044132205.1.fna.gz,1654353,0411587c1ea7d7ae7098a84989c4126b958f117152267a7896625f17e0d97eef,120,5280217,5280217,120,Contig,ok,
+GCA_044077725.1,2026-12-10T13:48:44.402258+00:00,data\raw\genomes\GCA_044077725.1.fna.gz,1608401,8c83e89888b93d0018abf0e1b0560d7917c2ba3d1075a4250197d1ac67a8d1d8,148,5135486,5135486,148,Contig,ok,
+GCA_044702645.1,2026-12-10T13:48:45.752829+00:00,data\raw\genomes\GCA_044702645.1.fna.gz,1625076,8743aa5edb6413d0a1e6149b460608db18628ea016a74bf0fd20c6d309be44ba,160,5177713,5177713,160,Contig,ok,
+GCA_044095945.1,2026-12-10T13:48:47.160118+00:00,data\raw\genomes\GCA_044095945.1.fna.gz,1594180,4e18a24c962640bc0c01e0fabcc2c72fc2eb36adedfd4cf21b9ba6e88881df73,127,5087445,5087445,127,Contig,ok,
+GCA_044079015.1,2026-12-10T13:48:48.501860+00:00,data\raw\genomes\GCA_044079015.1.fna.gz,1644872,15cd9b27113c71ba45ed3e815a284f01b9d1d61c23f8dd9ef33ba7b0e9877a8a,164,5257071,5257071,164,Contig,ok,
+GCA_044143305.1,2026-12-10T13:48:49.810859+00:00,data\raw\genomes\GCA_044143305.1.fna.gz,1561387,0e4eb239fe8a3267ac594bdd861e551ad978ebdaf6b7b96517f1fc2173ed0990,111,4984410,4984410,111,Contig,ok,
+GCA_044693665.1,2026-12-10T13:48:51.149527+00:00,data\raw\genomes\GCA_044693665.1.fna.gz,1654788,69e6f7f5fa23405b3fb9e34483ff5eb0a9645c4fe9047fb48e53255ff8319f17,218,5277963,5277963,218,Contig,ok,
+GCA_044079575.1,2026-12-10T13:48:52.579242+00:00,data\raw\genomes\GCA_044079575.1.fna.gz,1655020,b849ed7d652689d14a5062d7fbcff591bb834af000e33339f62c1a7649110157,139,5279440,5279440,139,Contig,ok,
+GCA_044702705.1,2026-12-10T13:48:53.933390+00:00,data\raw\genomes\GCA_044702705.1.fna.gz,1908577,98d6a79b2262fa64af5e0526d40865f8f5a67600fa12ea69d342db0b50f80445,335,6095512,6095512,335,Contig,ok,
+GCA_044080765.1,2026-12-10T13:48:55.572774+00:00,data\raw\genomes\GCA_044080765.1.fna.gz,1652898,fd5035263ee0400208512b4db2d427db6f3aa6e825d21bd61a7c501f58f1a889,207,5277229,5277229,207,Contig,ok,
+GCA_044693745.1,2026-12-10T13:48:56.934024+00:00,data\raw\genomes\GCA_044693745.1.fna.gz,1580180,b0aed2837f5558a43fd2bc4a7a9751ede02dcbecaa7515164d3333aaaca6dd61,74,5065454,5065454,74,Contig,ok,
+GCA_044097215.1,2026-12-10T13:48:58.222350+00:00,data\raw\genomes\GCA_044097215.1.fna.gz,1760836,277e7fd145b7bbf17ed25b6a68f4a073d43162a18d11b3e6579cb1479b29b1d3,248,5610181,5610181,248,Contig,ok,
+GCA_044097265.1,2026-12-10T13:48:59.714278+00:00,data\raw\genomes\GCA_044097265.1.fna.gz,1603303,8a3234d1634714e25f99bc71d79364f41c6415259370a533a77f22a9d9631321,117,5121966,5121966,117,Contig,ok,
+GCA_044081915.1,2026-12-10T13:49:01.030284+00:00,data\raw\genomes\GCA_044081915.1.fna.gz,1800265,30dca02bde13d1b57609356a2f86fd24048fb209785de82e93e0d6afd8dbf36e,279,5747062,5747062,279,Contig,ok,
+GCA_044143405.1,2026-12-10T13:49:02.515109+00:00,data\raw\genomes\GCA_044143405.1.fna.gz,1567354,3e3b3fc238ef5670fd41a1721b0165f1bde3b6ff60888f3b6b12cd73032d3cdd,160,5008747,5008747,160,Contig,ok,
+GCA_044688725.1,2026-12-10T13:49:03.805281+00:00,data\raw\genomes\GCA_044688725.1.fna.gz,1610301,8e2876bf866698e5ea459418030684c6a501ee5bed848d27107c988b591d8a4d,112,5148452,5148452,112,Contig,ok,
+GCA_044095115.1,2026-12-10T13:49:05.143704+00:00,data\raw\genomes\GCA_044095115.1.fna.gz,1790928,36242aa717925dfd94e1d4c4c23028e7dea6bebfc4409816dbccdac49e7c8109,306,5711524,5711524,306,Contig,ok,
+GCA_044693905.1,2026-12-10T13:49:06.593680+00:00,data\raw\genomes\GCA_044693905.1.fna.gz,1576859,acd806ae952dcc06d01a18a575a4875ed94cc371b2b5e9d6eb490d5912952849,209,5030659,5030659,209,Contig,ok,
+GCA_044693985.1,2026-12-10T13:49:07.900709+00:00,data\raw\genomes\GCA_044693985.1.fna.gz,1594007,ba8333143f355144e3805dcdd1b0e8cd3b5a68121c17ed48884b29db19f98af0,106,5096977,5096977,106,Contig,ok,
+GCA_044079595.1,2026-12-10T13:49:09.239796+00:00,data\raw\genomes\GCA_044079595.1.fna.gz,1703123,6da7b99bb3fa748bd090cea66dcc6d66a6a2e832691b234de7e24de23c2eb0fe,158,5428410,5428410,158,Contig,ok,
+GCA_044702785.1,2026-12-10T13:49:10.649535+00:00,data\raw\genomes\GCA_044702785.1.fna.gz,1830693,b5da7afc4865ee2095884a664c89e1edd87647c63a9be5f9c2ed29ada827de3f,429,5841213,5841213,429,Contig,ok,
+GCA_044148795.1,2026-12-10T13:49:12.143723+00:00,data\raw\genomes\GCA_044148795.1.fna.gz,1559646,461553c8a52bab0ffb981e28692b0f686224b019ec292a68a0aca0633e96342b,175,4978228,4978228,175,Contig,ok,
+GCA_044148835.1,2026-12-10T13:49:13.432588+00:00,data\raw\genomes\GCA_044148835.1.fna.gz,1624101,4fa0428ef0cdf69ab3bc8cf7af9af9ecf50eff64cbb06bb0969babcf5d913bee,136,5178178,5178178,136,Contig,ok,
+GCA_044163505.1,2026-12-10T13:49:29.382614+00:00,data\raw\genomes\GCA_044163505.1.fna.gz,1837466,42d7f5c9eddbf311dd4cf7c7b7ef69b1bc98941af5eaa66ffbc00704580ccc09,494,5852029,5852029,494,Contig,ok,
+GCA_044702825.1,2026-12-10T13:49:30.990339+00:00,data\raw\genomes\GCA_044702825.1.fna.gz,1770054,e9ed4d3ee5e1da8c950da6306009b5a623b30a2eea759a9799d388d5f23e5888,334,5638683,5638683,334,Contig,ok,
+GCA_044148825.1,2026-12-10T13:49:32.544917+00:00,data\raw\genomes\GCA_044148825.1.fna.gz,1528702,0f6693f31080acc5aa3f0c0f0126e5aa04811f628f3c8be74b58fb9937ec5a11,114,4875208,4875208,114,Contig,ok,
+GCA_044689725.1,2026-12-10T13:49:33.875891+00:00,data\raw\genomes\GCA_044689725.1.fna.gz,1818821,8ca6d3b0449c30e8553788efa07b67f27df84801743cb7add06017f1523e7883,344,5800143,5800143,344,Contig,ok,
+GCA_044689665.1,2026-12-10T13:49:35.453031+00:00,data\raw\genomes\GCA_044689665.1.fna.gz,1751468,d6f1ffd38f7f691e1c4cfb95dd47074ce5295ebd6fc2e03d94a43a589bc4732d,355,5587002,5587002,355,Contig,ok,
+GCA_044689765.1,2026-12-10T13:49:36.929448+00:00,data\raw\genomes\GCA_044689765.1.fna.gz,1622518,7f99fdf5f476d6ef1ab862d30eceb0d963afccfd02ab74a3f910b6d7e4d87739,190,5168477,5168477,190,Contig,ok,
+GCA_044163535.1,2026-12-10T13:49:38.315743+00:00,data\raw\genomes\GCA_044163535.1.fna.gz,1783694,eeeaf173af8f69b4cb588fc1126983317e0558e75a1909bd1db4fb4d29e1e111,368,5681448,5681448,368,Contig,ok,
+GCA_044692785.1,2026-12-10T13:49:39.801807+00:00,data\raw\genomes\GCA_044692785.1.fna.gz,1754127,bd5c0de3f21b373b00c5bbb7e55163c9e6f2a6a6db5d29a965b960a33df13877,271,5605564,5605564,271,Contig,ok,
+GCA_044085215.1,2026-12-10T13:49:41.274661+00:00,data\raw\genomes\GCA_044085215.1.fna.gz,1558168,b97bc7f325187a2d4886d59164b540a9ed8440bac214adaa87f1010988c0b088,141,4973327,4973327,141,Contig,ok,
+GCA_044689805.1,2026-12-10T13:49:42.539980+00:00,data\raw\genomes\GCA_044689805.1.fna.gz,1848149,96173541d829ac9803d7933d37e4056b8b7265fcd85f5123053f0188db2fa006,411,5895552,5895552,411,Contig,ok,
+GCA_044163485.1,2026-12-10T13:49:44.153223+00:00,data\raw\genomes\GCA_044163485.1.fna.gz,1769538,42515610d84afab4d2370f0c6d2ef8f6c741bd3717c534da6f7c6569cb0083be,321,5635509,5635509,321,Contig,ok,
+GCA_044681765.1,2026-12-10T13:49:45.641410+00:00,data\raw\genomes\GCA_044681765.1.fna.gz,1773451,ea1bbfab52fd7d10d6123be9a8bf2cdcd4dde61177719f282265e464fb721033,368,5665149,5665149,368,Contig,ok,
+GCA_044688805.1,2026-12-10T13:49:47.136655+00:00,data\raw\genomes\GCA_044688805.1.fna.gz,1706553,9b7f10aea4bf2b9ff08c5f6cba15060cb24fe76caadfee8b710e2d6d423b8b99,100,5461267,5461267,100,Contig,ok,
+GCA_044689865.1,2026-12-10T13:49:48.547763+00:00,data\raw\genomes\GCA_044689865.1.fna.gz,1825268,47b3b895f10ae706460efa14153dbab6f2b8853da068e637b341e6c67994cf13,327,5821242,5821242,327,Contig,ok,
+GCA_044076755.1,2026-12-10T13:49:50.073865+00:00,data\raw\genomes\GCA_044076755.1.fna.gz,1546778,1cded0009951c6c5fe206df31990146ed54a40de77152f5b7b20079a25cbdb82,115,4942636,4942636,115,Contig,ok,
+GCA_044689945.1,2026-12-10T13:49:51.395445+00:00,data\raw\genomes\GCA_044689945.1.fna.gz,1612947,765a2711593cd4bd022df19ff83d6a21d6254fe85acd25fd1901c78c9a5b513c,163,5144235,5144235,163,Contig,ok,
+GCA_044132845.1,2026-12-10T13:49:52.719080+00:00,data\raw\genomes\GCA_044132845.1.fna.gz,1546620,15fc1ea5f1ce870d487c5cc4fa8d13343884183ef2212ff9aa8a9685ea96e1fb,149,4928601,4928601,149,Contig,ok,
+GCA_044690915.1,2026-12-10T13:49:54.008641+00:00,data\raw\genomes\GCA_044690915.1.fna.gz,1793175,8d190873d9128a37a82b6818eda68b86af75f2d6d72da01f686b5408dd237d16,378,5723792,5723792,378,Contig,ok,
+GCA_044145065.1,2026-12-10T13:49:55.479992+00:00,data\raw\genomes\GCA_044145065.1.fna.gz,1721075,5c1e2a85c964144a19daa70476da6ca7fe67e56079ecfd164a9ce1215e81c10a,440,5474297,5474297,440,Contig,ok,
+GCA_044689185.1,2026-12-10T13:49:56.928524+00:00,data\raw\genomes\GCA_044689185.1.fna.gz,1559992,f9db36e6f2fec5f4573af307bea07e4619bd08151c7d0c642e45c46aaa2cfe08,230,4983320,4983320,230,Contig,ok,
+GCA_044689925.1,2026-12-10T13:49:58.272752+00:00,data\raw\genomes\GCA_044689925.1.fna.gz,1823772,1b6b79654305f63f68d6ab624c3ec0e044d2b1d537b44892ffed578167ff98e7,317,5810719,5810719,317,Contig,ok,
+GCA_044693615.1,2026-12-10T13:49:59.776463+00:00,data\raw\genomes\GCA_044693615.1.fna.gz,1619652,cfda4fbae3a95e08bb0c363f0bbe2b8ac7fc7ecda96bc638c728b8a294d0d950,81,5184333,5184333,81,Contig,ok,
+GCA_044689965.1,2026-12-10T13:50:01.119021+00:00,data\raw\genomes\GCA_044689965.1.fna.gz,1712011,7dcbf53b13bbfd10bbaeae7f8020c7b69f87def8c7983a76858cbb9386d9d2b3,412,5455414,5455414,412,Contig,ok,
+GCA_044694025.1,2026-12-10T13:50:02.507192+00:00,data\raw\genomes\GCA_044694025.1.fna.gz,1786806,2fea0f0fd975388d6fb30bb70add3cc8585506174694802a1d2405e9f240b272,266,5703146,5703146,266,Contig,ok,
+GCA_044094585.1,2026-12-10T13:50:03.966557+00:00,data\raw\genomes\GCA_044094585.1.fna.gz,1578532,b2064d468d0c272aafb876b7b73fc87b214e5d14fd48654c056ce1d1d8af7d1e,128,5041531,5041531,128,Contig,ok,
+GCA_044693925.1,2026-12-10T13:50:05.236168+00:00,data\raw\genomes\GCA_044693925.1.fna.gz,1909264,1cfebb2f0184b7294e5a959547b5f4c6834dd567ae4e08cdbe52f9bb959b293c,402,6089648,6089648,402,Contig,ok,
+GCA_044702655.1,2026-12-10T13:50:06.841597+00:00,data\raw\genomes\GCA_044702655.1.fna.gz,1625528,b31dde999ac2849988dbdb189e1bafefba819f6a0034ab10ff848d0745f43140,136,5194796,5194796,136,Contig,ok,
+GCA_044702665.1,2026-12-10T13:50:08.181169+00:00,data\raw\genomes\GCA_044702665.1.fna.gz,1788411,9c0f773d30b466fa8bba61bd33a7ebd4528aeefcc1a472eed70aaf45515ea581,412,5694594,5694594,412,Contig,ok,
+GCA_044082025.1,2026-12-10T13:50:09.699593+00:00,data\raw\genomes\GCA_044082025.1.fna.gz,1823612,8168942b62c858ea5914da87dafc6e6f51a0c098d91875526119ab5818e761bb,410,5809047,5809047,410,Contig,ok,
+GCA_044079735.1,2026-12-10T13:50:11.297878+00:00,data\raw\genomes\GCA_044079735.1.fna.gz,1636349,7764d3799bed6a3dcad204a25fef97d6ecd32b6c67c9ce9b7220ce0f3f44719f,94,5229018,5229018,94,Contig,ok,
+GCA_044702725.1,2026-12-10T13:50:12.740388+00:00,data\raw\genomes\GCA_044702725.1.fna.gz,1732061,c98fb1db41418dffcc18548c90c3b827b2b07fed6f56eaff9fc03529765579e5,158,5535327,5535327,158,Contig,ok,
+GCA_044702745.1,2026-12-10T13:50:14.149004+00:00,data\raw\genomes\GCA_044702745.1.fna.gz,1733375,edd52ba3b26537c676f41864142d322dd24dd234b968b479b532c0afe2697d8e,250,5529646,5529646,250,Contig,ok,
+GCA_044702805.1,2026-12-10T13:50:15.573618+00:00,data\raw\genomes\GCA_044702805.1.fna.gz,1593083,5dfb49a9b576c30698afa82d2622c83361522b3eb88b0e757dce9b234f907f12,121,5091139,5091139,121,Contig,ok,
+GCA_044145155.1,2026-12-10T13:50:16.904092+00:00,data\raw\genomes\GCA_044145155.1.fna.gz,1774050,4f1eac02efc2e378598583e31266372c16dadcbe594ad63547ba4de0d2b0298c,355,5649326,5649326,355,Contig,ok,
+GCA_044702855.1,2026-12-10T13:50:18.438527+00:00,data\raw\genomes\GCA_044702855.1.fna.gz,1733566,44af0076672d932bd617ed19f63195a886e285fb3b1826a0ad531c7e5f4d790c,229,5534545,5534545,229,Contig,ok,
+GCA_044076655.1,2026-12-10T13:50:19.576331+00:00,data\raw\genomes\GCA_044076655.1.fna.gz,1502669,a2731d5778022cb4822a4cfc60a02844e6deb86d5fcd4eb42e5a3ad498ba38f9,95,4800315,4800315,95,Contig,ok,
+GCA_044702885.1,2026-12-10T13:50:20.362405+00:00,data\raw\genomes\GCA_044702885.1.fna.gz,1614523,e923f2b084bce818ed31784c3ae78bce576c03c9b3892561f820474c5e178fdf,60,5167026,5167026,60,Contig,ok,
+GCA_044132835.1,2026-12-10T13:50:21.228794+00:00,data\raw\genomes\GCA_044132835.1.fna.gz,1546730,5130483cea04c6a73cb34193ac06701408ec289b4c5004ce70fdf40b6725a48b,197,4930091,4930091,197,Contig,ok,
+GCA_044133285.1,2026-12-10T13:50:22.042760+00:00,data\raw\genomes\GCA_044133285.1.fna.gz,1543008,4740033e278faa6190c4b6b1c0263d42657b756ff5fdf9c99d9ad6291406bdf9,66,4930539,4930539,66,Contig,ok,
+GCA_044692885.1,2026-12-10T13:50:22.814655+00:00,data\raw\genomes\GCA_044692885.1.fna.gz,1792966,c931073b3bcf510c8bd1ec9b467d1a76f541ac843713ced8000d984adc42f4bb,294,5713912,5713912,294,Contig,ok,
+GCA_044089875.1,2026-12-10T13:50:23.719353+00:00,data\raw\genomes\GCA_044089875.1.fna.gz,1716739,9dd3154bb08d4a1cdb4c7972e3b097b4dcb0b678da131db23557def8a940d86a,324,5466001,5466001,324,Contig,ok,
+GCA_044094165.1,2026-12-10T13:50:24.607099+00:00,data\raw\genomes\GCA_044094165.1.fna.gz,1615431,69c9628cb8d95bb88a983cf269be339883b116d40a72f292659834b0856848b6,198,5148209,5148209,198,Contig,ok,
+GCA_044702905.1,2026-12-10T13:50:25.469302+00:00,data\raw\genomes\GCA_044702905.1.fna.gz,1654870,34c8af962d34f89dbff03d9e9175e0f63d2a6e96c5d9843759a14b44c0210b42,139,5283322,5283322,139,Contig,ok,
+GCA_044702945.1,2026-12-10T13:50:26.379964+00:00,data\raw\genomes\GCA_044702945.1.fna.gz,1829892,1fe67893059f85d8e2df6ed607fd0173682cc04ac20e941356a0c0076ad49fee,419,5836539,5836539,419,Contig,ok,
+GCA_044096765.1,2026-12-10T13:50:27.377466+00:00,data\raw\genomes\GCA_044096765.1.fna.gz,1658316,dfb28f92eba94070bdb6cba3b27e067ac9061bad083df88bb7946f9b83d09526,230,5272027,5272027,230,Contig,ok,
+GCA_044702925.1,2026-12-10T13:50:28.237444+00:00,data\raw\genomes\GCA_044702925.1.fna.gz,1789996,23187c5ff9657eca87f18c9e263e27bfaf84402b462b6ef8f5c2af8b34263015,329,5714814,5714814,329,Contig,ok,
+GCA_044133075.1,2026-12-10T13:50:29.201224+00:00,data\raw\genomes\GCA_044133075.1.fna.gz,1636676,bf6832cde8375c30f67c6392334156eb143ebd68982ad44df48c9df40fdd289f,105,5236911,5236911,105,Contig,ok,
+GCA_044702955.1,2026-12-10T13:50:30.036492+00:00,data\raw\genomes\GCA_044702955.1.fna.gz,1842724,42d1eda917614e257d45195764d3d17b56cfadc55c4b772c257e20a57e897f03,345,5877283,5877283,345,Contig,ok,
+GCA_044133105.1,2026-12-10T13:50:31.010904+00:00,data\raw\genomes\GCA_044133105.1.fna.gz,1616621,e080ad570780acf124fe7b002a31bef6b22883de64e34b3fd1915519004971ce,197,5147897,5147897,197,Contig,ok,
+GCA_044702985.1,2026-12-10T13:50:31.852594+00:00,data\raw\genomes\GCA_044702985.1.fna.gz,1846880,4e7a86880c9718317a013fcd69530c8df90c9dd7c5b66c3551938cebe4a9e03a,379,5881500,5881500,379,Contig,ok,
+GCA_044084735.1,2026-12-10T13:50:56.452417+00:00,data\raw\genomes\GCA_044084735.1.fna.gz,1640644,ff671612f5b0a980821d760616fa793f51af8b5e6f4ccf4ed39cd9f45f589b48,102,5237002,5237002,102,Contig,ok,
+GCA_044132965.1,2026-12-10T13:50:57.295427+00:00,data\raw\genomes\GCA_044132965.1.fna.gz,1757863,d34e556516c7f690080ccc7080e215a3d7f79ab2893ce4b62ecf824c109481cb,309,5601447,5601447,309,Contig,ok,
+GCA_044703025.1,2026-12-10T13:50:58.182105+00:00,data\raw\genomes\GCA_044703025.1.fna.gz,1527278,56acce4fecb4e91e9aef99624fdc5bfd71e9abba15ae9c9bc384bdb521767d7f,85,4879481,4879481,85,Contig,ok,
+GCA_044690385.1,2026-12-10T13:50:58.950164+00:00,data\raw\genomes\GCA_044690385.1.fna.gz,1610728,976d212b97c0578d48d92c6fec0098e3dd093fafd509a747f482512faa89e551,195,5146217,5146217,195,Contig,ok,
+GCA_044703795.1,2026-12-10T13:50:59.769151+00:00,data\raw\genomes\GCA_044703795.1.fna.gz,1774391,84c4193e49642c60c277b6c26a1401a12f84c05767244245214f04b4e9ac051c,390,5663222,5663222,390,Contig,ok,
+GCA_044080975.1,2026-12-10T13:51:00.667570+00:00,data\raw\genomes\GCA_044080975.1.fna.gz,1585826,7b77f3993aaee47367a69cba6c17bd94b5dfbcd93dfdd60cf9b6df860848d1fd,170,5059551,5059551,170,Contig,ok,
+GCA_044094655.1,2026-12-10T13:51:01.479056+00:00,data\raw\genomes\GCA_044094655.1.fna.gz,1512431,f0dfd3f45ac34d114c8ac12740efc0c3c46dec4bb883a73cd5a8fae39125d96a,111,4821412,4821412,111,Contig,ok,
+GCA_044703725.1,2026-12-10T13:51:02.229988+00:00,data\raw\genomes\GCA_044703725.1.fna.gz,1777637,7e591fb49838e5e7b3a2b75a09ddc3c3d53bbf8365101470b96cf834b2848dba,311,5675570,5675570,311,Contig,ok,
+GCA_044091295.1,2026-12-10T13:51:03.141855+00:00,data\raw\genomes\GCA_044091295.1.fna.gz,1596225,bc794051b64432c59e4c5a4daf433a34d37bc1a331e099960315f33464da5561,132,5087666,5087666,132,Contig,ok,
+GCA_044145305.1,2026-12-10T13:51:03.965281+00:00,data\raw\genomes\GCA_044145305.1.fna.gz,1485792,d30880e93c4c7889b4a5f76c42a5e21fc42606ac244dbea23d45a5e199142ad1,109,4741026,4741026,109,Contig,ok,
+GCA_044146265.1,2026-12-10T13:51:04.744417+00:00,data\raw\genomes\GCA_044146265.1.fna.gz,1584383,a3dc529455168b2422ce350256884da901b4f0d5b4b98928e08be30a62f5386e,191,5042295,5042295,191,Contig,ok,
+GCA_044703865.1,2026-12-10T13:51:05.553089+00:00,data\raw\genomes\GCA_044703865.1.fna.gz,1766413,55e4bc9d3d7b975d07d433e77c11da84744736c0e11713900ad90e35363cf566,291,5635504,5635504,291,Contig,ok,
+GCA_044681865.1,2026-12-10T13:51:06.473793+00:00,data\raw\genomes\GCA_044681865.1.fna.gz,1778435,7f572b1e3092306236effc251951c5f9c94895129d80a7c304472d9a9bfa547a,324,5678820,5678820,324,Contig,ok,
+GCA_044703815.1,2026-12-10T13:51:07.377583+00:00,data\raw\genomes\GCA_044703815.1.fna.gz,1759819,550516bf0f40dc0b0dcc3a3f898f7bcb6e825764f198c1de07b2279e2eb10f15,364,5601464,5601464,364,Contig,ok,
+GCA_044703845.1,2026-12-10T13:51:08.252071+00:00,data\raw\genomes\GCA_044703845.1.fna.gz,1640435,12c479f43101277e0c1c4b5d6905d8571b4a0e768d982b2a2e23d29aa5183417,108,5243566,5243566,108,Contig,ok,
+GCA_044079175.1,2026-12-10T13:51:09.091102+00:00,data\raw\genomes\GCA_044079175.1.fna.gz,1606881,c5c5cd25ccba1235727ba08516cefb72bc22e5475f848a36a215bb1524608827,194,5112497,5112497,194,Contig,ok,
+GCA_044097845.1,2026-12-10T13:51:09.884922+00:00,data\raw\genomes\GCA_044097845.1.fna.gz,1762226,15b21601a921ea412f8ba0e075aff2cc526684589621e58946128c872d3c79fe,376,5618510,5618510,376,Contig,ok,
+GCA_044690365.1,2026-12-10T13:51:10.792499+00:00,data\raw\genomes\GCA_044690365.1.fna.gz,1830298,89e920e96401e3191b1d2dbd981f7ea12de8d30d52a8152a2ba4b78b615c53d7,558,5857022,5857022,558,Contig,ok,
+GCA_044690425.1,2026-12-10T13:51:11.726123+00:00,data\raw\genomes\GCA_044690425.1.fna.gz,1625136,3eba3401f931d49937f6dd2677170d1ac81a46896b4e1932b487798bfe23e77a,123,5192075,5192075,123,Contig,ok,
+GCA_044688325.1,2026-12-10T13:51:12.539272+00:00,data\raw\genomes\GCA_044688325.1.fna.gz,1807272,b9dcd3e798e13d7944b8c231375950b82409ecd74d140143d915d0c9a41a133b,351,5764445,5764445,351,Contig,ok,
+GCA_044097805.1,2026-12-10T13:51:13.466272+00:00,data\raw\genomes\GCA_044097805.1.fna.gz,1764640,ec2e4e740dc63bfc5c1a7c27a3a26e68e99f16e2c2d19d2fa2946f73baeac860,427,5616068,5616068,427,Contig,ok,
+GCA_044097825.1,2026-12-10T13:51:14.340267+00:00,data\raw\genomes\GCA_044097825.1.fna.gz,1583180,c50c62a587d468e0cfc20fa799474aeb7195defd6acdcda3f2fd9763d309802c,156,5052976,5052976,156,Contig,ok,
+GCA_044688295.1,2026-12-10T13:51:15.148882+00:00,data\raw\genomes\GCA_044688295.1.fna.gz,1578895,93fe730584f0d555a9b03ea96499b7f93aa739e6569102282c174848812ad289,60,5053285,5053285,60,Contig,ok,
+GCA_044145365.1,2026-12-10T13:51:15.940393+00:00,data\raw\genomes\GCA_044145365.1.fna.gz,1597853,612a08c6fea5a5a7dc2a32a97ea0e55457ab376f19bc9bf8355b03be73a3fea1,124,5103982,5103982,124,Contig,ok,
+GCA_044688345.1,2026-12-10T13:51:16.752324+00:00,data\raw\genomes\GCA_044688345.1.fna.gz,1874503,33ac6b205def080b0b7f1026cd4b3e0e78ca169c3281565d74995aff3dcd54e3,234,6008424,6008424,234,Contig,ok,
+GCA_044133225.1,2026-12-10T13:51:17.703222+00:00,data\raw\genomes\GCA_044133225.1.fna.gz,1575920,c543b7d91d50aa2e7ed535e6618210daf10e36f0c96af88a672b0e7b8f1a3fcf,171,5026017,5026017,171,Contig,ok,
+GCA_044082715.1,2026-12-10T13:51:18.497385+00:00,data\raw\genomes\GCA_044082715.1.fna.gz,1584777,22b2491c144c3c938686f5566e171ba2169b24ca1f35c0279b7c8135a8597de3,145,5046735,5046735,145,Contig,ok,
+GCA_044688405.1,2026-12-10T13:51:19.300004+00:00,data\raw\genomes\GCA_044688405.1.fna.gz,1775064,2d70156b4a537fbb2418b7d381f6ae24fbca2f6670ccb25f266084aa02b5d6be,266,5659138,5659138,266,Contig,ok,
+GCA_044084075.1,2026-12-10T13:51:20.189189+00:00,data\raw\genomes\GCA_044084075.1.fna.gz,1746996,5e696b7dc5f19b6248832de6fa2a2d37dfa02f0be1bb648c493bcdc479ac35e4,322,5563544,5563544,322,Contig,ok,
+GCA_044690905.1,2026-12-10T13:51:21.086778+00:00,data\raw\genomes\GCA_044690905.1.fna.gz,1655668,556b45acdd86e7b9a274a41d705695b75d50d8a77a777407435bc3d9a682da52,136,5291148,5291148,136,Contig,ok,
+GCA_044133175.1,2026-12-10T13:51:21.942096+00:00,data\raw\genomes\GCA_044133175.1.fna.gz,1596884,205b4538a25112e99a8041e4fbe7a05a342e63e251105c1702f6c497cc6bcac1,121,5091366,5091366,121,Contig,ok,
+GCA_044688365.1,2026-12-10T13:51:22.741664+00:00,data\raw\genomes\GCA_044688365.1.fna.gz,1804222,e12a621331f48706b05bd7dfbc8a32c9a3cec218505b3afdd04f53329026e517,319,5752535,5752535,319,Contig,ok,
+GCA_044693785.1,2026-12-10T13:51:23.649118+00:00,data\raw\genomes\GCA_044693785.1.fna.gz,1789236,2470e12657e7fcadd69de4f5bd44069bf60965ff2f4b1f51d7fc76d6f59a46ee,232,5707814,5707814,232,Contig,ok,
+GCA_044688385.1,2026-12-10T13:51:24.553802+00:00,data\raw\genomes\GCA_044688385.1.fna.gz,1812220,f4bfd632379f72a4ddb4677f365ac70d8a8e9f1b1b0f109f7ae27a326036dc52,348,5775317,5775317,348,Contig,ok,
+GCA_044688485.1,2026-12-10T13:51:25.458467+00:00,data\raw\genomes\GCA_044688485.1.fna.gz,1764903,30cefa3e7bbe542ed4d36cfa4228671fa40471ba0999611898aa3faa52ff5061,315,5634207,5634207,315,Contig,ok,
+GCA_044693705.1,2026-12-10T13:51:26.348262+00:00,data\raw\genomes\GCA_044693705.1.fna.gz,1818708,a6a89692b704ccdc78b01e1130e27683c5e528f599950d9f6dac356a47c6f6ae,212,5802775,5802775,212,Contig,ok,
+GCA_044690445.1,2026-12-10T13:51:27.268076+00:00,data\raw\genomes\GCA_044690445.1.fna.gz,1713204,cff5f249b952b3ecea4c467a0538f63412df7fd7a6f30a4750d95c871663685a,210,5471805,5471805,210,Contig,ok,
+GCA_044690465.1,2026-12-10T13:51:28.135604+00:00,data\raw\genomes\GCA_044690465.1.fna.gz,1583482,f9be0716ff012098d631e34182627933e62a1aed573f0b9c970f2f6406b6d4f0,189,5055819,5055819,189,Contig,ok,
+GCA_044134785.1,2026-12-10T13:51:28.935528+00:00,data\raw\genomes\GCA_044134785.1.fna.gz,1796122,652b494981d1e190491e50fb896148d657c171ddf528c063f4713db1d98b8a0f,348,5723335,5723335,348,Contig,ok,
+GCA_044688445.1,2026-12-10T13:51:29.836891+00:00,data\raw\genomes\GCA_044688445.1.fna.gz,1753898,7f0312d6d22813c11ca8456bd103d411b6dcf5e20208d6cebb2e4425401cc59c,441,5585292,5585292,441,Contig,ok,
+GCA_044159185.1,2026-12-10T13:51:30.708312+00:00,data\raw\genomes\GCA_044159185.1.fna.gz,1529618,ecaea935654090fb248d3ede50a68f4833c3a8d988a27a343a04b15564baecfa,172,4875600,4875600,172,Contig,ok,
+GCA_044134685.1,2026-12-10T13:51:31.493344+00:00,data\raw\genomes\GCA_044134685.1.fna.gz,1639660,bcb75253322db45c9d033da27e727839b89fde3ebac004e78ffd8b0ff8cc9531,203,5224667,5224667,203,Contig,ok,
+GCA_044089895.1,2026-12-10T13:51:32.314422+00:00,data\raw\genomes\GCA_044089895.1.fna.gz,1740814,ebea323ddebe82c06a17e333fc9809a6d9583883bdbfda4cfd11675e585f53f3,254,5550971,5550971,254,Contig,ok,
+GCA_044105285.1,2026-12-10T13:51:33.201273+00:00,data\raw\genomes\GCA_044105285.1.fna.gz,1671552,8ec26159c9a490c99057cd953c5a73400e448bdc084428d14d3c0c6979f15570,195,5334910,5334910,195,Contig,ok,
+GCA_044083975.1,2026-12-10T13:51:34.046892+00:00,data\raw\genomes\GCA_044083975.1.fna.gz,1767322,cd215a19813033f23dcaa5640fec77fccb0d71eb52fd80f443d0485c977691f4,287,5629050,5629050,287,Contig,ok,
+GCA_044688465.1,2026-12-10T13:51:34.927942+00:00,data\raw\genomes\GCA_044688465.1.fna.gz,1612223,413bc5dbb4f4bb36b5fd5362af0d42808ddcaa76b1c4e355e0491077de83645a,101,5154309,5154309,101,Contig,ok,
+GCA_044134725.1,2026-12-10T13:51:35.744284+00:00,data\raw\genomes\GCA_044134725.1.fna.gz,1799126,158ffe5eb3bc6cd31651d39b1ff826be94bc199b29eddebee1a9c14a96592aa0,318,5734082,5734082,318,Contig,ok,
+GCA_044688505.1,2026-12-10T13:51:36.647599+00:00,data\raw\genomes\GCA_044688505.1.fna.gz,1789258,0391a0bf5ec82f0e80ea1db9a40a0e4589e84336263c23e5f8dc744a97f3f7ba,283,5707320,5707320,283,Contig,ok,
+GCA_044083855.1,2026-12-10T13:51:37.544867+00:00,data\raw\genomes\GCA_044083855.1.fna.gz,1839939,25698b5896bd9f310dcbeaa41a4da167ace592853115fa75e7187b8294f9e8aa,394,5862476,5862476,394,Contig,ok,
+GCA_044152985.1,2026-12-10T13:51:38.458709+00:00,data\raw\genomes\GCA_044152985.1.fna.gz,1532272,296e4e1e9b503e09a854b798efa12dd8a749e53cb6276d4dcdd0faabede9d4cf,88,4899129,4899129,88,Contig,ok,
+GCA_044688545.1,2026-12-10T13:51:52.026484+00:00,data\raw\genomes\GCA_044688545.1.fna.gz,1832297,ea17796aa6e2a669119a3765c3ce9e2156e32872d35efe4490d1a38ff13e2453,375,5853925,5853925,375,Contig,ok,
+GCA_044163355.1,2026-12-10T13:51:52.970164+00:00,data\raw\genomes\GCA_044163355.1.fna.gz,1603883,b67282e3e514a4e60a2eed8d2d6445598298774c14cc169fae67750f0d38234f,91,5125351,5125351,91,Contig,ok,
+GCA_044151705.1,2026-12-10T13:51:53.776463+00:00,data\raw\genomes\GCA_044151705.1.fna.gz,1533818,f40a1d42421af0019865ea3e17a6edba2e3b060d8d78bd37f1b11478a8e23287,111,4899061,4899061,111,Contig,ok,
+GCA_044163895.1,2026-12-10T13:51:54.548361+00:00,data\raw\genomes\GCA_044163895.1.fna.gz,1477964,0552741889474c3f1a4ce3906da2a191aa922301d6f07f6bd3643b9e818128ea,141,4705237,4705237,141,Contig,ok,
+GCA_044163655.1,2026-12-10T13:51:55.295933+00:00,data\raw\genomes\GCA_044163655.1.fna.gz,1605355,d9d6229061c0cefd2a60d942cd24fd6dc1fd92a41b15506ba21874ceda520c82,136,5123563,5123563,136,Contig,ok,
+GCA_044688555.1,2026-12-10T13:51:56.107762+00:00,data\raw\genomes\GCA_044688555.1.fna.gz,1754291,41962aeaf8b361b8abbaca29eb2571541ccce3032b70c32a845c45dde1a69282,253,5587481,5587481,253,Contig,ok,
+GCA_044152165.1,2026-12-10T13:51:56.985815+00:00,data\raw\genomes\GCA_044152165.1.fna.gz,1549604,2456ecc1ed6cd482f79ba932dc569e588608190c48e4fb3bb8d42f309b1a8202,123,4945065,4945065,123,Contig,ok,
+GCA_044688585.1,2026-12-10T13:51:57.767142+00:00,data\raw\genomes\GCA_044688585.1.fna.gz,1624951,477992e8b30cbf476bb72872dac4813e258960240cc4e8fe613d25fa806005c3,89,5193592,5193592,89,Contig,ok,
+GCA_044149475.1,2026-12-10T13:51:58.585089+00:00,data\raw\genomes\GCA_044149475.1.fna.gz,1793143,fc3d2588b0c3cfaab8169ced2568d76975ef2273f2d9ebc97a46154509a4701b,258,5712160,5712160,258,Contig,ok,
+GCA_044688625.1,2026-12-10T13:51:59.475880+00:00,data\raw\genomes\GCA_044688625.1.fna.gz,1811391,349947e261177650d5eaabd88d5643cd627ae23f28b7d0bb31987077d849f608,173,5783120,5783120,173,Contig,ok,
+GCA_044150905.1,2026-12-10T13:52:00.407161+00:00,data\raw\genomes\GCA_044150905.1.fna.gz,1689229,d150bfe131659634072e1da7b53258f738fd65ddc6cccda6d478014cb15c3ce6,232,5391949,5391949,232,Contig,ok,
+GCA_044688845.1,2026-12-10T13:52:01.258289+00:00,data\raw\genomes\GCA_044688845.1.fna.gz,1823014,558c20e706838a6840e44789c9b12bb510e0f5cd3038599ea545f2c7455656b9,345,5816429,5816429,345,Contig,ok,
+GCA_044688745.1,2026-12-10T13:52:02.180362+00:00,data\raw\genomes\GCA_044688745.1.fna.gz,1801992,eb61099ce035644e9a1acdd1df970e07e5dc99a416164c7ee8a5a167d28b5ac4,254,5747641,5747641,254,Contig,ok,
+GCA_044688705.1,2026-12-10T13:52:03.085716+00:00,data\raw\genomes\GCA_044688705.1.fna.gz,1765278,0901eac82bdbc80f7edcc8c37ad7e0261852ba24731524db5bba8f7e4d5f29af,228,5634892,5634892,228,Contig,ok,
+GCA_044693945.1,2026-12-10T13:52:03.974801+00:00,data\raw\genomes\GCA_044693945.1.fna.gz,1675553,6d02cdcc6e2a89771ea5b53354661866243ac5bdef7e782bd2b55bd4b888404c,102,5350881,5350881,102,Contig,ok,
+GCA_044693125.1,2026-12-10T13:52:04.803284+00:00,data\raw\genomes\GCA_044693125.1.fna.gz,1790106,1555ed4e2b0bb58b706048879cf6e3a5a95d5e095f6fd6aa554f096a82ff847b,168,5715548,5715548,168,Contig,ok,
+GCA_044692555.1,2026-12-10T13:52:05.723140+00:00,data\raw\genomes\GCA_044692555.1.fna.gz,1818146,1f19aef9ca379d447431359f23496a62739dc878a7be6e15e1b90305d11ca286,280,5799902,5799902,280,Contig,ok,
+GCA_044690485.1,2026-12-10T13:52:06.634149+00:00,data\raw\genomes\GCA_044690485.1.fna.gz,1535379,266bd833012b09673483ee316f0c2f91860fc7c49c0df247ee92b19c9439d51c,103,4905043,4905043,103,Contig,ok,
+GCA_044692545.1,2026-12-10T13:52:07.406436+00:00,data\raw\genomes\GCA_044692545.1.fna.gz,1817717,3d0f7464a383f33ec2d5dc4c7654ceaad3267b924133caaa5efb168b254ecb1d,310,5799015,5799015,310,Contig,ok,
+GCA_044085245.1,2026-12-10T13:52:08.323045+00:00,data\raw\genomes\GCA_044085245.1.fna.gz,1539221,31b8272014ef26cf378409a3309cb558a030b9453f056e04c1d6c8fd0bf97f15,140,4903598,4903598,140,Contig,ok,
+GCA_044692985.1,2026-12-10T13:52:09.101707+00:00,data\raw\genomes\GCA_044692985.1.fna.gz,1634726,9dda2f81eeef1e0a8838c733017e7c1ecaa0a7277c0c983085d280d521a0f2dd,162,5210629,5210629,162,Contig,ok,
+GCA_044084375.1,2026-12-10T13:52:09.909299+00:00,data\raw\genomes\GCA_044084375.1.fna.gz,1841783,181a65698e0e751e31e64571f8cc8f8178ffa25cf67cdf4c9112830ea2b4ebbf,382,5862159,5862159,382,Contig,ok,
+GCA_044692665.1,2026-12-10T13:52:10.844183+00:00,data\raw\genomes\GCA_044692665.1.fna.gz,1756632,c0e036d451d32590fef1db61fed89435e1b94a8e20e85649468d3010c3d59cbd,290,5603957,5603957,290,Contig,ok,
+GCA_044692705.1,2026-12-10T13:52:11.727868+00:00,data\raw\genomes\GCA_044692705.1.fna.gz,1640071,f3b79477d15a8f7f3f89a611339d4fe13481806bfd7ca8bc1029731a345bbc30,120,5241387,5241387,120,Contig,ok,
+GCA_044082295.1,2026-12-10T13:52:12.553620+00:00,data\raw\genomes\GCA_044082295.1.fna.gz,1781331,cd0006e52db6b087f4c68a2e33fd270a2a2ed0958b889413a16972d4dd1d88c6,339,5670538,5670538,339,Contig,ok,
+GCA_044690505.1,2026-12-10T13:52:13.441201+00:00,data\raw\genomes\GCA_044690505.1.fna.gz,1670026,a6eee169a212a62179d7814dcd4e2a8d89c56e417d505f946b4a7ec7f432f285,248,5326391,5326391,248,Contig,ok,
+GCA_044082255.1,2026-12-10T13:52:14.298349+00:00,data\raw\genomes\GCA_044082255.1.fna.gz,1651464,353932fdcbffca13c121d33b71ebc768d175b999f2bcccdc077ce6273331e428,217,5260488,5260488,217,Contig,ok,
+GCA_044102815.1,2026-12-10T13:52:15.127179+00:00,data\raw\genomes\GCA_044102815.1.fna.gz,1573327,9832e11f80dcd3b7153555ad29ce713c0ce4b9f51173245163ea69a634bb42c0,74,5037092,5037092,74,Contig,ok,
+GCA_044102875.1,2026-12-10T13:52:15.911807+00:00,data\raw\genomes\GCA_044102875.1.fna.gz,1681896,34be2eb3d74d2e9ca1e32d23119ee218fbe1432f9d81a3f8ae7889f9514570e1,150,5366697,5366697,150,Contig,ok,
+GCA_044692815.1,2026-12-10T13:52:16.762339+00:00,data\raw\genomes\GCA_044692815.1.fna.gz,1844348,e0b2dd92cca933093a35510c6f77f0b450cd8b2f9eb1ba2a285b43e00020e415,350,5882413,5882413,350,Contig,ok,
+GCA_044692925.1,2026-12-10T13:52:17.691758+00:00,data\raw\genomes\GCA_044692925.1.fna.gz,1864664,3e470b69876b2d447984b4ad024e4277ccf516d424b15544d7fb31852b623fac,310,5956006,5956006,310,Contig,ok,
+GCA_044681985.1,2026-12-10T13:52:18.630278+00:00,data\raw\genomes\GCA_044681985.1.fna.gz,1837523,7e160fbcf28da2b40aabad438b67c655bbdf7c3f389fe4540a2a3e364f1e04a7,296,5856982,5856982,296,Contig,ok,
+GCA_044150825.1,2026-12-10T13:52:19.555039+00:00,data\raw\genomes\GCA_044150825.1.fna.gz,1617959,330506cba847e64796922f9548f895f5a3ab831cc3ff8db892ab4b18b9244b0e,146,5162336,5162336,146,Contig,ok,
+GCA_044103125.1,2026-12-10T13:52:20.378391+00:00,data\raw\genomes\GCA_044103125.1.fna.gz,1654881,b11a2947c6a8ce0f94436dae9712cda45d9596524ac3a212de9726987149c221,121,5283948,5283948,121,Contig,ok,
+GCA_044690925.1,2026-12-10T13:52:21.228843+00:00,data\raw\genomes\GCA_044690925.1.fna.gz,1715494,f94269e74dbc904f666fe357bf9387bf9c000b5e959e64eea1b1261ed0084b61,125,5483801,5483801,125,Contig,ok,
+GCA_044693025.1,2026-12-10T13:52:22.092096+00:00,data\raw\genomes\GCA_044693025.1.fna.gz,1784060,240d8ce8e8d77697bb8e0a80c628d9ac13ba6902c14343e56ca9cc8a63dd8401,387,5686349,5686349,387,Contig,ok,
+GCA_044703925.1,2026-12-10T13:52:22.995510+00:00,data\raw\genomes\GCA_044703925.1.fna.gz,1813812,b6032809bb3c64fa2e79914a110130937f47b05d4b4996f34680af0ab3ead018,264,5789801,5789801,264,Contig,ok,
+GCA_044681645.1,2026-12-10T13:52:23.917569+00:00,data\raw\genomes\GCA_044681645.1.fna.gz,1806473,3b656f8559ed8531c741b0dbc1e316c29799a92d127ec0c8848d10ee0c4c5eed,268,5758150,5758150,268,Contig,ok,
+GCA_044688865.1,2026-12-10T13:52:24.807933+00:00,data\raw\genomes\GCA_044688865.1.fna.gz,1593145,f656a5bd5ee556a2e79eb53c0fbee8a1172fa8748210b8dceefd8b799de2718a,172,5090907,5090907,172,Contig,ok,
+GCA_044693685.1,2026-12-10T13:52:25.626681+00:00,data\raw\genomes\GCA_044693685.1.fna.gz,1800755,da4bff97df5865ebb372aab8fcf70b176a61866c5d81bb290ea7aec621eeaa3e,305,5738798,5738798,305,Contig,ok,
+GCA_044681725.1,2026-12-10T13:52:26.532559+00:00,data\raw\genomes\GCA_044681725.1.fna.gz,1540934,255377151c902e3aa8413fda5d0762d21f50a1f512c88d77fc9533c7e293669d,71,4924494,4924494,71,Contig,ok,
+GCA_044681795.1,2026-12-10T13:52:27.316936+00:00,data\raw\genomes\GCA_044681795.1.fna.gz,1786179,a336307ec1e6221cd1950b58b65e1b5ee1e50b7191b6e83ec3274ad85f64a0d8,348,5688713,5688713,348,Contig,ok,
+GCA_044163525.1,2026-12-10T13:52:28.202722+00:00,data\raw\genomes\GCA_044163525.1.fna.gz,1736520,92e6cc4596a5dc29da2220d6dbb50ee1b4214fd311765d03eb32fd56592f42f1,462,5529038,5529038,462,Contig,ok,
+GCA_044681925.1,2026-12-10T13:52:29.107652+00:00,data\raw\genomes\GCA_044681925.1.fna.gz,1788898,911f6780fae098e557c42ca470e35cd141bb6316531881d54df0ac13c3c5f4ce,157,5706417,5706417,157,Contig,ok,
+GCA_044103175.1,2026-12-10T13:52:30.014283+00:00,data\raw\genomes\GCA_044103175.1.fna.gz,1797344,a98f70e912fcfbd4be47bcfb8ce17f1d8ae7e4d47df13d8ea09285ec7e65566d,270,5737953,5737953,270,Contig,ok,
+GCA_044693825.1,2026-12-10T13:52:30.898933+00:00,data\raw\genomes\GCA_044693825.1.fna.gz,1760301,a50668853b9010551f6cdedc3d778370bbe11e5d28a7bd514e04e23bb30fd481,315,5608492,5608492,315,Contig,ok,
+GCA_044681945.1,2026-12-10T13:52:31.789761+00:00,data\raw\genomes\GCA_044681945.1.fna.gz,1809814,46f759b3cdb53c00786b8382c32fb1c08153e98603d3d32b0e9451d4a01d0c72,282,5778509,5778509,282,Contig,ok,
+GCA_044105075.1,2026-12-10T13:52:32.691269+00:00,data\raw\genomes\GCA_044105075.1.fna.gz,1763918,f7aea3a26dc640e1022626e4513036c08d7c69b2838aa5a6275f84daacc98526,385,5616061,5616061,385,Contig,ok,
+GCA_044693085.1,2026-12-10T13:52:33.581348+00:00,data\raw\genomes\GCA_044693085.1.fna.gz,1784606,6b5859144cbcbf695a92015658580ebfe2f7ca0c2ed865e7555236e09ebd1bef,310,5693445,5693445,310,Contig,ok,
+GCA_044693165.1,2026-12-10T13:52:34.488513+00:00,data\raw\genomes\GCA_044693165.1.fna.gz,1652624,592ce817064edfc9dd9fb4f4c5792c99bb6b4c7df28b04651440e48c406b22de,153,5271143,5271143,153,Contig,ok,
+GCA_044150785.1,2026-12-10T13:52:50.084677+00:00,data\raw\genomes\GCA_044150785.1.fna.gz,1562633,e54078c2f315047678661dac5d52e5e391dc4243dbfb816aa0f09ffc73b479e3,131,4995495,4995495,131,Contig,ok,
+GCA_044693185.1,2026-12-10T13:52:50.882619+00:00,data\raw\genomes\GCA_044693185.1.fna.gz,1815803,e9dff9f265c23b61b50c674552e5385c410ced0b45b0db96d7b62700f9983e5c,406,5795274,5795274,406,Contig,ok,
+GCA_044693225.1,2026-12-10T13:52:51.811500+00:00,data\raw\genomes\GCA_044693225.1.fna.gz,1789309,58cd1996deba9248aae540b674f34cce3a9cded16c562979214c6697ca4bfd00,285,5705781,5705781,285,Contig,ok,
+GCA_044688905.1,2026-12-10T13:52:52.728314+00:00,data\raw\genomes\GCA_044688905.1.fna.gz,1735315,8d70c409b2cfd7f96e1992a186b05b2c7165ba81b391b3bac6a1fe44a3a7e026,289,5542681,5542681,289,Contig,ok,
+GCA_044105515.1,2026-12-10T13:52:53.605631+00:00,data\raw\genomes\GCA_044105515.1.fna.gz,1840752,673df08763fcd87e3c59c5f997314a9fd526526f305d79fe0c252b72ba9bbe6d,227,5873356,5873356,227,Contig,ok,
+GCA_044105555.1,2026-12-10T13:52:54.532827+00:00,data\raw\genomes\GCA_044105555.1.fna.gz,1562192,4bf020a040177fc3015a1d09e749b95f505684dddfffa232300ed040b39998fa,140,4977531,4977531,140,Contig,ok,
+GCA_044694005.1,2026-12-10T13:52:55.326271+00:00,data\raw\genomes\GCA_044694005.1.fna.gz,1840362,37125cb1004bc47e37e066a07a6ea6a26915b891e62209cf9860881e1cbd6688,348,5879241,5879241,348,Contig,ok,
+GCA_044693305.1,2026-12-10T13:52:56.249687+00:00,data\raw\genomes\GCA_044693305.1.fna.gz,1666841,7a00945943a1c45a41d79f6bb9bbf6b0f0580738ca6d202acec78b2c10993e6a,121,5320133,5320133,121,Contig,ok,
+GCA_044150965.1,2026-12-10T13:52:57.088892+00:00,data\raw\genomes\GCA_044150965.1.fna.gz,1788281,7c546b53a96b3503de43b992471771f908d3931a6829a34bb1e045b2b82a096d,204,5706243,5706243,204,Contig,ok,
+GCA_044150875.1,2026-12-10T13:52:57.992674+00:00,data\raw\genomes\GCA_044150875.1.fna.gz,1795471,58b48c7d8c018c304368fb99ac37cea7d21ea368972890560630cb6dfd3399f4,303,5721787,5721787,303,Contig,ok,
+GCA_044688885.1,2026-12-10T13:52:58.891250+00:00,data\raw\genomes\GCA_044688885.1.fna.gz,1653211,a3cc7c51df77bce4f0c1a949b5e660954bfaf5391219937cd53e6aecb8aa33ae,154,5283527,5283527,154,Contig,ok,
+GCA_044688925.1,2026-12-10T13:52:59.723980+00:00,data\raw\genomes\GCA_044688925.1.fna.gz,1719444,6cdf9f1962577ca32c2028969a3349846318cc9673078e1d6c6876a73655abc3,335,5479252,5479252,335,Contig,ok,
+GCA_044688645.1,2026-12-10T13:53:00.590787+00:00,data\raw\genomes\GCA_044688645.1.fna.gz,1821593,365317869de0f5510f9eb1cee667baecc4074ef52c3a1e06b5d4b2240e0acca2,241,5818831,5818831,241,Contig,ok,
+GCA_044688785.1,2026-12-10T13:53:01.504883+00:00,data\raw\genomes\GCA_044688785.1.fna.gz,1807982,9ae55164d3c8563cf35f28002661c32e6aabd8126b87298b8025320fc7c037df,398,5762584,5762584,398,Contig,ok,
+GCA_044105495.1,2026-12-10T13:53:02.427008+00:00,data\raw\genomes\GCA_044105495.1.fna.gz,1540398,f472d1b041c19cb4f5ffea1000336d04067b3d580680afb8512fd004e3f34a30,83,4926554,4926554,83,Contig,ok,
+GCA_044688825.1,2026-12-10T13:53:03.204172+00:00,data\raw\genomes\GCA_044688825.1.fna.gz,1698312,ed958e1f76e526d425c0079b64920c50a6cfb471c958ad586bf325dc6133c101,134,5421792,5421792,134,Contig,ok,
+GCA_044692465.1,2026-12-10T13:53:04.059311+00:00,data\raw\genomes\GCA_044692465.1.fna.gz,1601715,3073f663f0c5b3c63ac0433a3cbe9203a4d86a26fad2f4a985d3372eb5ce1501,119,5110347,5110347,119,Contig,ok,
+GCA_044688945.1,2026-12-10T13:53:04.864332+00:00,data\raw\genomes\GCA_044688945.1.fna.gz,1649240,208406b7c4db436dcb8a071cd630990d1801689493469d47dcd514af9e5d7b87,133,5272542,5272542,133,Contig,ok,
+GCA_044083555.1,2026-12-10T13:53:05.683530+00:00,data\raw\genomes\GCA_044083555.1.fna.gz,1843303,1ab46d8af72d1dc9a93b2d99242b545b4070a9c8a38479974bf2dbfb52c86245,360,5867908,5867908,360,Contig,ok,
+GCA_044692505.1,2026-12-10T13:53:06.632270+00:00,data\raw\genomes\GCA_044692505.1.fna.gz,1789912,44ea1c4c93b1ff6ff4d42309b172856a5af06f6fc86236df2a9120119046258b,238,5711913,5711913,238,Contig,ok,
+GCA_044692645.1,2026-12-10T13:53:07.531453+00:00,data\raw\genomes\GCA_044692645.1.fna.gz,1846379,840362a39a2f594b2a1076689f917d9f7a188ef0a827a89660b25e127f0ff2e6,448,5882701,5882701,448,Contig,ok,
+GCA_044150985.1,2026-12-10T13:53:08.460374+00:00,data\raw\genomes\GCA_044150985.1.fna.gz,1752123,f709e5ae14b3c6b07340adbf9926cbe54f97c8c8657313274d9775e7b452f63b,355,5586228,5586228,355,Contig,ok,
+GCA_044692725.1,2026-12-10T13:53:09.344048+00:00,data\raw\genomes\GCA_044692725.1.fna.gz,1812333,9ac2ee8184b9d09676bdcce6d3bea121aebfc97efe9ea0fdb75f1a2ef812b955,246,5780643,5780643,246,Contig,ok,
+GCA_044479565.1,2026-12-10T13:53:10.258483+00:00,data\raw\genomes\GCA_044479565.1.fna.gz,1862177,8e31196220a357371d2213db3a5df91f6521620387143607b970eef3da699e4d,366,5933620,5933620,366,Contig,ok,
+GCA_044694065.1,2026-12-10T13:53:11.194874+00:00,data\raw\genomes\GCA_044694065.1.fna.gz,1619101,4f9a73f0bb9d25227ef037bbbe92b3d81bb29f391182aa28c6c3f5286b8cca36,193,5168566,5168566,193,Contig,ok,
+GCA_044692845.1,2026-12-10T13:53:12.011429+00:00,data\raw\genomes\GCA_044692845.1.fna.gz,1617351,57788331252fd2f5792a21a384e1f1970a57c58a6c11d699f335c01101865de4,84,5179881,5179881,84,Contig,ok,
+GCA_044151005.1,2026-12-10T13:53:12.829024+00:00,data\raw\genomes\GCA_044151005.1.fna.gz,1681900,9a78d2ac3bdf8dd3b46906ddce7b92c582361ca2c1d06a755a3acbbb67cee4ba,175,5384047,5384047,175,Contig,ok,
+GCA_044105695.1,2026-12-10T13:53:13.677077+00:00,data\raw\genomes\GCA_044105695.1.fna.gz,1654173,f0988a32de180e6115417d036d6b248965a6bc3f222bcbbb502e14de1b1aee31,88,5280338,5280338,88,Contig,ok,
+GCA_044151095.1,2026-12-10T13:53:14.515403+00:00,data\raw\genomes\GCA_044151095.1.fna.gz,1603728,09309d4826c7fc9f1063c5691cd7a5d10caaacb2104ef97377bb34ca3d20bcf1,149,5116634,5116634,149,Contig,ok,
+GCA_044692965.1,2026-12-10T13:53:15.320294+00:00,data\raw\genomes\GCA_044692965.1.fna.gz,1669885,7cd733f3fc427156e33f95adaa1224d756db368fdd1a2c5b0084111a92d9f43d,277,5320282,5320282,277,Contig,ok,
+GCA_044694085.1,2026-12-10T13:53:16.151657+00:00,data\raw\genomes\GCA_044694085.1.fna.gz,1630352,53770412da94ff6460695b07ec25a6adabf260e820d1134fb0184dc1a3650785,182,5205159,5205159,182,Contig,ok,
+GCA_044703905.1,2026-12-10T13:53:16.973620+00:00,data\raw\genomes\GCA_044703905.1.fna.gz,1807431,647db19679c089bf356b4d3050bd11cce41966a4853ef40d550e19cf9bdec7db,319,5758354,5758354,319,Contig,ok,
+GCA_044105805.1,2026-12-10T13:53:17.889785+00:00,data\raw\genomes\GCA_044105805.1.fna.gz,1653124,119155d3e2e930a0f64573063463330ad5896a7b599e74dcfe1d1d1df535c42f,197,5286308,5286308,197,Contig,ok,
+GCA_044684875.1,2026-12-10T13:53:18.716995+00:00,data\raw\genomes\GCA_044684875.1.fna.gz,1815314,1ea8e1dae31c5c1a56293f255994a1176667305c0eafcd5ff3c440d0228e366e,331,5783450,5783450,331,Contig,ok,
+GCA_044690565.1,2026-12-10T13:53:19.625691+00:00,data\raw\genomes\GCA_044690565.1.fna.gz,1824986,1310a30da242befb2850080b78cc045e2d66640941797088abba8b749733d3ea,226,5819685,5819685,226,Contig,ok,
+GCA_044158945.1,2026-12-10T13:53:20.556592+00:00,data\raw\genomes\GCA_044158945.1.fna.gz,1784826,cd532c5dde9a5845724a648c2d7783f0a33a2e83497a0313b9308601a4db39c8,308,5684297,5684297,308,Contig,ok,
+GCA_044703945.1,2026-12-10T13:53:21.469179+00:00,data\raw\genomes\GCA_044703945.1.fna.gz,1814319,dba0b4879b58247853994e0fd0ecbb4a6f55f7e0e40ed9b1e7ca6fb592648637,426,5792965,5792965,426,Contig,ok,
+GCA_044151055.1,2026-12-10T13:53:22.424293+00:00,data\raw\genomes\GCA_044151055.1.fna.gz,1603301,a29384ee88327361a602ea8993a0ac7ef7be09fbfab74c159e91985f7ed336cb,172,5106970,5106970,172,Contig,ok,
+GCA_044151085.1,2026-12-10T13:53:23.261402+00:00,data\raw\genomes\GCA_044151085.1.fna.gz,1527720,a15819a50f166c3311be58f10f4a1896893779d31c0209444cf4db9ae699d67b,101,4874287,4874287,101,Contig,ok,
+GCA_044692525.1,2026-12-10T13:53:24.053185+00:00,data\raw\genomes\GCA_044692525.1.fna.gz,1827590,6a2a309a4a9e3fb0cfc091f304fbdd9c11b1d911d3145e171b41182c4091e0c1,293,5828605,5828605,293,Contig,ok,
+GCA_044083785.1,2026-12-10T13:53:24.977441+00:00,data\raw\genomes\GCA_044083785.1.fna.gz,1559074,bb1dc3228feab117726ad9ee32f1f7efc3a3df204beed390fd8207d8107a0412,126,4971627,4971627,126,Contig,ok,
+GCA_044681635.1,2026-12-10T13:53:25.773462+00:00,data\raw\genomes\GCA_044681635.1.fna.gz,1600856,2ae0c4d3c53aa63068004824310ef678f2906019e6321c426254efb90d7967f5,122,5113549,5113549,122,Contig,ok,
+GCA_044720515.1,2026-12-10T13:53:26.585923+00:00,data\raw\genomes\GCA_044720515.1.fna.gz,1760114,4edd1301e01898a4f179b2315abd763048d6df3248c6a2d2cecde97a0b62e58f,253,5605360,5605360,253,Contig,ok,
+GCA_044681825.1,2026-12-10T13:53:27.477201+00:00,data\raw\genomes\GCA_044681825.1.fna.gz,1888688,4a485c16730982e7cd54583583859c6fb3233788558843cf1332dd7125e352d1,405,6019703,6019703,405,Contig,ok,
+GCA_044158925.1,2026-12-10T13:53:28.426519+00:00,data\raw\genomes\GCA_044158925.1.fna.gz,1629927,53e4ea906895341cd179c992efc98761f4ba179c307015aa6d00d2c6d86564e2,150,5202288,5202288,150,Contig,ok,
+GCA_044693045.1,2026-12-10T13:53:29.291464+00:00,data\raw\genomes\GCA_044693045.1.fna.gz,1834896,e11e2cdadedbb78133669f62a03d3a8c31e4c1a23be677f78ec140406e25d838,302,5855175,5855175,302,Contig,ok,
+GCA_044158965.1,2026-12-10T13:53:30.222378+00:00,data\raw\genomes\GCA_044158965.1.fna.gz,1646903,fab7fdcfec0b532daf3bd2de6842e337ebfd70dd37a256db01c183aead1e7b7e,132,5260737,5260737,132,Contig,ok,
+GCA_044681885.1,2026-12-10T13:53:31.063012+00:00,data\raw\genomes\GCA_044681885.1.fna.gz,1593187,50d514e324b1e626c13a068b1f6d6f9d213347a5e363e5d6f8852e9d9ee5833c,56,5108692,5108692,56,Contig,ok,
+GCA_044159245.1,2026-12-10T13:53:31.876742+00:00,data\raw\genomes\GCA_044159245.1.fna.gz,1597311,61b3bb0314a04f575984ae1f27a8f42bd69da2cfefaff8af84f8c42c5e9f59b5,161,5095086,5095086,161,Contig,ok,
+GCA_044159165.1,2026-12-10T13:53:32.709517+00:00,data\raw\genomes\GCA_044159165.1.fna.gz,1459740,3f94c0ad46cb55cb337bd0466e3bdbdc6239a5010ead284df9e87a8937ab0250,200,4652941,4652941,200,Contig,ok,
+GCA_044159385.1,2026-12-10T13:53:48.557069+00:00,data\raw\genomes\GCA_044159385.1.fna.gz,1617790,e77c758541b26476daf9eee1a4d14972215fa7989628eb510f10a21ba48f4f61,179,5156194,5156194,179,Contig,ok,
+GCA_044681995.1,2026-12-10T13:53:49.386354+00:00,data\raw\genomes\GCA_044681995.1.fna.gz,1792325,28ea257674d6f550180519917b1335eefc5f8fddd5474a7feb26aa9cbd8fa0c6,249,5719772,5719772,249,Contig,ok,
+GCA_044693065.1,2026-12-10T13:53:50.286029+00:00,data\raw\genomes\GCA_044693065.1.fna.gz,1779424,9d4c04c12b747c668730b7b98e4828b86be1feae9f629af07e0fc621f9b5eda7,264,5670697,5670697,264,Contig,ok,
+GCA_044690525.1,2026-12-10T13:53:51.252163+00:00,data\raw\genomes\GCA_044690525.1.fna.gz,1576003,b47dd1163b621599b3a6f175034a02f2e3ba4855c55a15162170a4a4d0bcbebc,79,5037849,5037849,79,Contig,ok,
+GCA_044085355.1,2026-12-10T13:53:52.087706+00:00,data\raw\genomes\GCA_044085355.1.fna.gz,1833504,5dad92c821304b49f35d584468da7c2dba29179aac19c939c1c4e881bb299e19,457,5832866,5832866,457,Contig,ok,
+GCA_044693105.1,2026-12-10T13:53:53.130485+00:00,data\raw\genomes\GCA_044693105.1.fna.gz,1595817,159df768282debbbe26ab9d9717dbb8bf021d4a1eaa16a28612b7be96d61f952,93,5100730,5100730,93,Contig,ok,
+GCA_044151965.1,2026-12-10T13:53:53.972421+00:00,data\raw\genomes\GCA_044151965.1.fna.gz,1730907,a6359e02c1d8421e655b38f72284abc8f7eda468f4f175f6f984e154b62d1fa1,450,5508282,5508282,450,Contig,ok,
+GCA_044693205.1,2026-12-10T13:53:54.944724+00:00,data\raw\genomes\GCA_044693205.1.fna.gz,1828291,f8769352df1bbfdbcf48c10066702fada5757002e6772ee8bbc3f6b517862605,351,5833684,5833684,351,Contig,ok,
+GCA_044084195.1,2026-12-10T13:53:55.920305+00:00,data\raw\genomes\GCA_044084195.1.fna.gz,1675517,c08c81c9deafde968592b0513433177afc35431920d27854b8b1111ee374c332,244,5337753,5337753,244,Contig,ok,
+GCA_044693265.1,2026-12-10T13:53:56.806766+00:00,data\raw\genomes\GCA_044693265.1.fna.gz,1724050,aa8a56e9666e71d1ca866b15cec51884d0e35e6a630f408be6cdda5807b53408,170,5514128,5514128,170,Contig,ok,
+GCA_044149285.1,2026-12-10T13:53:57.688738+00:00,data\raw\genomes\GCA_044149285.1.fna.gz,1560446,0d1c1516045fb98af872b709232a5fe1b26907707fc648d16da1b65accf81197,193,4969963,4969963,193,Contig,ok,
+GCA_044688665.1,2026-12-10T13:53:58.461068+00:00,data\raw\genomes\GCA_044688665.1.fna.gz,1624330,860b82b7f62b269caf2c02f38ea382532c10cab4143f9178ef74e29c5c2013a0,115,5194238,5194238,115,Contig,ok,
+GCA_044161515.1,2026-12-10T13:53:59.288007+00:00,data\raw\genomes\GCA_044161515.1.fna.gz,1759051,1e200c481575d061d483bac872add2634456bc3094f0b8b0549c626e639b055b,302,5603358,5603358,302,Contig,ok,
+GCA_044693725.1,2026-12-10T13:54:00.186097+00:00,data\raw\genomes\GCA_044693725.1.fna.gz,1587070,35543edb11d60f5e7f88c3d9341cc1df073b5a9b4b87f323715ac2a2320b2753,124,5065050,5065050,124,Contig,ok,
+GCA_044081635.1,2026-12-10T13:54:01.019879+00:00,data\raw\genomes\GCA_044081635.1.fna.gz,1554013,b097f13e333c100104209a37caf403d2e0dac2f29ac74ff72c2218477d2c7683,183,4959638,4959638,183,Contig,ok,
+GCA_044690965.1,2026-12-10T13:54:01.825633+00:00,data\raw\genomes\GCA_044690965.1.fna.gz,1790849,4c488a1079ce6b881cbca486ccbdfa2db8e2b01ad32574822aec6130c10529a0,396,5712015,5712015,396,Contig,ok,
+GCA_044102735.1,2026-12-10T13:54:02.730964+00:00,data\raw\genomes\GCA_044102735.1.fna.gz,1603015,ce89db008418da304e616bb60750fb912d09f8fc2a27fcc76a89170983abcda0,140,5123247,5123247,140,Contig,ok,
+GCA_044690605.1,2026-12-10T13:54:03.598216+00:00,data\raw\genomes\GCA_044690605.1.fna.gz,1614958,b17362ba980594a473b8860e467a3a2b276b96a61ecd1fdfe632a4199429c886,131,5158342,5158342,131,Contig,ok,
+GCA_044152245.1,2026-12-10T13:54:04.423418+00:00,data\raw\genomes\GCA_044152245.1.fna.gz,1726347,a36fbac90d03ea33dc01cc907d8e13480dc7ce4ed89ad5496a5c661fb92cdf51,367,5504862,5504862,367,Contig,ok,
+GCA_044095425.1,2026-12-10T13:54:05.338248+00:00,data\raw\genomes\GCA_044095425.1.fna.gz,1807365,adeb2b599c8259f3607fd263fa2ff85b26cb6e1a06f4fa879e37fb58c0e5a5f6,418,5761718,5761718,418,Contig,ok,
+GCA_044149365.1,2026-12-10T13:54:06.268082+00:00,data\raw\genomes\GCA_044149365.1.fna.gz,1557423,b1da541f9f2ef58324561c04fe05b5c64af921bc9e2e65e734914b611f9206b3,159,4962008,4962008,159,Contig,ok,
+GCA_044149325.1,2026-12-10T13:54:07.077702+00:00,data\raw\genomes\GCA_044149325.1.fna.gz,1589199,0fae9f2b2f8440d6938da9322cc30aeea5da002f396e2f4b37401af35a9a1983,105,5075450,5075450,105,Contig,ok,
+GCA_044095505.1,2026-12-10T13:54:07.886562+00:00,data\raw\genomes\GCA_044095505.1.fna.gz,1754506,62c83e8dd87fc5dd20f372e30e23271ca9e2943952446f7f695161457ccec5bc,375,5584134,5584134,375,Contig,ok,
+GCA_044085155.1,2026-12-10T13:54:08.786169+00:00,data\raw\genomes\GCA_044085155.1.fna.gz,1598739,60284019e57ca1a9fa5c810443845205bec24bd9c677c83cc3b21505a090dbde,124,5107520,5107520,124,Contig,ok,
+GCA_044095455.1,2026-12-10T13:54:09.591077+00:00,data\raw\genomes\GCA_044095455.1.fna.gz,1749661,38651d81b34ceddde4b2882a473cefabcc7236f28d6024948d3f534b9d9fcab6,295,5566115,5566115,295,Contig,ok,
+GCA_044102715.1,2026-12-10T13:54:10.519413+00:00,data\raw\genomes\GCA_044102715.1.fna.gz,1612074,d7a6b44134752cb2b11bae1f2ba86bb4f396a0a42664e6e0ad3224ef39cbb83f,225,5137290,5137290,225,Contig,ok,
+GCA_044693845.1,2026-12-10T13:54:11.357544+00:00,data\raw\genomes\GCA_044693845.1.fna.gz,1802924,b6fa5aae45af01d32fce4129ff3cbefd586fb0d61af242e771baa9a181ec28ef,444,5745730,5745730,444,Contig,ok,
+GCA_044102675.1,2026-12-10T13:54:12.310067+00:00,data\raw\genomes\GCA_044102675.1.fna.gz,1631406,a0bd39c76c53e29c81b4c10637c6c13cabab3d3bbdc62e1ab5fa5000b033aa97,244,5189661,5189661,244,Contig,ok,
+GCA_044084205.1,2026-12-10T13:54:13.127448+00:00,data\raw\genomes\GCA_044084205.1.fna.gz,1581994,5830fc24802c0f8d5efe23fbd23cd6c5ae01dfa57d94e9d6695850f18d9f79ea,143,5054572,5054572,143,Contig,ok,
+GCA_044693965.1,2026-12-10T13:54:13.948710+00:00,data\raw\genomes\GCA_044693965.1.fna.gz,1687572,986a8ba3d2437a37cd4c2713552119fb09461046ba93a8e2142b83b75e59e076,146,5390669,5390669,146,Contig,ok,
+GCA_044693295.1,2026-12-10T13:54:14.792820+00:00,data\raw\genomes\GCA_044693295.1.fna.gz,1563174,ddf1d8bd81863ba19a36562bc5f97fb95367f458ae71a65f38e3b7cc7dcc4f27,59,5008333,5008333,59,Contig,ok,
+GCA_044152195.1,2026-12-10T13:54:15.593735+00:00,data\raw\genomes\GCA_044152195.1.fna.gz,1751380,9b39ac3b20e842e3772dcefe052bd06257634fc8e14fd6565ef398847917575f,263,5585264,5585264,263,Contig,ok,
+GCA_044692605.1,2026-12-10T13:54:16.485918+00:00,data\raw\genomes\GCA_044692605.1.fna.gz,1842271,b883a920aff85a891b851a6bd86c1cd4b9110dfaf3804402b2c37ff048ec6399,361,5877741,5877741,361,Contig,ok,
+GCA_044152225.1,2026-12-10T13:54:17.414058+00:00,data\raw\genomes\GCA_044152225.1.fna.gz,1798119,bc989ac0d002615a553b7bb0c2d8a10080b72f48c14c84e973341c708a2d3b17,341,5729031,5729031,341,Contig,ok,
+GCA_044149395.1,2026-12-10T13:54:18.341368+00:00,data\raw\genomes\GCA_044149395.1.fna.gz,1665191,a0e71dd2934a17c5d86290e86b31d1b206bd240cadece5b3a6e5217fed6dd484,193,5305079,5305079,193,Contig,ok,
+GCA_044152185.1,2026-12-10T13:54:19.200617+00:00,data\raw\genomes\GCA_044152185.1.fna.gz,1756358,81f010c8a7102db62180fcb7ea47cfd45a8ebbb3b177fee7546d4e0af187f94e,265,5605615,5605615,265,Contig,ok,
+GCA_044084275.1,2026-12-10T13:54:20.163527+00:00,data\raw\genomes\GCA_044084275.1.fna.gz,1895354,a3b82da6fd31353bf7691472267888b8c194a3c60042c04eda9bb2ba446b04ff,342,6036501,6036501,342,Contig,ok,
+GCA_044149425.1,2026-12-10T13:54:21.182853+00:00,data\raw\genomes\GCA_044149425.1.fna.gz,1631636,a3e5c9fe0170b844a3eb6a55a0595ff69a1f3433bd25015824dd12e5792c93b1,196,5192583,5192583,196,Contig,ok,
+GCA_044152285.1,2026-12-10T13:54:22.035100+00:00,data\raw\genomes\GCA_044152285.1.fna.gz,1568150,c3c643c53fe1c509b3566bc0d7605ac7f5724cf958a374b0ec571f50d07edb6a,194,5003732,5003732,194,Contig,ok,
+GCA_044084255.1,2026-12-10T13:54:22.841625+00:00,data\raw\genomes\GCA_044084255.1.fna.gz,1787779,3b24c0fd3277730e82f53b90389409490bcbd47a6ad5e1f1de2f0921ef5ca8bd,347,5690396,5690396,347,Contig,ok,
+GCA_044152305.1,2026-12-10T13:54:23.774976+00:00,data\raw\genomes\GCA_044152305.1.fna.gz,1769453,68891caa13222f4089296371b781d75585a7a1653b6f4eaab57173e3ceb79c7d,339,5636130,5636130,339,Contig,ok,
+GCA_044103295.1,2026-12-10T13:54:24.736378+00:00,data\raw\genomes\GCA_044103295.1.fna.gz,1615649,13aa36539076bbc8cbf30bece7fffa43c2191e96e2a7acdc723b73ac69fc896a,178,5157286,5157286,178,Contig,ok,
+GCA_044152865.1,2026-12-10T13:54:25.580278+00:00,data\raw\genomes\GCA_044152865.1.fna.gz,1531181,ac9ddbc015f2288f10de244b13a07dd3862c2349aaab3e1cf8e6016df7849fe2,220,4896620,4896620,220,Contig,ok,
+GCA_044151025.1,2026-12-10T13:54:26.379338+00:00,data\raw\genomes\GCA_044151025.1.fna.gz,1601517,d6d6e01b67d9d6f79176d1b889f96cb48382430d1a45553d5820cada6094c1d8,158,5104218,5104218,158,Contig,ok,
+GCA_044152415.1,2026-12-10T13:54:27.212478+00:00,data\raw\genomes\GCA_044152415.1.fna.gz,1773683,1c52ff8e9a3f3e7c944e03d3bca6083ddcf5ecff23d89deaeff292d9b29596cf,441,5649583,5649583,441,Contig,ok,
+GCA_044162155.1,2026-12-10T13:54:28.202312+00:00,data\raw\genomes\GCA_044162155.1.fna.gz,1880390,5d55b93bdc0e7875eaa5e0a76e23b1eaf0b6c45e478d67cb49878c06c16828e3,336,5995326,5995326,336,Contig,ok,
+GCA_044149785.1,2026-12-10T13:54:29.194007+00:00,data\raw\genomes\GCA_044149785.1.fna.gz,1694213,1cc737bb37d1220e287760cd699538f72ed511859918e71b0c8f4658855da670,134,5415197,5415197,134,Contig,ok,
+GCA_044152355.1,2026-12-10T13:54:30.061887+00:00,data\raw\genomes\GCA_044152355.1.fna.gz,1778357,e71874bd9c78c221d298fc7bd6178396c2ea00c10b6ad8642c1b55a06a2e74c5,310,5658770,5658770,310,Contig,ok,
+GCA_044690685.1,2026-12-10T13:54:30.998292+00:00,data\raw\genomes\GCA_044690685.1.fna.gz,1680596,125de22e28deacbafc515ba02f1912b4ddbb29c1aa14b80db7291693516eaf66,380,5356405,5356405,380,Contig,ok,
+GCA_044690625.1,2026-12-10T13:54:31.890375+00:00,data\raw\genomes\GCA_044690625.1.fna.gz,1652071,aecb978e6b2f51de4c2769a9876fd99a02a2130acd9cf9232ab35a5ce166ca63,345,5274517,5274517,345,Contig,ok,
