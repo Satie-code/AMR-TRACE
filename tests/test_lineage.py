@@ -1176,3 +1176,17 @@ def test_the_audit_does_not_truncate_a_digest_it_calls_whole(cfg):
             f"digest printed as {len(digest)} chars under a bare SHA-256 label")
     # The honest prefix elsewhere states its length.
     assert "first 16 hex digits" in text
+
+
+def test_the_determinism_child_inherits_the_label_source():
+    """The C3 re-run must differ from the parent in hash seed alone. Without
+    --labels the child falls back to the default source, which does not exist
+    for a cohort run, so C3 would fail on a missing file and be reported as
+    assignments that do not reproduce."""
+    source = (SCRIPTS / "14_lineage_cluster.py").read_text(encoding="utf-8")
+    start = source.index("def _verify_determinism")
+    end = source.index("def ", start + 10)
+    block = source[start:end]
+    assert '"--labels", labels' in block, (
+        "the determinism child must inherit the label source")
+    assert '"--manifest", manifest' in block

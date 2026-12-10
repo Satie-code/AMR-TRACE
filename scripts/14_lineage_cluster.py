@@ -141,7 +141,7 @@ def _sha256(path: Path) -> str:
 
 
 def _verify_determinism(assignments: Path, sketch_dir: Path,
-                        manifest: str) -> dict:
+                        manifest: str, labels: str) -> dict:
     """Re-run this script in a fresh interpreter and compare byte for byte.
 
     The registered C3 criterion is "byte-identical cluster assignments across
@@ -182,8 +182,13 @@ def _verify_determinism(assignments: Path, sketch_dir: Path,
     }
     try:
         completed = subprocess.run(
+            # --labels must be passed through. Without it the child falls
+            # back to the default source, which on a cohort run does not
+            # exist, so C3 would fail on a missing file and be reported as
+            # assignments that do not reproduce. The two runs have to differ
+            # in hash seed alone.
             [sys.executable, str(Path(__file__).resolve()),
-             "--manifest", manifest],
+             "--manifest", manifest, "--labels", labels],
             cwd=str(PROJECT_ROOT), env=env,
             capture_output=True, text=True, timeout=7200,
         )
@@ -709,7 +714,7 @@ def main() -> int:
 
     if args.verify_determinism:
         summary["cross_process_determinism"] = _verify_determinism(
-            out_assignments, sketch_dir, args.manifest)
+            out_assignments, sketch_dir, args.manifest, args.labels)
         (sketch_dir / "cluster_summary.json").write_text(
             json.dumps(summary, indent=2, sort_keys=True) + "\n",
             encoding="utf-8", newline="\n")
