@@ -328,6 +328,21 @@ outputs:
 # tool.wsl_root note above already applies this reasoning to the conda
 # environment and the BLAST database; the assemblies were the remaining input
 # still read across the boundary, and the annotation run opens all of them.
+#
+# MEASURED AFTERWARDS, AND IT DOES NOT JUSTIFY THE COPY FOR THIS WORKLOAD.
+# Reading all 8,172 assemblies takes 144-147 s over /mnt/c (85-87 MB/s, and
+# strikingly stable across passes) against 21-46 s from ext4 (272-588 MB/s).
+# The boundary is genuinely 3.2x to 6.7x slower. But the whole read is only
+# about two and a half minutes, and AMRFinderPlus opens each assembly once
+# while spending hours in BLAST and HMMER. Against a roughly 21 hour
+# annotation run the copy saves on the order of 100 seconds -- about 0.1%.
+#
+# The claim that prompted this copy, that removing the 9p boundary "would pay
+# off" for the annotation job, was an inference from the conda-environment and
+# database case, where the access pattern is many repeated small reads. It
+# does not transfer to reading each input once, and the measurement says so.
+# Recorded here rather than quietly dropped, so that nobody acts on the
+# original reasoning.
 staged_inputs:
   genomes_wsl: "~/amrtrace/data/raw/genomes"
   source: data/raw/genomes
@@ -346,6 +361,25 @@ staged_inputs:
       An earlier version of that check omitted -r, compared zero files and
       still printed a verdict; it now counts the files actually compared and
       fails if that count falls short of the source.
+
+  measured_benefit:
+    read_all_from_mnt_c_seconds: [143.7, 146.9]
+    read_all_from_ext4_seconds: [21.4, 46.1]
+    mnt_c_mb_per_s: [87.3, 85.4]
+    ext4_mb_per_s: [587.7, 272.4]
+    method: >
+      cat of every *.fna.gz to /dev/null inside WSL, each location read twice
+      and all four timings kept. The ext4 passes disagree because the first
+      followed a checksum verification that had just read those files, and the
+      12.26 GB /mnt/c read between the passes evicted that cache; the colder
+      3.2x figure is the more honest one. The /mnt/c timings barely move,
+      which is itself evidence the boundary and not the cache sets that rate.
+    conclusion: >
+      Real but immaterial here. Two and a half minutes of reading inside a
+      CPU-bound run of roughly 21 hours. Keep the copy -- it is verified and
+      costs only disk -- but do not expect the annotation job to finish
+      meaningfully sooner for using it, and do not cite speed as the reason to
+      switch the path.
 
   before_using_this_path: >
     Re-verify. This is a second copy of 12.26 GB, and nothing keeps it in step

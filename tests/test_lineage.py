@@ -1429,3 +1429,23 @@ def test_a_contradicted_verdict_says_so_and_is_not_rewritten(cfg):
     section = text[text.index("3. WHICH QUESTIONS REMAIN UNRESOLVED?"):
                    text.index("4. IS THE COHORT READY")]
     assert "disagrees with its own" in " ".join(section.split())
+
+
+def test_the_staged_copy_records_a_measured_benefit_not_an_assumed_one():
+    """The copy was made on the reasoning that removing the 9p boundary would
+    pay off for the annotation run. Measurement showed the whole read is about
+    two and a half minutes against a CPU-bound run of roughly 21 hours, so the
+    saving is around 0.1%. The record must carry the measurement and the
+    correction, not the original inference alone."""
+    cfg = yaml.safe_load(
+        (PROJECT_ROOT / "configs" / "amrfinder.yaml").read_text(encoding="utf-8"))
+    measured = cfg["staged_inputs"]["measured_benefit"]
+    for key in ("read_all_from_mnt_c_seconds", "read_all_from_ext4_seconds",
+                "mnt_c_mb_per_s", "ext4_mb_per_s"):
+        assert len(measured[key]) == 2, f"{key}: both passes must be kept"
+    # The slower of the two ext4 passes is the honest one and must be present.
+    assert max(measured["read_all_from_ext4_seconds"]) > 40
+    assert "colder" in measured["method"]
+    assert "immaterial" in measured["conclusion"]
+    # And the speed claim must not be offered as a reason to switch the path.
+    assert "do not cite speed as the reason" in measured["conclusion"]
