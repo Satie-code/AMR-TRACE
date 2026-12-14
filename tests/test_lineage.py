@@ -1449,3 +1449,49 @@ def test_the_staged_copy_records_a_measured_benefit_not_an_assumed_one():
     assert "immaterial" in measured["conclusion"]
     # And the speed claim must not be offered as a reason to switch the path.
     assert "do not cite speed as the reason" in measured["conclusion"]
+
+
+def test_the_provenance_block_separates_recorded_from_rebuilt(cfg):
+    """The command list was hand-built from the manifest name and carried no
+    flags for script 14. The cohort ran it with --labels portal,
+    --verify-determinism and --sensitivity-threshold; the block printed plain
+    "--manifest full", and re-running that would FAIL, because --labels
+    defaults to an annotation covering the pilot only."""
+    source = (SCRIPTS / "15_lineage_validate.py").read_text(encoding="utf-8")
+    assert "[recorded]" in source and "[rebuilt]" in source
+
+    for manifest in ("pilot", "full"):
+        audit = PROJECT_ROOT / cfg["outputs"]["validation_audit"].format(
+            manifest=manifest)
+        if not audit.exists():
+            continue
+        text = audit.read_text(encoding="utf-8")
+        if "Commands, in order" not in text:
+            continue
+        block = text[text.index("Commands, in order"):]
+        block = block[:block.index("known to")]
+        assert "[recorded]" in block or "[rebuilt]" in block
+        # Script 14's line must be the recorded one and must carry its flags.
+        for line in block.splitlines():
+            if "14_lineage_cluster.py" in line:
+                assert "[recorded]" in line, (
+                    "script 14's invocation is reconstructed, not recorded")
+                if manifest != "pilot":
+                    assert "--labels" in line, (
+                        "the recorded cohort command omits --labels, so "
+                        "replaying it would fail")
+
+
+def test_script_14_records_the_invocation_that_produced_its_summary(cfg):
+    """Provenance that cannot be replayed is not provenance."""
+    source = (SCRIPTS / "14_lineage_cluster.py").read_text(encoding="utf-8")
+    assert '"command": "scripts/14_lineage_cluster.py " + " ".join(sys.argv[1:])' \
+        in source
+    summary = (PROJECT_ROOT / "data" / "interim" / "lineage" / "sketch_full"
+               / "cluster_summary.json")
+    if not summary.exists():
+        pytest.skip("no cohort summary")
+    recorded = json.loads(summary.read_text(encoding="utf-8"))["command"]
+    assert recorded.startswith("scripts/14_lineage_cluster.py")
+    assert "--manifest full" in recorded
+    assert "--labels portal" in recorded

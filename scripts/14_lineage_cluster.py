@@ -668,6 +668,12 @@ def main() -> int:
 
     summary = {
         "manifest": args.manifest,
+        # The invocation that produced this summary, so the audit can print
+        # what was RUN instead of reconstructing a plausible command from the
+        # manifest name. The reconstruction omitted every flag of this script
+        # and would not have reproduced the run: without --labels portal a
+        # cohort re-run fails on an annotation file that covers the pilot only.
+        "command": "scripts/14_lineage_cluster.py " + " ".join(sys.argv[1:]),
         # Where the carrier column's labels came from, and how many isolates
         # the source never annotated. Recorded because a False in that column
         # cannot distinguish "no determinant" from "never annotated", and the

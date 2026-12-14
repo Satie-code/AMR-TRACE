@@ -1736,18 +1736,41 @@ def main() -> int:
         except OSError:
             add(f"    {'unavailable':<16}  {label}")
     add("")
-    add("  Commands, in order:")
-    for command in (
-        f"scripts/05_download_genomes.py --manifest {args.manifest}",
-        f"scripts/08_assembly_qc.py --manifest {args.manifest}",
-        f"scripts/10_compare_portal.py --manifest {args.manifest} --fetch-only",
-        f"scripts/12_setup_lineage.py",
-        f"scripts/13_lineage_evaluate.py --manifest {args.manifest}"
-        + (" --labels portal" if args.manifest != "pilot" else ""),
-        f"scripts/14_lineage_cluster.py --manifest {args.manifest}",
-        f"scripts/15_lineage_validate.py --manifest {args.manifest}",
-    ):
-        add(f"    .venv\\Scripts\\python.exe {command}")
+    # Where a step recorded its own invocation, print that. The rest are
+    # reconstructed from the manifest name and are labelled as such: the
+    # reconstruction carried no flags for script 14, and re-running the command
+    # as printed would have failed, because --labels defaults to an annotation
+    # that covers the pilot only. A provenance block that cannot be replayed is
+    # worse than one that admits which lines are approximate.
+    recorded_13 = (c1 or {}).get("command")
+    recorded_14 = mash_summary.get("command")
+    steps = [
+        (f"scripts/05_download_genomes.py --manifest {args.manifest}", False),
+        (f"scripts/08_assembly_qc.py --manifest {args.manifest}", False),
+        (f"scripts/10_compare_portal.py --manifest {args.manifest} "
+         f"--fetch-only", False),
+        ("scripts/12_setup_lineage.py", False),
+        (recorded_13 or
+         (f"scripts/13_lineage_evaluate.py --manifest {args.manifest}"
+          + (" --labels portal" if args.manifest != "pilot" else "")),
+         recorded_13 is not None),
+        (recorded_14 or
+         f"scripts/14_lineage_cluster.py --manifest {args.manifest}",
+         recorded_14 is not None),
+        (f"scripts/15_lineage_validate.py --manifest {args.manifest}", False),
+    ]
+    exact = sum(1 for _, was_recorded in steps if was_recorded)
+    add(f"  Commands, in order ({exact} of {len(steps)} recorded by the step "
+        f"itself; the rest reconstructed):")
+    for command, was_recorded in steps:
+        add(f"    {'[recorded]  ' if was_recorded else '[rebuilt]   '}"
+            f".venv\\Scripts\\python.exe {command}")
+    add("")
+    for line in _wrapped(
+        "A reconstructed line shows the step that ran, not necessarily every "
+        "flag it ran with. Only the lines marked recorded are known to "
+        "reproduce the run.", indent="  "):
+        add(line)
     add("")
 
     # ======================= the four review questions ====================

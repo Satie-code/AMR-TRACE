@@ -451,6 +451,8 @@ def main() -> int:
         out_pairs = None
     summary = {
         "manifest": args.manifest,
+        # See the note in script 14: what was run, not what was guessed.
+        "command": "scripts/13_lineage_evaluate.py " + " ".join(sys.argv[1:]),
         "sketch_size": args.sketch_size,
         "kmer": args.kmer,
         "scheme": args.scheme,
