@@ -1190,3 +1190,152 @@ def test_the_determinism_child_inherits_the_label_source():
     assert '"--labels", labels' in block, (
         "the determinism child must inherit the label source")
     assert '"--manifest", manifest' in block
+
+
+def test_c4_states_no_split_count_it_has_not_measured(cfg):
+    """The cohort audit printed "NOT ONE of the 62 sequence types is split
+    across lineages" two lines below a computed "STs split across >1 lineage :
+    50 of 1064". Both the 62 and the claim were the pilot's."""
+    source = (SCRIPTS / "15_lineage_validate.py").read_text(encoding="utf-8")
+    start = source.index("C4  BIOLOGICAL PLAUSIBILITY")
+    end = source.index("C5  CONFOUNDING")
+    section = source[start:end]
+    assert "NOT ONE of the 62" not in section
+    for literal in ("62 sequence types", "of 62", "1064", "1,064"):
+        assert literal not in section, (
+            f"C4 hardcodes {literal}; the count must come from containment()")
+
+    for manifest in ("pilot", "full"):
+        audit = PROJECT_ROOT / cfg["outputs"]["validation_audit"].format(
+            manifest=manifest)
+        if not audit.exists():
+            continue
+        text = audit.read_text(encoding="utf-8")
+        import re
+        found = re.search(r"STs split across >1 lineage\s*:\s*(\d+) of ([\d,]+)",
+                          text)
+        if not found:
+            continue
+        split_n = int(found.group(1))
+        c4 = text[text.index("C4  BIOLOGICAL PLAUSIBILITY"):
+                  text.index("C5  CONFOUNDING")]
+        c4 = " ".join(c4.split())
+        if split_n == 0:
+            assert "Not one of the" in c4, f"{manifest}: zero splits unstated"
+        else:
+            # It must not claim the opposite of what it measured.
+            assert "Not one of the" not in c4, (
+                f"{manifest}: {split_n} STs are split but C4 says none are")
+            assert f"{split_n} of the" in c4
+
+
+def test_the_audit_claims_no_literature_agreement_it_has_not_checked():
+    """It named L020 and L007, stated which sequence types they contain, and
+    called them groupings "the E. coli literature would make". Those were pilot
+    lineage identifiers; on another population the same labels hold different
+    STs, so the claim travelled to whatever they happened to label."""
+    source = (SCRIPTS / "15_lineage_validate.py").read_text(encoding="utf-8")
+    # Comments are not output. The comment explaining why the claim was removed
+    # necessarily quotes it, so check what the script EMITS, not what it says
+    # about itself.
+    emitted = "\n".join(
+        line for line in source.splitlines()
+        if not line.lstrip().startswith("#"))
+    for claim in ("the E. coli literature would make",
+                  "L020 groups", "L007 groups",
+                  "which are the ST10 clonal complex"):
+        assert claim not in emitted, f"unsupported claim still emitted: {claim}"
+    # And it must not reach either audit.
+    for manifest in ("pilot", "full"):
+        audit = PROJECT_ROOT / "results" / "tables" / f"lineage_validation_{manifest}.txt"
+        if audit.exists():
+            flat = " ".join(audit.read_text(encoding="utf-8").split())
+            assert "literature would make" not in flat, (
+                f"{manifest}: the invented literature claim is in the report")
+    # Hardcoded lineage identifiers have no place in prose at all.
+    import re
+    # The defect was prose asserting what a particular lineage CONTAINS. Using a
+    # lineage id as an example of unstable numbering ("L001 in one run and L001
+    # in another") asserts nothing about membership and is fine, so the rule is
+    # a hardcoded lineage id in the same literal as a sequence-type number.
+    claims = [m for m in re.findall(r'add\("[^"]*"', emitted)
+              if re.search(r"\bL\d{3}\b", m)
+              and re.search(r"\bST\d+\b", m)
+              and "{" not in m]
+    assert not claims, f"prose asserting a lineage's contents: {claims}"
+    # And the disclaimer must be there instead. Checked in the rendered audit,
+    # not the source: in the source it is split across adjacent string literals
+    # ("No such " "correspondence is claimed here."), so a contiguous match
+    # fails for a reason that has nothing to do with whether it is printed.
+    shown = False
+    for manifest in ("pilot", "full"):
+        audit = PROJECT_ROOT / "results" / "tables" / f"lineage_validation_{manifest}.txt"
+        if audit.exists():
+            flat = " ".join(audit.read_text(encoding="utf-8").split())
+            if "Every lineage that merges sequence types" in flat:
+                assert "No such correspondence is claimed here" in flat, (
+                    f"{manifest}: merges are listed with no disclaimer")
+                shown = True
+    assert shown, "neither audit lists merges, so the disclaimer is untested"
+
+
+def test_the_gate_line_names_the_population_it_judged():
+    """It printed "satisfied on the pilot" whatever --manifest was given, so
+    the cohort run announced a pilot gate over 8,144 isolates."""
+    source = (SCRIPTS / "15_lineage_validate.py").read_text(encoding="utf-8")
+    assert "'satisfied on the pilot'" not in source
+    assert 'f"  gate: ' in source
+    gate = source[source.index('f"  gate: '):]
+    assert "args.manifest" in gate[:260]
+
+
+def test_every_registered_criterion_lands_in_a_bucket(cfg):
+    """The review section printed "Registered criteria: 6" above four passed,
+    one not-demonstrated and zero failed. C4's "qualified" matched no bucket,
+    so the one criterion that did not cleanly pass was the one the summary
+    dropped. The buckets must partition the criteria, and the section must
+    show the arithmetic."""
+    source = (SCRIPTS / "15_lineage_validate.py").read_text(encoding="utf-8")
+    assert "other = [k for k in registered" in source, (
+        "unmatched verdicts must be collected, not discarded")
+    assert "UNCLASSIFIED VERDICT" in source
+
+    import re
+    for manifest in ("pilot", "full"):
+        audit = PROJECT_ROOT / cfg["outputs"]["validation_audit"].format(
+            manifest=manifest)
+        if not audit.exists():
+            continue
+        text = audit.read_text(encoding="utf-8")
+        if "2. DID THE REGISTERED CRITERIA ACTUALLY PASS?" not in text:
+            continue
+        section = text[text.index("2. DID THE REGISTERED CRITERIA ACTUALLY PASS?"):
+                       text.index("3. WHICH QUESTIONS REMAIN UNRESOLVED?")]
+        total = int(re.search(r"Registered criteria: (\d+)", section).group(1))
+        sums = re.search(r"= (\d+) of (\d+) registered criteria accounted for",
+                         section)
+        assert sums, f"{manifest}: the section does not show its arithmetic"
+        assert int(sums.group(1)) == total, (
+            f"{manifest}: {sums.group(1)} accounted for, {total} declared")
+        assert "WARNING: that does not account" not in section
+        # And every criterion name must appear in the section.
+        for name in cfg["gate"]["pilot_must_pass"]:
+            assert name in section, f"{manifest}: {name} missing from the summary"
+
+
+def test_the_gate_claim_states_its_composition(cfg):
+    """It said "All six registered criteria are satisfied" while one was
+    qualified and one not demonstrated, which reads as six clean passes."""
+    source = (SCRIPTS / "15_lineage_validate.py").read_text(encoding="utf-8")
+    assert "All six registered criteria are satisfied" not in source
+    for manifest in ("pilot", "full"):
+        audit = PROJECT_ROOT / cfg["outputs"]["validation_audit"].format(
+            manifest=manifest)
+        if not audit.exists():
+            continue
+        flat = " ".join(audit.read_text(encoding="utf-8").split())
+        if "the gate in configs/lineage.yaml is met" not in flat:
+            continue
+        if "qualified or not demonstrated" in flat:
+            assert "outright passes out of" in flat, (
+                f"{manifest}: the gate claim hides its composition")

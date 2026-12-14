@@ -414,7 +414,8 @@ def main() -> int:
         add("")
         add("  THE PRE-REGISTERED CONCERN WAS NOT SUPPORTED. configs/lineage.yaml")
         add("  predicted that accessory content would draw determinant-sharing")
-        add("  isolates together. It does not, on this pilot. Recorded as a refuted")
+        add(f"  isolates together. It does not, on the {args.manifest} "
+            f"population. Recorded as a refuted")
         add("  expectation rather than quietly dropped.")
         add("")
         add("  Two limits on that conclusion, both real:")
@@ -833,14 +834,56 @@ def main() -> int:
     add(f"  Lineages merging >1 ST      : {contain['outer_merging_inner']} of "
         f"{contain['outer_groups']}")
     add("")
-    add("  The two directions matter differently and a single agreement score")
-    add("  hides that. NOT ONE of the 62 sequence types is split across lineages.")
-    add("  Every disagreement is a lineage containing several STs -- which is what")
-    add("  a lineage IS. A clonal complex properly contains related sequence")
-    add("  types, so AMI understates the quality here by penalising correct")
-    add("  coarsening.")
+    # Both directions, computed. They carry opposite weight: a lineage holding
+    # several STs is what a lineage IS, while an ST spread across lineages is
+    # the partition cutting through a unit MLST says is one thing.
+    split_n = int(contain["inner_split_across_outer"])
+    st_n = int(contain["inner_groups"])
+    merge_n = int(contain["outer_merging_inner"])
+    for line in _wrapped(
+            "The two directions matter differently and a single agreement "
+            "score hides that. A lineage containing several sequence types is "
+            "what a lineage IS: a clonal complex properly contains related "
+            "STs, so AMI penalises correct coarsening. A sequence type split "
+            "ACROSS lineages is the opposite -- the partition cutting through "
+            "a unit MLST calls one thing -- and that is what the criterion "
+            "tests.", indent="  "):
+        add(line)
     add("")
-    add("  The merges are recognisable rather than arbitrary:")
+    if split_n == 0:
+        for line in _wrapped(
+                f"Not one of the {st_n:,} sequence types is split across "
+                f"lineages. Every disagreement is a merge, so the criterion "
+                f"passes outright.", indent="  "):
+            add(line)
+    else:
+        spread = (pd.DataFrame({"lineage": lineage, "st": st})
+                  .groupby("st")["lineage"].nunique())
+        spread = spread[spread > 1]
+        sizes = pd.Series(st).value_counts()
+        split_sizes = sizes.reindex(spread.index).dropna()
+        for line in _wrapped(
+                f"{split_n} of the {st_n:,} sequence types ARE split across "
+                f"lineages, so the criterion is qualified rather than passed. "
+                f"That is {split_n / st_n:.1%} of sequence types, covering "
+                f"{int(split_sizes.sum()):,} of {len(st):,} isolates "
+                f"({split_sizes.sum() / len(st):.1%}). A split ST reaches a "
+                f"median of {spread.median():.0f} lineages and at most "
+                f"{int(spread.max())}.", indent="  "):
+            add(line)
+        add("")
+        for line in _wrapped(
+                "Whether each split is a real violation or an artefact of "
+                "where a continuous distance was cut is not settled by this "
+                "count, and the audit does not claim it either way. The "
+                "criterion registered containment, and containment does not "
+                "hold.", indent="  "):
+            add(line)
+    add("")
+    # Not "recognisable rather than arbitrary": that was the conclusion the
+    # removed literature claim was asserting. The list is the evidence; the
+    # reader draws the conclusion.
+    add("  Every lineage that merges sequence types, with their counts:")
     merge_frame = pd.DataFrame({"lineage": lineage, "st": "ST" + st})
     for name, group in merge_frame.groupby("lineage"):
         if group["st"].nunique() <= 1:
@@ -851,9 +894,41 @@ def main() -> int:
         add(f"    {name}  {len(group)} isolates: "
             + ", ".join(f"{k} x{v}" for k, v in counts.items()))
     add("")
-    add("  L020 groups ST167, ST10 and ST226, which are the ST10 clonal complex.")
-    add("  L007 groups ST12 and ST73, both phylogroup B2 extraintestinal")
-    add("  lineages. These are the groupings the E. coli literature would make.")
+    # What the merges look like, measured. The previous version named two
+    # specific lineages, stated which STs they contain and asserted that these
+    # are the groupings "the E. coli literature would make". Those identifiers
+    # were the pilot's; on another population the same labels hold different
+    # sequence types, so the claim travelled to whatever L020 and L007 happened
+    # to be. Nothing here asserts literature agreement: that is a manual check
+    # against known clonal complexes, and it has not been done at this scale.
+    if merge_n:
+        shares = []
+        for _, group in merge_frame.groupby("lineage"):
+            if group["st"].nunique() <= 1:
+                continue
+            counts = group["st"].value_counts()
+            shares.append(counts.iloc[0] / len(group))
+        if shares:
+            shares = pd.Series(shares)
+            for line in _wrapped(
+                    f"Across the {merge_n} lineages that merge sequence "
+                    f"types, one ST accounts for a median "
+                    f"{shares.median():.0%} of the lineage's isolates "
+                    f"(quartiles {shares.quantile(0.25):.0%} to "
+                    f"{shares.quantile(0.75):.0%}). The shape is a dominant "
+                    f"sequence type with a tail of rare ones rather than "
+                    f"several large STs fused together, which is consistent "
+                    f"with coarsening but is not on its own evidence that any "
+                    f"particular merge is a recognised clonal complex.",
+                    indent="  "):
+                add(line)
+            add("")
+            for line in _wrapped(
+                    "Checking each merge against the named clonal complexes "
+                    "of the E. coli literature is a manual step and has not "
+                    "been performed for this population. No such "
+                    "correspondence is claimed here.", indent="  "):
+                add(line)
     add("")
     # Sorted by count then by ST so that ties do not reorder between runs --
     # value_counts makes no promise about tied groups.
@@ -888,9 +963,27 @@ def main() -> int:
     add(f"  AMI(lineage, source_database) : {mash_summary['ami_vs_source']:.4f}")
     add(f"  AMI(lineage, phenotype)       : {mash_summary['ami_vs_phenotype']:.4f}")
     add("")
-    add("  Both are low. On this pilot a lineage-aware split would therefore act")
-    add("  only weakly as a source split, which is the outcome the roadmap asks")
-    add("  to have measured rather than assumed.")
+    # "Both are low" was asserted, not computed, and on the cohort the source
+    # figure is a good deal higher than the pilot's. Say what the numbers are
+    # relative to the agreement the lineages were selected for, and let the
+    # reader judge.
+    ami_src = float(mash_summary["ami_vs_source"])
+    ami_phe = float(mash_summary["ami_vs_phenotype"])
+    ami_st = float(mash_summary["ami_vs_st"])
+    for line in _wrapped(
+            f"Both are far below the {ami_st:.4f} agreement with sequence "
+            f"type that the lineages were selected to maximise: source is "
+            f"{ami_src / ami_st:.0%} of it and phenotype "
+            f"{ami_phe / ami_st:.0%}. On the {args.manifest} population a "
+            f"lineage-aware split therefore acts only weakly as a source "
+            f"split, which is the outcome the roadmap asks to have measured "
+            f"rather than assumed. Weakly is not never: "
+            f"{'source structure is the larger of the two and is not zero'
+               if ami_src > ami_phe else
+               'phenotype structure is the larger of the two'}, so a "
+            f"lineage-held-out evaluation still carries some source "
+            f"separation with it.", indent="  "):
+        add(line)
     if sweep is not None:
         # Taken over the WHOLE sweep, every linkage included. Quoting the
         # average-linkage maximum alone understated it (0.0837 against 0.0906
@@ -1476,8 +1569,32 @@ def main() -> int:
     if failed:
         add(f"  BLOCKED. Failing: {', '.join(failed)}.")
     else:
-        add(f"  All six registered criteria are satisfied on this population, so")
-        add("  the gate in configs/lineage.yaml is met.")
+        # "All six are satisfied" read as six clean passes. The gate is met --
+        # neither a qualified nor a not-demonstrated verdict blocks it, and
+        # that logic is unchanged -- but the composition belongs in the same
+        # sentence as the claim.
+        clean = [k for k, v in verdicts.items()
+                 if v.startswith("pass") and "not demonstrated" not in v]
+        caveated = [k for k, v in verdicts.items()
+                    if v.startswith("qualified") or "not demonstrated" in v]
+        total_registered = len(cfg["gate"]["pilot_must_pass"])
+        if caveated:
+            for line in _wrapped(
+                f"No registered criterion failed, so the gate in "
+                f"configs/lineage.yaml is met. It is met on "
+                f"{len(clean)} outright passes out of {total_registered}: "
+                f"{', '.join(sorted(caveated))} "
+                f"{'is' if len(caveated) == 1 else 'are'} qualified or not "
+                f"demonstrated, and the gate counts only an outright failure "
+                f"as blocking. Whether that is sufficient is the reviewer's "
+                f"call, not this script's.", indent="  "):
+                add(line)
+        else:
+            for line in _wrapped(
+                f"All {total_registered} registered criteria passed outright "
+                f"on this population, so the gate in configs/lineage.yaml is "
+                f"met.", indent="  "):
+                add(line)
     add("")
     # Reported after the gate table and plainly outside it. The supplementary
     # assessment does not gate anything, whichever way it came out.
@@ -1579,10 +1696,21 @@ def main() -> int:
     add("  purpose: this report is the decision gate, not the decision.")
     add("")
 
-    passed = [k for k, v in verdicts.items()
-              if v.startswith("pass") and "not demonstrated" not in v]
-    not_shown = [k for k, v in verdicts.items() if "not demonstrated" in v]
-    failed_now = [k for k, v in verdicts.items() if v.startswith("FAIL")]
+    # A partition, not three filters. "qualified" matched none of the original
+    # three, so C4 vanished from this summary on the full cohort while the
+    # header still said six. Anything matching no named bucket now lands in
+    # `other` and is printed, so a verdict string added later cannot silently
+    # disappear from the one place a reviewer looks.
+    registered = [k for k in cfg["gate"]["pilot_must_pass"] if k in verdicts]
+    passed = [k for k in registered
+              if verdicts[k].startswith("pass")
+              and "not demonstrated" not in verdicts[k]]
+    not_shown = [k for k in registered if "not demonstrated" in verdicts[k]]
+    failed_now = [k for k in registered if verdicts[k].startswith("FAIL")]
+    qualified = [k for k in registered if verdicts[k].startswith("qualified")]
+    other = [k for k in registered
+             if k not in passed and k not in not_shown
+             and k not in failed_now and k not in qualified]
 
     # ---- 1. is the method defensible? -----------------------------------
     add("  1. IS THE SELECTED LINEAGE METHOD DEFENSIBLE?")
@@ -1646,11 +1774,43 @@ def main() -> int:
     for name in cfg["gate"]["pilot_must_pass"]:
         if name in not_shown:
             add(f"       {name:<32} {verdicts[name]}")
+    add(f"     QUALIFIED                {len(qualified)}")
+    for name in registered:
+        if name in qualified:
+            add(f"       {name:<32} {verdicts[name]}")
     add(f"     Failed                   {len(failed_now)}")
-    for name in cfg["gate"]["pilot_must_pass"]:
+    for name in registered:
         if name in failed_now:
             add(f"       {name:<32} {verdicts[name]}")
+    if other:
+        add(f"     UNCLASSIFIED VERDICT     {len(other)}")
+        for name in other:
+            add(f"       {name:<32} {verdicts[name]}")
     add("")
+    # State the arithmetic. The previous version printed a total of six above
+    # four listed criteria and nothing drew attention to the gap.
+    counted = (len(passed) + len(not_shown) + len(qualified)
+               + len(failed_now) + len(other))
+    add(f"     {len(passed)} + {len(not_shown)} + {len(qualified)} + "
+        f"{len(failed_now)}"
+        + (f" + {len(other)}" if other else "")
+        + f" = {counted} of {len(cfg['gate']['pilot_must_pass'])} registered "
+          f"criteria accounted for.")
+    if counted != len(cfg["gate"]["pilot_must_pass"]):
+        add("     WARNING: that does not account for every registered "
+            "criterion.")
+    add("")
+    if qualified:
+        for line in _wrapped(
+            "A 'qualified' verdict is not a pass. The criterion was "
+            "evaluated, the measurement came back, and it did not meet the "
+            "condition the criterion states -- it is recorded as qualified "
+            "rather than failed because the gate treats only an outright "
+            "failure as blocking. A reviewer weighing whether the lineages "
+            "are fit for their intended use should read it as a condition "
+            "that does not hold.", indent="     "):
+            add(line)
+        add("")
     if not_shown:
         for line in _wrapped(
             "A criterion recorded as 'not demonstrated' is not a pass that has "
@@ -1672,6 +1832,11 @@ def main() -> int:
     add("  3. WHICH QUESTIONS REMAIN UNRESOLVED?")
     add("")
     open_items = []
+    for name in qualified:
+        open_items.append(
+            f"{name}: the measurement came back and the criterion's condition "
+            f"does not hold ({verdicts[name]}). See that criterion's section "
+            f"for what failed to contain what.")
     for name in not_shown:
         open_items.append(
             f"{name}: the test ran and did not resolve the question. See that "
@@ -1769,7 +1934,11 @@ def main() -> int:
     print()
     if poppunk_note:
         print(f"  note: {poppunk_note}")
-    print(f"  gate: {'BLOCKED' if failed else 'satisfied on the pilot'}")
+    # Name the population this was actually evaluated on. The line said
+    # "satisfied on the pilot" whatever --manifest was given, so the
+    # full-cohort run announced a pilot gate over 8,144 isolates.
+    print(f"  gate: {'BLOCKED' if failed else 'satisfied'} on the "
+          f"{args.manifest} population ({len(table):,} isolates)")
     print(f"\nWritten:\n  {out_path}")
     return 0
 
