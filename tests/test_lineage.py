@@ -1782,12 +1782,11 @@ def test_the_ab_mechanics_rest_on_facts_that_still_hold():
     # k=10 would put one lineage at ~0.9 of a fold; k=5 halves that.
     assert round(sizes.iloc[0] / (n / 10), 2) == 0.90
     assert round(sizes.iloc[0] / (n / 5), 2) == 0.45
-    assert f"{n // 10:,}" in flat
 
-    # AUPRC is rejected because grouped folds have unstable prevalence, which
-    # follows from how many lineages carry only one phenotype.
+    # The phenotype-pure count is cited only as the claim that was CORRECTED,
+    # so it must still appear, but AUROC's justification no longer rests on it.
     pure = int((assignments.groupby("lineage")["phenotype"].nunique() == 1).sum())
-    assert f"{pure} of the {len(sizes)}" in flat
+    assert f"{pure} of {len(sizes)} phenotype-pure" in flat
     assert "prevalence-invariant" in flat
 
     # A result that looks good must already be declared a failure.
@@ -1820,3 +1819,104 @@ def test_q_b_states_a_confound_that_is_real():
     assert "demoted to exploratory" in flat
     assert "2026-12-14" in flat
     assert "nobody can call a test of it blind" in flat
+
+
+def test_the_feature_count_definition_reproduces_the_pilot_prior():
+    """Q-A's prior is the pilot's median 8.0 and rho -0.178. Those pin the
+    definition: only one way of counting reproduces them, and if the full-cohort
+    count were taken another way the comparison to the prior would be empty."""
+    import pandas as pd
+    from scipy.stats import spearmanr
+
+    long_path = PROJECT_ROOT / "data" / "interim" / "amrfinder_hits_long_pilot.csv"
+    if not long_path.exists():
+        import pytest
+        pytest.skip("pilot long table not present")
+
+    long = pd.read_csv(long_path, dtype=str)
+    qc = pd.read_csv(PROJECT_ROOT / "data" / "interim" / "assembly_qc_pilot.csv")
+
+    amr = long[long["element_type"] == "AMR"]          # both AMR and POINT subtypes
+    counts = amr.groupby("assembly_id")["element_symbol"].nunique()
+    contigs = qc.set_index("assembly_id")["number_of_contigs"].reindex(counts.index)
+    rho, _ = spearmanr(counts.values, contigs.values)
+
+    assert counts.median() == 8.0, "the counted quantity no longer gives 8.0"
+    assert round(rho, 3) == -0.178, f"rho is {rho:.3f}, not the recorded -0.178"
+
+    # The narrower definition must NOT reproduce it, or the pin is not a pin.
+    narrow = long[(long["element_type"] == "AMR")
+                  & (long["element_subtype"] == "AMR")]
+    n_counts = narrow.groupby("assembly_id")["element_symbol"].nunique()
+    assert n_counts.median() != 8.0
+
+    flat = " ".join((PROJECT_ROOT / "docs" / "05_m6_protocol.md")
+                    .read_text(encoding="utf-8").split())
+    assert "both** the `AMR` and `POINT` subtypes" in flat
+    assert "before** the `min_isolate_count: 2`" in flat
+
+
+def test_the_measured_fold_constraints_still_hold():
+    """Section 5.1 chooses k=5 from measured prevalence spread and warns that
+    folds are not exchangeable because lineage counts vary 15-fold. Both come
+    from running the real splitter, so both are re-run here."""
+    import pandas as pd
+    from sklearn.model_selection import StratifiedGroupKFold
+
+    assignments = pd.read_csv(
+        PROJECT_ROOT / "data" / "processed" / "lineage_assignments_full.csv",
+        dtype=str)
+    y = (assignments["phenotype"] == "resistant").astype(int).values
+    groups = assignments["lineage"].values
+
+    measured = {}
+    for k in (5, 10):
+        prevalence, per_fold_groups = [], []
+        for seed in range(10):
+            cv = StratifiedGroupKFold(n_splits=k, shuffle=True, random_state=seed)
+            for train, test in cv.split(assignments, y, groups=groups):
+                assert not (set(groups[train]) & set(groups[test])), (
+                    "a lineage appeared on both sides of a grouped split")
+                prevalence.append(y[test].mean())
+                per_fold_groups.append(len(set(groups[test])))
+        measured[k] = (max(prevalence) - min(prevalence),
+                       min(per_fold_groups), max(per_fold_groups))
+
+    spread_5, lo_5, hi_5 = measured[5]
+    spread_10 = measured[10][0]
+    # k=5 must still be the tighter choice, which is why it is chosen.
+    assert spread_5 < spread_10 / 3, (
+        "k=5 is no longer clearly tighter than k=10; the choice needs redoing")
+    assert round(spread_5, 3) == 0.027
+    assert (lo_5, hi_5) == (12, 175)
+
+    flat = " ".join((PROJECT_ROOT / "docs" / "05_m6_protocol.md")
+                    .read_text(encoding="utf-8").split())
+    assert "12 – 175" in flat and "0.027" in flat
+    assert "not** exchangeable across folds" in flat
+    # The correction must stay visible.
+    assert "does not support that at k = 5" in flat
+
+
+def test_the_annotation_population_reconciles():
+    """M6 annotates 8,170. The protocol's table must match the QC table, since
+    a stop condition is defined against it."""
+    import pandas as pd
+
+    qc = pd.read_csv(PROJECT_ROOT / "data" / "interim" / "assembly_qc_full.csv")
+    assignments = pd.read_csv(
+        PROJECT_ROOT / "data" / "processed" / "lineage_assignments_full.csv",
+        dtype=str)
+
+    verified = qc["verification"] == "ok"
+    assert len(qc) == 8172
+    assert int((~verified).sum()) == 2
+    assert bool(qc.loc[~verified, "qc_pass"].all()), (
+        "an identity failure is no longer QC-passing; the protocol says both were")
+    assert int(verified.sum()) == 8170
+    assert int((verified & qc["qc_pass"]).sum()) == len(assignments) == 8144
+
+    flat = " ".join((PROJECT_ROOT / "docs" / "05_m6_protocol.md")
+                    .read_text(encoding="utf-8").split())
+    assert "8,144 gated + 26 QC-failing" in flat
+    assert "exactly 8,170 distinct `assembly_id`" in flat

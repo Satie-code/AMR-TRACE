@@ -40,10 +40,42 @@ questions below. ~21 h measured, resumable via
 distances, not annotations. It can change C1, and it is expected to, because
 C1 currently rests on portal labels rather than this project's own calls.
 
+#### The annotation population, reconciled exactly
+
 **Annotate 8,170, not 8,144.** The 26 QC failures must be annotated too, or the
-sensitivity analysis required by §3 becomes impossible after the fact. The 2
-identity-verification failures stay excluded: a biosample or organism mismatch
-is not a quality problem and no sensitivity analysis rehabilitates it.
+sensitivity analysis required by §3 becomes impossible after the fact without
+re-running the distance triangle.
+
+| population | n | how it is reached |
+|---|---|---|
+| Manifest, QC assessed | 8,172 | every downloaded assembly |
+| − identity-verification failures | −2 | 1 `biosample_mismatch`, 1 `organism_mismatch`; **both QC-passing** |
+| **Verified = M6 annotation target** | **8,170** | 8,144 gated + 26 QC-failing |
+| − QC failures | −26 | 23 `contigs>500`, 3 `contigs>500;contig_n50<20000` |
+| **Gated = clustered = M7 primary** | **8,144** | matches `lineage_assignments_full.csv` exactly |
+
+The 2 identity failures stay excluded at every stage. A biosample or organism
+mismatch is not a quality problem and no sensitivity analysis rehabilitates it;
+both happened to be QC-passing and both were susceptible, so their removal does
+not offset the gate's phenotype bias (§3).
+
+**What M6 must reproduce.** `amrfinder_hits_long_full.csv` carries exactly 8,170
+distinct `assembly_id` values, and `features_full.csv` exactly 8,170 rows. Any
+other count is a stop condition (§6), not something to reconcile afterwards.
+
+**Not to be confused with the portal cache**, which is a different population
+and is used only for C1's current labels and for Q-B:
+
+| | n |
+|---|---|
+| Portal cache assemblies | 8,138 |
+| …of those, clustered | 8,111 |
+| …of those, not clustered | 27 |
+| Clustered isolates with **no** portal rows | 33 |
+
+8,111 + 33 = 8,144, and 8,111 + 27 = 8,138. Those 33 are why a `false` in
+`carries_target_determinant` currently means "no record" rather than "no gene",
+and why §5.3 re-tests C1 once this project's own calls exist for all 8,170.
 
 ---
 
@@ -257,18 +289,54 @@ someone who disagrees with the expected answer.
 | **Primary statistic** | Δ = AUROC(A) − AUROC(B), paired by seed |
 | **Pre-registered expectation** | **Δ > 0** — B scores lower |
 
-**Why k = 5 and not 10.** The largest lineage holds 736 isolates. At k = 10 an
-ideal fold is 814, so that one lineage is 0.90 of a fold and cannot be placed
-without severely unbalancing the split. At k = 5 it is 0.45 of a fold. This is
-a property of the cohort, fixed before any model runs.
+#### Fold construction, as measured rather than assumed
 
-**Why AUROC and not AUPRC.** 320 of the 570 lineages are phenotype-pure, so
-grouped folds have widely varying resistance prevalence by construction. AUPRC
-moves with prevalence, so an A-versus-B difference in AUPRC would partly
-measure the prevalence instability that regime B creates rather than any loss
-of skill. AUROC is prevalence-invariant and is therefore the only one of the
-two that answers the question asked. AUPRC is still reported, as a secondary
-quantity, with per-fold prevalence beside it.
+`StratifiedGroupKFold` was run over the real `lineage` and `phenotype` columns
+at both candidate k, for the ten seeds this protocol specifies. No model was
+fitted; these are properties of the split alone. **50 folds at k = 5, 100 at
+k = 10:**
+
+| | k = 5 | k = 10 |
+|---|---|---|
+| fold size | 1,596 – 1,710 | 757 – 1,084 |
+| test-fold prevalence | 0.396 – 0.423 | 0.321 – 0.479 |
+| prevalence spread | **0.027** | **0.158** |
+| lineages per fold | 12 – 175 | 9 – 97 |
+| lineages on both sides | **0** | **0** |
+
+Cohort prevalence is 0.402.
+
+**k = 5 is chosen on this evidence.** Its prevalence spread is nearly six times
+tighter and its fold sizes are far more even. The argument from the largest
+lineage still holds — 736 isolates is 0.90 of an ideal k = 10 fold against 0.45
+at k = 5 — but the measured spread is the stronger reason.
+
+**A correction to an earlier draft of this protocol.** It argued for AUROC over
+AUPRC on the grounds that grouped folds have "widely varying resistance
+prevalence by construction", citing the 320 of 570 phenotype-pure lineages.
+**The measurement does not support that at k = 5:** prevalence stays within
+0.396–0.423, a spread of 0.027, because `StratifiedGroupKFold` balances the
+label while respecting groups and succeeds at this k. The claim is true at
+k = 10 (spread 0.158) and was carried over to k = 5 without being checked.
+
+AUROC remains the primary endpoint, on the narrower and still sound ground that
+it is prevalence-invariant and the comparison must not be sensitive to residual
+prevalence drift. But the practical difference between the two metrics at k = 5
+is small, and this protocol should not have implied otherwise. AUPRC is
+reported as a secondary quantity with per-fold prevalence beside it.
+
+**The real fold-construction constraint is lineage count, not prevalence.** At
+k = 5 a test fold holds between **12 and 175 lineages** — a fifteen-fold range,
+because the folds are balanced on isolate count and label, which forces the
+large lineages to sit alone. A fold containing 12 lineages evaluates far less
+population diversity than one containing 175, so:
+
+- per-fold AUROC under regime B is **not** exchangeable across folds, and the
+  spread across folds must not be read as sampling noise around a single
+  quantity;
+- the lineage count of every test fold is reported alongside its score;
+- Δ is paired **by seed**, never by fold, because folds are not comparable
+  units.
 
 **Why logistic regression is primary.** The question is the size of the A/B
 gap, not which model wins. The simplest model makes it least likely that the
@@ -313,9 +381,31 @@ support it: QC-failed and QC-passed assemblies had the **same** median count of
 distinct features (8.0), and ρ(distinct features, contig count) was only
 **−0.178** on 100 genomes.
 
-- *Test:* Spearman ρ between `number_of_contigs` and the count of distinct AMR
-  features per assembly, over all 8,170 annotated isolates, with the
-  contig-quartile comparison reported alongside.
+- *The counted quantity, defined exactly.* "Distinct AMR features" for an
+  assembly is the number of distinct `element_symbol` values in
+  `amrfinder_hits_long_full.csv` with `element_type == "AMR"`, across **both**
+  the `AMR` and `POINT` subtypes, counting partial methods as present
+  (`count_partial_as_present: true`), **before** the `min_isolate_count: 2`
+  rarity filter is applied.
+
+  Each clause of that is load-bearing, and the definition was **confirmed by
+  reproducing the pilot's published figures**, not chosen:
+
+  | definition | median | ρ |
+  |---|---|---|
+  | `element_type == "AMR"`, both subtypes, raw | **8.0** | **−0.178** |
+  | subtype `AMR` only | 5.0 | −0.118 |
+  | retained matrix columns, post-filter | 7.0 | — |
+
+  Only the first reproduces the median 8.0 and ρ = −0.178 that the roadmap
+  records, so it is the definition the prior was computed under and the only one
+  the full-cohort result is comparable to. `STRESS` and `VIRULENCE` elements are
+  excluded. The count is taken **before** the rarity filter because that filter
+  removes features by cohort-wide frequency, and fragmentation is a plausible
+  cause of exactly the singleton detections it removes — filtering first would
+  partly subtract the effect being measured.
+- *Test:* Spearman ρ between `number_of_contigs` and that count, over all 8,170
+  annotated isolates, with the contig-quartile comparison reported alongside.
 - *Registered expectation:* ρ stays near zero. The pilot's −0.178 is the prior.
 - *Pre-stated consequence, both directions.* If ρ is materially negative, the
   gate gains the justification it currently lacks and §3's ungated arm becomes
@@ -437,3 +527,7 @@ section does not pretend otherwise.
 | 5.2 | Q-B portal agreement by annotation mode, confound stated | **approve** |
 | 5.2 | Mode-vs-phenotype demoted to exploratory: its table was seen on 2026-12-14 | **note** |
 | 5 | Nothing moves to confirmatory after a result is seen | **approve** |
+| 0 | Annotation population reconciled: annotate 8,170, expect 8,170 rows | settled |
+| 5.1 | Fold constraints measured; k = 5 on evidence; folds not exchangeable | settled |
+| 5.1 | AUPRC justification corrected — it did not hold at k = 5 | **note** |
+| 5.2 | Feature count defined and confirmed against the pilot's 8.0 / −0.178 | settled |
