@@ -1616,3 +1616,47 @@ def test_the_handoff_does_not_soften_the_qc_finding():
     assert "2.81" in flat and f"[{found.group(1)}, {found.group(2)}]" in flat
     assert "not a caveat about power" in flat
     assert "measured association" in flat
+
+
+def test_the_review_corrects_c4_against_the_assignments_table():
+    """The review reports that C4 counts MLST's untyped group as a sequence
+    type. That correction is computed from the assignments table, so it can be
+    checked independently of the audit code that produced the error."""
+    import collections
+    import csv
+
+    review = PROJECT_ROOT / "docs" / "04_m5_review.md"
+    assert review.exists(), "the M5 review draft is missing"
+    flat = " ".join(review.read_text(encoding="utf-8").split())
+
+    with (PROJECT_ROOT / "data" / "processed"
+          / "lineage_assignments_full.csv").open(encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+
+    lineages_of = collections.defaultdict(set)
+    isolates_of = collections.Counter()
+    for row in rows:
+        lineages_of[row["sequence_type"]].add(row["lineage"])
+        isolates_of[row["sequence_type"]] += 1
+
+    # "-" is MLST's untyped marker, not a sequence type.
+    assert "-" in lineages_of, "no untyped group; this cohort may have changed"
+    untyped_span = len(lineages_of["-"])
+
+    genuine = {st: ls for st, ls in lineages_of.items()
+               if len(ls) > 1 and st != "-"}
+    affected = sum(isolates_of[st] for st in genuine)
+
+    # The corrected figures the review states.
+    assert f"{len(genuine)} of {len(lineages_of) - 1:,}" in flat
+    assert f"{affected:,} ({affected / len(rows):.1%})" in flat
+    assert str(max(len(ls) for ls in genuine.values())) in flat
+
+    # And the claim that the reported maximum is the untyped group.
+    assert f"{untyped_span} lineages" in flat
+    assert untyped_span > max(len(ls) for ls in genuine.values()), (
+        "the untyped group no longer spans more lineages than any real ST, "
+        "so the review's central C4 finding needs rechecking")
+
+    # The verdict must not be overturned by the correction.
+    assert "verdict stands" in flat.lower()
