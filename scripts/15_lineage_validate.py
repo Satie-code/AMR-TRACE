@@ -1224,15 +1224,31 @@ def main() -> int:
 
         if prim["ci_low"] is not None and prim["p_value"] >= 0.05:
             add("  WHAT A NONSIGNIFICANT RESULT HERE DOES AND DOES NOT MEAN.")
-            add(f"  The interval runs from {prim['ci_low']:.2f} to "
-                f"{prim['ci_high']:.2f}. It contains 1, so no association is")
-            add("  demonstrated. It also contains values far from 1, so an")
-            add(f"  association as strong as {prim['ci_high']:.1f}-fold is equally")
-            add("  consistent with these data. This result does NOT support a")
-            add("  claim that fragmentation is unassociated with singleton")
-            add("  status; it fails to resolve the question. C6 is recorded as")
-            add("  not demonstrated for that reason, and the distinction must")
-            add("  travel with any downstream use.")
+            # The strongest association the interval admits is the end FURTHEST
+            # from 1 on a ratio scale, which for an odds ratio below 1 is the
+            # lower bound inverted. Quoting ci_high regardless understated the
+            # cohort's interval badly: [0.59, 1.18] was described as admitting
+            # an association "as strong as 1.2-fold" when 0.59 is a 1.7-fold
+            # association the other way. Understating what remains compatible
+            # is the same error as calling a nonsignificant result no effect.
+            low, high = prim["ci_low"], prim["ci_high"]
+            toward_high = high
+            toward_low = (1.0 / low) if low and low > 0 else float("inf")
+            if toward_low > toward_high:
+                strongest, direction = toward_low, "in the protective direction"
+            else:
+                strongest, direction = toward_high, "in the risk direction"
+            for line in _wrapped(
+                f"The interval runs from {low:.2f} to {high:.2f}. It contains "
+                f"1, so no association is demonstrated. It also contains "
+                f"values far from 1: the furthest end admits an association "
+                f"as strong as {strongest:.1f}-fold {direction}, equally "
+                f"consistent with these data. This result does NOT support a "
+                f"claim that fragmentation is unassociated with singleton "
+                f"status; it fails to resolve the question. C6 is recorded as "
+                f"not demonstrated for that reason, and the distinction must "
+                f"travel with any downstream use.", indent="  "):
+                add(line)
             add("")
 
         sing, clus = c6.get("contigs_singleton"), c6.get("contigs_clustered")

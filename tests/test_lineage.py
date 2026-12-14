@@ -1339,3 +1339,48 @@ def test_the_gate_claim_states_its_composition(cfg):
         if "qualified or not demonstrated" in flat:
             assert "outright passes out of" in flat, (
                 f"{manifest}: the gate claim hides its composition")
+
+
+def test_the_strongest_compatible_association_is_measured_both_ways():
+    """The audit quoted the interval's UPPER bound as the strongest compatible
+    association regardless of direction. For the cohort's [0.59, 1.18] that
+    read as "as strong as 1.2-fold" when 0.59 is a 1.7-fold association the
+    other way -- understating what remains compatible, which is the same error
+    as reading a nonsignificant result as no effect."""
+    source = (SCRIPTS / "15_lineage_validate.py").read_text(encoding="utf-8")
+    assert "toward_low = (1.0 / low)" in source, (
+        "the far end must be computed on a ratio scale, not taken as ci_high")
+    assert "protective direction" in source and "risk direction" in source
+
+    # Reproduce the arithmetic the audit should be doing.
+    for low, high, expect_fold, expect_dir in (
+        (0.59, 1.18, 1.7, "protective"),
+        (0.86, 7.04, 7.0, "risk"),
+        (0.95, 1.02, 1.1, "protective"),
+    ):
+        toward_low = 1.0 / low
+        strongest = max(toward_low, high)
+        direction = "protective" if toward_low > high else "risk"
+        assert round(strongest, 1) == expect_fold
+        assert direction == expect_dir
+
+
+def test_the_audit_reports_the_qc_gate_bias_it_found(cfg):
+    """The cohort resolves what the pilot could not: whether the QC gate is
+    phenotype-biased. A finding that confounds the evaluated population with
+    the predicted outcome must be stated, not buried."""
+    audit = PROJECT_ROOT / cfg["outputs"]["validation_audit"].format(manifest="full")
+    if not audit.exists():
+        pytest.skip("no cohort audit")
+    flat = " ".join(audit.read_text(encoding="utf-8").split())
+    assert "whether the QC gate is itself phenotype-biased" in flat
+    import re
+    found = re.search(
+        r"QC failure, resistant against susceptible: odds ratio ([\d.]+) "
+        r"95% CI \[([\d.]+), ([\d.]+)\] Fisher's exact p ([\d.]+)", flat)
+    assert found, "the QC-bias test is not reported with its interval"
+    ci_low = float(found.group(2))
+    if ci_low > 1.0:
+        assert "IS phenotype-biased" in flat, (
+            "the interval excludes 1 but the audit does not say so plainly")
+        assert "must be" in flat and "downstream" in flat
