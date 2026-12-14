@@ -19,7 +19,7 @@ M1 changes who is in the cohort, and everything downstream depends on that.
 | **M3** | QC + independent AMRFinderPlus features (WSL2) | 3–5 d | **done** — 100/100 annotated, 95 × 83 matrix |
 | **M4** | Rule-based baseline, stated before any ML | 1 d | **done** — BA 0.9787 [0.9454, 1.0000], 2/95 discordant |
 | **M5** | Lineage assignment (Mash/PopPUNK) + threshold sensitivity | 3–4 d | **pilot validated** — 35 lineages, 0 STs split; full cohort gated |
-| **M6** | Scale-up to full cohort (~8,172 genomes) | ~21 h compute | blocked by M5 |
+| **M6** | Scale-up to full cohort (~8,172 genomes) | ~21 h compute | M5 run 2026-12-14; blocked by M5 review |
 | **M7** | Baseline models, random vs lineage-aware CV | 4–6 d | **= V0.2 core** |
 | **M8** | Calibration, uncertainty, abstention | 4–6 d | **completes V0.2** |
 
@@ -603,6 +603,112 @@ lineage. The full-cohort run must assign labels afresh.
 thresholds), `results/tables/lineage_validation_pilot.txt`. 111 tests pass; all
 outputs byte-identical across separate processes. M4's results are untouched and
 still reproduce at balanced accuracy 0.9787.
+
+### M5 outcome (2026-12-14) — full cohort run, awaiting review
+
+The pilot section above is left as written. Its threshold of 0.011500 and its
+statement that the full cohort had deliberately not been started were both true
+when recorded, and the acceptance list for this milestone requires the pilot
+results preserved rather than revised.
+
+**The cohort selects a different operating point: average linkage at 0.007500**,
+not the pilot's 0.011500. Same procedure, same registered C2 filter, same
+objective — 135 of 180 settings satisfied C2 and the best MLST agreement among
+them sat at 0.007500. The pilot's threshold is retained as a labelled
+sensitivity analysis (193 clusters, AMI 0.7338) and did not influence selection.
+
+| | pilot (95) | full cohort (8,144) |
+|---|---|---|
+| threshold | 0.011500 | **0.007500** |
+| lineages | 35 | 570 |
+| largest cluster | 14 (14.7%) | 736 (9.0%) |
+| singletons | 20 (21.1%) | 195 (2.4%) |
+| AMI vs ST | 0.6430 | **0.8699** |
+| ARI vs ST | 0.6013 | 0.8296 |
+
+Agreement with MLST is substantially better at scale, and the partition is less
+dominated by any single cluster.
+
+**Population.** 8,172 declared → 2 excluded on verification (one biosample
+mismatch, one organism mismatch; both passed QC, so verification is the sole
+reason) → 8,170 verified → 26 QC failures → **8,144 clustered, 0 unassigned**.
+The counts balance and are itemised in the audit.
+
+#### The six registered criteria
+
+| | verdict |
+|---|---|
+| C1 label leakage | pass — the pre-registered concern is still not supported |
+| C2 structure | pass |
+| C3 reproducibility | pass — byte-identical across independent processes |
+| **C4 biological plausibility** | **qualified** |
+| C5 confounding | pass, measured and reported |
+| **C6 fragmentation robustness** | **pass (not demonstrated)** |
+
+No criterion failed, so the gate is met — but it is met on **four outright
+passes out of six**, and the gate counts only an outright failure as blocking.
+Whether that is sufficient is the review's call.
+
+**C4 is qualified because containment does not hold.** 50 of 1,064 sequence
+types are split across lineages — 4.7% of STs, but covering 1,942 of 8,144
+isolates (23.8%), a median of 2 lineages each and one spanning 45. On the pilot
+not one of 62 STs was split. The other direction is unchanged in character: 209
+of 570 lineages merge STs, with one ST accounting for a median 67% of each
+(quartiles 50–83%), which is the shape of coarsening rather than fusion.
+Whether each split is a real violation or an artefact of cutting a continuous
+distance is not settled, and the audit does not claim either way.
+
+#### Two findings that bear on M7 more than the verdicts do
+
+**The QC gate is phenotype-biased.** Resistant isolates fail QC at 0.52%,
+susceptible at 0.18% — OR **2.81**, 95% CI [1.25, 6.31], p = 0.0145 over 8,172
+isolates. The pilot could not resolve this (its interval reached 46.9); the
+cohort does, and the answer is yes. This confounds the evaluated population with
+the outcome to be predicted and must be carried into every downstream claim.
+
+**C6 reverses sign under stratification.** The registered crude test gives
+OR 0.84, 95% CI [0.59, 1.18], p = 0.3582 — nothing demonstrated, and the
+interval still admits a 1.7-fold association in the protective direction.
+Stratified by sequence type, Mantel–Haenszel gives OR **2.13**, 95% CI
+[1.05, 4.30], p = 0.0430 over 491 strata and 7,510 isolates: an association in
+the *opposite* direction whose interval excludes 1. Within sequence types,
+fragmented assemblies are more likely to be singletons; across the cohort they
+appear less likely, because a rare ST supplies singletons whatever their
+assembly quality.
+
+**The registered criterion was not rewritten.** It tests the crude table by
+Fisher's exact test and still does. Changing it after seeing which version
+returns a significant answer is how a preregistration stops meaning anything.
+The consequence, stated in the audit, is that C6's recorded verdict understates
+the evidence for an association rather than overstating it.
+
+#### What the review should weigh
+
+- The threshold-selection procedure is **not** part of the registration. It was
+  written alongside the pilot analysis and is documented retrospectively in
+  `configs/lineage.yaml` under `stage_2_record`. Deterministic and fully
+  specified, but not pre-specified.
+- The objective maximises agreement with MLST, so the lineages are partly a
+  restatement of sequence types rather than independent population structure.
+- C1's determinant labels come from the AMR Portal cache, not this project's own
+  AMRFinderPlus run, which covers the pilot only. A known and quantified
+  substitution (M4: median Jaccard 0.83), not an unexamined one.
+- Phylogroup assignment is deliberately omitted, so MLST is the only biological
+  cross-check.
+- 195 singletons cannot serve as held-out lineages, and M7's fold construction
+  has no stated rule for them yet.
+
+**Outputs** — `data/processed/lineage_assignments_full.csv` (SHA-256
+`8903adf4722f30a9…`), `results/tables/lineage_threshold_sensitivity_full.csv`,
+`results/tables/lineage_validation_full.txt`. 174 tests pass. The pilot's
+assignments remain byte-identical at `2c2d355e6f98afb4…`.
+
+**Not tracked by git.** `data/processed/`, `data/interim/` and `results/tables/`
+are all gitignored, so none of the above is in version control. The audit is
+reproducible from the recorded commands, but the artefact a reviewer reads is
+not under revision control.
+
+**M6 is not started.** The six-criterion report is the decision gate.
 
 ---
 

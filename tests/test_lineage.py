@@ -1495,3 +1495,68 @@ def test_script_14_records_the_invocation_that_produced_its_summary(cfg):
     assert recorded.startswith("scripts/14_lineage_cluster.py")
     assert "--manifest full" in recorded
     assert "--labels portal" in recorded
+
+
+def test_the_pilot_roadmap_entry_is_never_revised():
+    """The acceptance list requires the pilot results preserved. Its entry says
+    the full cohort was deliberately not started and names 0.011500 as the
+    selected threshold -- both true when recorded. The cohort entry is a
+    separate dated section, not an edit to that one."""
+    import subprocess
+    roadmap = PROJECT_ROOT / "docs" / "02_roadmap_v01_to_v02.md"
+    current = roadmap.read_text(encoding="utf-8")
+
+    assert "### M5 outcome (2026-12-10)" in current
+    assert "### M5 outcome (2026-12-14)" in current
+    assert current.index("(2026-12-10)") < current.index("(2026-12-14)")
+
+    pilot = current[current.index("### M5 outcome (2026-12-10)"):
+                    current.index("### M5 outcome (2026-12-14)")]
+    # The pilot's own figures must survive intact in its own section.
+    assert "0.011500" in pilot
+    assert "full cohort deliberately not started" in pilot
+    assert "0.9787" in pilot
+
+    # And compared against the commit that introduced it, unchanged.
+    log = subprocess.run(
+        ["git", "log", "--format=%H", "-S", "### M5 outcome (2026-12-10)",
+         "--", "docs/02_roadmap_v01_to_v02.md"],
+        capture_output=True, text=True, cwd=PROJECT_ROOT)
+    commits = [c for c in log.stdout.split() if c]
+    if not commits:
+        pytest.skip("cannot locate the commit that added the pilot entry")
+    original = subprocess.run(
+        ["git", "show", f"{commits[-1]}:docs/02_roadmap_v01_to_v02.md"],
+        capture_output=True, text=True, encoding="utf-8",
+        cwd=PROJECT_ROOT).stdout
+    start = original.index("### M5 outcome (2026-12-10)")
+    tail = original[start:]
+    stop = tail.index("\n## ") if "\n## " in tail else len(tail)
+    # Drop the trailing horizontal rule: the cohort entry was inserted between
+    # the pilot's last line and that separator, so the rule moved below it. The
+    # rule is not part of the pilot's content, and requiring it would fail on a
+    # change that altered nothing the entry says.
+    entry = tail[:stop].strip()
+    while entry.endswith("-"):
+        entry = entry.rstrip("-").rstrip()
+    assert entry in current, (
+        "the 2026-12-10 entry differs from the commit that introduced it")
+
+
+def test_the_cohort_roadmap_entry_matches_the_audit(cfg):
+    """The roadmap must not drift from the report it summarises."""
+    roadmap = (PROJECT_ROOT / "docs" / "02_roadmap_v01_to_v02.md").read_text(
+        encoding="utf-8")
+    cohort = roadmap[roadmap.index("### M5 outcome (2026-12-14)"):]
+    summary = json.loads(
+        (PROJECT_ROOT / "data" / "interim" / "lineage" / "sketch_full"
+         / "cluster_summary.json").read_text(encoding="utf-8"))
+    assert f"{summary['threshold']:.6f}" in cohort
+    assert f"{summary['structure']['n_clusters']:,}".replace(",", "") in \
+        cohort.replace(",", "")
+    assert f"{summary['ami_vs_st']:.4f}" in cohort
+    # The two findings that bear on M7 must both be stated.
+    assert "phenotype-biased" in cohort
+    assert "2.13" in cohort and "opposite" in cohort.lower()
+    # And it must say M6 has not started.
+    assert "M6 is not started" in cohort
