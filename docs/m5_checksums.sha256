@@ -1,0 +1,53 @@
+# AMR-TRACE | M5 deliverable checksums (SHA-256)
+#
+# Verify with:  sha256sum -c docs/m5_checksums.sha256
+# Paths are relative to the repository root.
+# Recorded at commit 03c072c5a8e5a21ca447b2f5e7a3908e0c58f201
+#
+# Digests cover the completed M5 analysis. Nothing here was recomputed to
+# produce this file; the bytes are the ones the reported results came from.
+#
+# VERSIONED IN THIS REPOSITORY
+# Bytes and digest travel together, so either can check the other.
+#
+3e3895902365f50bcb086415e2eee19eedd38b7441232d3589fbfb75296af9a4  results/tables/lineage_validation_full.txt
+2f7b2635e997aa8e62965b4dc75c986e9c051783308ae627c6ab28f051603893  results/tables/lineage_validation_pilot.txt
+0a63b09732febdaeab16b3c7e9d915c5f1ed0dadb943187b0d48cf911a28db43  results/tables/lineage_threshold_sensitivity_full.csv
+9b6f895feea3c444b636686feca9a70f64cf0f0a7bb7ca227f6971091372e04c  results/tables/lineage_threshold_sensitivity_pilot.csv
+8903adf4722f30a93fde8d051829f2d6de73cbc3083f17fad939a0d4086d69ca  data/processed/lineage_assignments_full.csv
+2c2d355e6f98afb4b5a4f94e3b5741124b4b5147d4bb774c724bb1fc1366a3fa  data/processed/lineage_assignments_pilot.csv
+515f86e87bad41b21a6314ca01ebbf9730c44cf979046516624b3b6fa11f5723  data/interim/assembly_qc_full.csv
+9b2444c921506e5a598c3de131da10caf62b42a790a9bcec77d61044ada9438d  data/interim/assembly_qc_pilot.csv
+630bc5cfaa424f39a37ba94b64fed8bc4ea30fec1ca02e2b5a7769cbb7b8246d  data/interim/lineage/sketch_full/cluster_summary.json
+d863cd4a6add2c769cbd6ce5dfb54925e582f40c1502a37f38f1afbee67a386f  data/interim/lineage/sketch_full/evaluation_summary.json
+0fd00e0d7857025609110d5acc4fb6488ebdb293181a015717078a0888551202  data/interim/lineage/sketch_full/mlst.tsv
+c0bf5ceae7e796639babf18346e48360b513ac3bb16619f597e6058125b8299c  data/interim/lineage/sketch_full/run_parameters.tsv
+1f8c4a0ea0eddb16ea42f728b9487f2d0c770fc96e07863b372e90607e72b459  data/interim/lineage/sketch_pilot/cluster_summary.json
+3385c1e84fbf71135721e22e6d7dfe18e7908608e216c2365c831bf538f1ea8f  data/interim/lineage/sketch_pilot/evaluation_summary.json
+e80a0c939b5cd8b260fa0ba9858d0ba1b0feaca53f7ca94635e31997c08e0010  data/interim/lineage/sketch_pilot/mlst.tsv
+ab74a94e888ee452898e6857dd248d7ddb8ec119800289b282e1fc6d5cf97106  data/interim/lineage/sketch_pilot/run_parameters.tsv
+e42e02e87f6ba4bbb3afcb58985e2a99ad16582e46563b921956aa9e5953eac1  data/interim/lineage/sketch_pilot/pair_table.csv
+9f2a979cd33c4b10e69c1891819c15aafbe8d38ab39952c1deccf44c283e375b  data/interim/lineage/sketch_pilot/mash_triangle.txt
+#
+# NOT VERSIONED -- DIGEST IS THE ONLY PRESERVED RECORD
+# Sketches and the full cohort's 315 MB triangle. Regenerable from the assemblies; check a regenerated copy against these.
+#
+f5c8eb8fd5937eb90c622b8746113fe8efa3f8241d7520c9279e6a0e601eb995  data/interim/lineage/sketch_full/mash_triangle.txt
+f606bb738eaa13578e446169810354b082d1fc14d47b42bfe606148a06cad2f4  data/interim/lineage/sketch_full/sketches.msh
+8f652a6c8a970020302f97e7669cb7dbd263e2a9a8a58851fdd323a7128f9785  data/interim/lineage/sketch_pilot/sketches.msh
+#
+# CONFIGURATION THE ANALYSIS READ
+# Registered criteria, pinned tools and the Stage 2 record.
+#
+f648c15c99083bfb1b84772c5aade83371a36e26809730f8a2b01b5daf094760  configs/lineage.yaml
+a3fd5ea87e76a9f326f862c0e3b94a0e2ddf77888af12005dac76be1873fa0a0  configs/amrfinder.yaml
+b72295eff0a8a3e562e2f4bcd055b7b5c56aa1b122d47fb8738f4b0dc859bdf7  configs/lineage_versions.lock.json
+281563c5f21863466f5681d14490e5430f5b2209b077bb0a6c19ef836826aee6  configs/cohort.yaml
+#
+# MILESTONE RECORDS
+# Tracked by git; digested so a copy taken elsewhere can still be checked.
+#
+a7bc620614fbfaf5e0257a169f823ac681abe2bc0f21ba0c6cc7646976aa634f  docs/02_roadmap_v01_to_v02.md
+1015f3f58d49f70a6ce06ebd553ef287f1b71baadd993e1a469e232d8dcd6e12  docs/03_m5_to_m6_handoff.md
+2aaa1ae7f45c6ccd27cd5a7cc40464d13aba0fdd28b5f62de3b7b6293d521c0a  scripts/verify_m5_consistency.py
+#
