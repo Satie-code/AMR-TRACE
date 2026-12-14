@@ -1725,3 +1725,40 @@ def test_the_handoff_carries_the_corrected_c4_figures():
     # The superseded figures must survive only inside the correction notice.
     assert "were corrected" in flat
     assert "45 lineages that was the untyped" in flat
+
+
+def test_the_m6_protocol_pins_the_lineage_definition_it_claims():
+    """M7 is told to assert this digest before splitting, as a hard stop. If the
+    protocol quotes a digest that does not match the file, that stop fires on
+    the wrong thing -- or worse, a later regeneration silently makes the
+    protocol point at assignments nobody reviewed."""
+    import hashlib
+
+    protocol = PROJECT_ROOT / "docs" / "05_m6_protocol.md"
+    assert protocol.exists(), "the M6 protocol is missing"
+    text = protocol.read_text(encoding="utf-8")
+    flat = " ".join(text.split())
+
+    assignments = PROJECT_ROOT / "data" / "processed" / "lineage_assignments_full.csv"
+    digest = hashlib.sha256(assignments.read_bytes()).hexdigest()
+    assert digest in text, (
+        "the protocol's pinned digest does not match "
+        "lineage_assignments_full.csv")
+
+    # The QC assessment rests on every failure being a contig-threshold
+    # failure. If that stops being true the sensitivity analysis in section 3
+    # is describing the wrong exclusions.
+    import pandas as pd
+    qc = pd.read_csv(PROJECT_ROOT / "data" / "interim" / "assembly_qc_full.csv")
+    failures = qc.loc[~qc["qc_pass"], "qc_fail_reasons"].value_counts()
+    assert set(failures.index) <= {"contigs>500", "contigs>500;contig_n50<20000"}, (
+        "a QC failure mode appeared that the protocol does not describe")
+    assert f"{int(failures.get('contigs>500', 0))} on `contigs>500` alone" in flat
+
+    # It must not claim M6 has started, and must keep the preregistration rule.
+    assert "Nothing in M6 has been run" in flat
+    assert "Nothing moves from exploratory to confirmatory" in flat
+    # The registered C6 verdict must not be rewritten by the interpretation rule.
+    assert "registered verdict is not restated or revised" in flat.lower()
+    # And the independent-validation limit must be stated, not implied.
+    assert "must not be reported as confirmation" in flat
