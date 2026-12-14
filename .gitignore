@@ -6,12 +6,9 @@ __pycache__/
 
 # Large datasets
 data/raw/
-data/interim/
-data/processed/
 
 # Generated outputs
 results/logs/
-results/tables/
 results/figures/
 
 # Credentials
@@ -24,3 +21,47 @@ Thumbs.db
 
 # Large binary tools (download separately; see README)
 tools/
+
+# ---------------------------------------------------------------------------
+# M5 deliverables are versioned deliberately.
+#
+# A blanket directory exclude cannot be negated per file: once git excludes a
+# directory it does not descend into it, so "!dir/file" never matches. The
+# globs below exclude each directory's CONTENTS instead, which leaves the
+# directory itself visible and lets the negations take effect.
+#
+# What stays out, on purpose: the mash sketches (624 MB and 7.6 MB) and the
+# full cohort's distance triangle (315 MB). Both are regenerable from the
+# assemblies with the recorded commands, and neither belongs in ordinary git
+# tracking. The PILOT's triangle is 52 KB and is kept, so the pilot's
+# clustering can be replayed from this repository without re-sketching; the
+# asymmetry is deliberate and is about size, not importance.
+data/interim/*
+!data/interim/assembly_qc_full.csv
+!data/interim/assembly_qc_pilot.csv
+!data/interim/lineage/
+data/interim/lineage/*
+!data/interim/lineage/sketch_full/
+!data/interim/lineage/sketch_pilot/
+data/interim/lineage/sketch_full/*
+data/interim/lineage/sketch_pilot/*
+!data/interim/lineage/sketch_full/cluster_summary.json
+!data/interim/lineage/sketch_full/evaluation_summary.json
+!data/interim/lineage/sketch_full/mlst.tsv
+!data/interim/lineage/sketch_full/run_parameters.tsv
+!data/interim/lineage/sketch_pilot/cluster_summary.json
+!data/interim/lineage/sketch_pilot/evaluation_summary.json
+!data/interim/lineage/sketch_pilot/mlst.tsv
+!data/interim/lineage/sketch_pilot/run_parameters.tsv
+!data/interim/lineage/sketch_pilot/pair_table.csv
+!data/interim/lineage/sketch_pilot/mash_triangle.txt
+
+data/processed/*
+!data/processed/lineage_assignments_full.csv
+!data/processed/lineage_assignments_pilot.csv
+
+results/tables/*
+!results/tables/lineage_validation_full.txt
+!results/tables/lineage_validation_pilot.txt
+!results/tables/lineage_threshold_sensitivity_full.csv
+!results/tables/lineage_threshold_sensitivity_pilot.csv

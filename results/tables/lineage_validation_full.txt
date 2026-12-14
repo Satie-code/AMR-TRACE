@@ -1,0 +1,1306 @@
+AMR-TRACE | M5 LINEAGE VALIDATION AUDIT
+========================================================================
+Manifest        : full
+Isolates        : 8144
+mash            : 2.3 (s=10000, k=21)
+mlst            : 2.35.0 scheme ecoli_achtman_4
+poppunk         : 2.7.8 (dbscan; setuptools 80.10.2, graph-tool 2.98)
+selected method : average linkage on mash distance at 0.007500
+
+TWO CLASSES OF EVIDENCE, kept apart throughout this report.
+
+  REGISTERED. The six criteria C1 to C6 were written into
+  configs/lineage.yaml in commit 656e71e, before any clustering had been
+  run, and none has been added, reworded or retuned since. They are the
+  gate. Each carries its own independent PASS, FAIL or
+  not-demonstrated.
+
+  SUPPLEMENTARY. One further structural assessment, C2-S, was added
+  after the pilot had been validated and recorded and before the full
+  cohort was clustered. It is NOT preregistered, NOT one of the six, and
+  NOT part of the gate. It did not select the operating point. Its
+  result is reported separately, never merged with the registered
+  result and never used to override it. See the C2-S section for its
+  rationale, its timing and how its thresholds were chosen.
+
+  Where the two disagree, the disagreement is explained and both
+  statements stand.
+
+REGISTRATION SCOPE -- what the pre-specification does and does not cover.
+
+  Registered in 656e71e, before any clustering:
+    - the six evaluation criteria C1 to C6 and their thresholds
+    - the pinned tool versions
+  That commit's own header states it carried "no method selected".
+
+  NOT registered:
+    - the threshold-selection procedure
+    - any fixed distance threshold, 0.011500 included
+  The config promised a stage 2 recording "the selected method, its
+  parameters and the evidence that chose it". That never landed:
+  3e4655e, the commit that selected the method, touched
+  configs/lineage.yaml only to add two tool constraints.
+
+  So the selection procedure exists only in
+  scripts/14_lineage_cluster.py, written alongside the pilot analysis:
+  three linkages by sixty thresholds over linspace(0.0005, 0.030),
+  filtered by the registered C2 thresholds, then the highest adjusted
+  mutual information with MLST sequence type. 0.011500 is what that
+  procedure returned on the pilot. It is not a constant anywhere in
+  the repository; it is recomputed on every run.
+
+  The procedure is applied to this population unchanged -- same grid,
+  same filter, same objective, no new thresholds -- and what it returns
+  is primary. It is reported as a documented, deterministic procedure
+  of pilot vintage, NOT as pre-specified, because it is not.
+
+C1  LABEL LEAKAGE  -- the criterion with veto power
+------------------------------------------------------------------------
+  Does the distance measure encode the phenotype? Pairs that share a
+  tetracycline determinant, against pairs that do not.
+
+  all pairs            : 5,253,661 sharing vs 27,904,635 other
+    median distance    : 0.026691 vs 0.028162
+    P(sharing closer)  : 0.5604  (p = 0.000e+00)
+
+  within the same ST   : 109706 sharing vs 596829 other
+    median distance    : 0.005705 vs 0.002411
+    P(sharing closer)  : 0.2957  (p = 0.000e+00)
+
+  The within-ST comparison is the informative one. Resistant isolates
+  genuinely do cluster phylogenetically -- that is the effect this
+  project studies -- so finding sharing pairs closer overall proves
+  nothing. Holding ancestry approximately constant by restricting to a
+  single sequence type is what separates shared descent from shared
+  accessory content.
+
+  PASS. Overall, pairs sharing a determinant are slightly closer
+  (P = 0.5604), which is what true lineage structure predicts. Within a
+  sequence type that association does not merely vanish, it reverses:
+  sharing pairs are FURTHER apart. There is therefore no evidence that
+  shared plasmid content pulls resistant isolates together in mash
+  space, which was the concern that would have vetoed this method.
+
+  THE PRE-REGISTERED CONCERN WAS NOT SUPPORTED. configs/lineage.yaml
+  predicted that accessory content would draw determinant-sharing
+  isolates together. It does not, on the full population. Recorded as a refuted
+  expectation rather than quietly dropped.
+
+  Two limits on that conclusion, both real:
+    - The within-ST pairs are spread across 491 sequence types, the largest
+      supplying 36% of them, so the result is not an artefact of one lineage.
+    - 706,535 within-ST pairs, which is the power the pilot's 117 lacked.
+
+C2  CLUSTER-SIZE STRUCTURE  --  REGISTERED CRITERION
+------------------------------------------------------------------------
+  Registered in configs/lineage.yaml (criteria.C2_structure) in commit
+  656e71e, before any clustering was run. Not modified since. This is
+  the criterion the gate uses, and the one the operating point was
+  selected under, at every scale.
+
+  partition              clusters  largest    frac  singletons   >=5
+  mash lineages               570      736   9.0%         195   213
+  MLST sequence types        1064      716   8.8%         572   219
+
+  Cluster-size distribution of the selected partition:
+          size  clusters   isolates  % of isolates
+             1       195        195          2.4%
+             2        81        162          2.0%
+           3-4        81        278          3.4%
+           5-9        86        553          6.8%
+         10-24        68       1018         12.5%
+         25-49        28        983         12.1%
+         50-99        15       1027         12.6%
+          100+        16       3928         48.2%
+         total       570       8144        100.0%
+
+  Registered thresholds, and what was observed:
+    largest cluster       <= 50%      observed 9.0%
+    clusters of 5 or more >= 5        observed 213
+
+  REGISTERED RESULT: PASS
+
+  Singleton proportion 2.4%; 92.2% of isolates lie in
+  clusters of five or more. Those two proportions are descriptive here:
+  the registered criterion does not test them.
+
+  Neither degenerate outcome the roadmap warns of occurred: no giant
+  cluster, and not all singletons. But 195 of 8,144 isolates ARE
+  singletons, and a singleton cannot serve as a held-out lineage on its
+  own. M7 will have to group the small clusters into folds, and the audit
+  for that step should say how.
+
+C2-S  SUPPLEMENTARY STRUCTURAL ASSESSMENT  --  NOT A REGISTERED CRITERION
+------------------------------------------------------------------------
+  STATUS. Supplementary and post-pilot. This is NOT preregistered and
+  must not be reported as though it were. It was added to
+  configs/lineage.yaml in commit 4dec24e, after the pilot had been
+  validated and its results recorded, and before the full cohort was
+  clustered. Post-pilot and pre-cohort is a weaker claim than
+  preregistration. It does not feed the gate, it did not select the
+  operating point, and it does not override the registered result.
+
+  DISCLOSURE. The commit that introduced it is titled "Pre-register the
+  full-cohort structural criterion". That title used the wrong word.
+  The history is not rewritten; this paragraph is the correction, and
+  configs/lineage.yaml carries the same correction.
+
+  RATIONALE. The registered criterion's second threshold counts
+  clusters rather than proportions, so it was expected to lose its
+  discriminating power as the cohort grows: five clusters of five or
+  more is a weak demand of 8,172 isolates. Whether it has actually
+  lost it at this scale is measured below rather than assumed -- on
+  the pilot it had not, admitting only 33 of 180 settings. Either way
+  this is reported as a limitation of the registered criterion, not
+  repaired in place.
+
+  THRESHOLD-SELECTION BASIS. All three come from regimes measured on
+  the pilot, before any full-cohort partition existed:
+    - singleton ceiling 50%: the selected pilot operating point sat at
+      21.1% singletons and the rejected PopPUNK partition at 55.8%, so
+      50% separates two already-observed regimes.
+    - floor of 30% of isolates in clusters of 5+: below the pilot's
+      observed 51.6%.
+    - largest-cluster ceiling 50%: carried over unchanged from the
+      registered criterion.
+  No full-cohort clustering result informed any of them.
+
+  HOW THE TWO RELATE, over the whole sweep of 180 settings:
+    satisfy the registered criterion       135
+    satisfy this supplementary assessment  128
+    registered only, not supplementary       7
+    supplementary only, not registered       0
+
+    So this supplementary assessment is STRICTER than the
+    registered criterion over this sweep.
+
+  Supplementary thresholds, and what was observed:
+    largest cluster          <= 50%   observed 9.0%
+    isolates in clusters >=5 >= 30%   observed 92.2%
+    singletons               <= 50%   observed 2.4%
+
+  SUPPLEMENTARY RESULT: PASS
+
+  AGREEMENT WITH THE REGISTERED RESULT: they agree
+  Both pass. The registered result stands on its own evidence; the
+  supplementary assessment adds that the partition is also usable
+  by the proportion-based measures, which the registered criterion
+  does not examine. Nothing is merged: the gate records the
+  registered result only.
+
+SENSITIVITY ANALYSIS AT THE PILOT THRESHOLD  --  NOT THE SELECTED POINT
+------------------------------------------------------------------------
+  average linkage at 0.011500.
+  Provenance: the threshold the selection procedure returned on the 95-isolate pilot, carried here unchanged to show how the partition moves with cohort size.
+
+  metric                                   selected    sensitivity
+  linkage                                   average        average
+  threshold                                0.007500       0.011500
+  clusters                                      570            193
+  largest cluster                              9.0%          18.2%
+  singletons                                   2.4%           0.7%
+  in clusters of 5+                           92.2%          98.0%
+  AMI vs MLST ST                             0.8699         0.7338
+  ARI vs MLST ST                             0.8296         0.4628
+  AMI vs source database                     0.1940         0.2179
+  AMI vs phenotype                           0.0389         0.0391
+  C6 singleton odds ratio                      0.84           0.63
+  C6 p-value                                  0.358          0.221
+  satisfies registered C2                       yes            yes
+
+  C1: identical under both. It compares pairwise distances against
+  determinant labels and never sees a cluster, so a threshold cannot
+  change it. Restating it per threshold would invent a difference.
+
+  The sensitivity partition is written to lineage_assignments_full_sensitivity.csv,
+  separate from the selected assignments, and nothing downstream
+  reads it. It does not override the selection and is not part of
+  the gate.
+
+  DIVERGENCE between the pilot threshold and the selected one.
+  The selection procedure was applied unchanged; it simply
+  returns a different argmax on this population than on 95
+  isolates. Two reasons, both structural rather than a change of
+  method:
+    - the registered C2 filter admits a different set of settings
+      at this size, because its second threshold counts clusters
+      of five or more and that count grows with the cohort;
+    - agreement with MLST is itself scale-dependent: more
+      isolates per sequence type make finer cuts agree better,
+      so the argmax moves towards finer thresholds.
+  Neither is evidence that 0.011500 was wrong for the pilot, and
+  neither licenses carrying it forward as though the procedure
+  had chosen it here.
+
+C3  REPRODUCIBILITY
+------------------------------------------------------------------------
+  Registered requirement: byte-identical cluster assignments across two
+  independent runs. Two things are therefore reported separately, because
+  only the second is that requirement.
+
+  (a) the clustering call, twice in one process: identical
+      A necessary condition only. It cannot detect a different distance
+      matrix being read from disk, label numbering that depends on
+      iteration order, or anything sensitive to PYTHONHASHSEED -- which
+      is randomised per process, and is the bug class that an earlier
+      draft of this pipeline introduced by using hash() on strings for
+      sequence-type codes.
+
+  (b) two independent runs: BYTE-IDENTICAL.
+      reference SHA-256
+        8903adf4722f30a93fde8d051829f2d6de73cbc3083f17fad939a0d4086d69ca
+      re-run    SHA-256
+        8903adf4722f30a93fde8d051829f2d6de73cbc3083f17fad939a0d4086d69ca
+      The re-run used a different PYTHONHASHSEED (12345), so a label that
+      depended on string hash order would have differed here.
+      The reference file was moved aside before the re-run, so a stale
+      output could not produce a false pass. That precaution is not
+      hypothetical: earlier in this work a hash comparison reported
+      IDENTICAL while comparing against the previous run's file, left
+      on disk because the run under test had crashed before writing.
+
+  mash itself uses a fixed hash seed and average-linkage clustering of a
+  fixed distance matrix has no stochastic step, so determinism is
+  expected here; the point of (b) is that it is checked rather than
+  assumed.
+
+  PopPUNK route : reproducible only after two version constraints were
+  found and pinned, which is itself a finding about this method:
+    - setuptools must be <81 (installed 80.10.2).
+      PopPUNK 2.7.8 imports pkg_resources, removed in 81. Both
+      'poppunk --version' and 'import PopPUNK' succeed regardless, so
+      nothing short of running a real command reveals it.
+    - graph-tool must be <3 (installed 2.98).
+      PopPUNK calls graph_tool.all.max_cliques, which 4.x no longer
+      exposes. --create-db succeeds first, so the failure lands only
+      after the expensive sketching step.
+
+  Both are now pinned in configs/lineage.yaml and asserted by
+  scripts/wsl/12_setup_lineage.sh, so a fresh clone gets a working
+  environment. Recorded because an undergraduate re-running this project
+  in a year would otherwise lose a day to it, and because it is a real
+  cost of the heavier method.
+
+C4  BIOLOGICAL PLAUSIBILITY
+------------------------------------------------------------------------
+  Agreement with MLST   : AMI 0.8699, ARI 0.8296
+  STs split across >1 lineage : 50 of 1064
+  Lineages merging >1 ST      : 209 of 570
+
+  The two directions matter differently and a single agreement score
+  hides that. A lineage containing several sequence types is what a
+  lineage IS: a clonal complex properly contains related STs, so AMI
+  penalises correct coarsening. A sequence type split ACROSS lineages is
+  the opposite -- the partition cutting through a unit MLST calls one
+  thing -- and that is what the criterion tests.
+
+  50 of the 1,064 sequence types ARE split across lineages, so the
+  criterion is qualified rather than passed. That is 4.7% of sequence
+  types, covering 1,942 of 8,144 isolates (23.8%). A split ST reaches a
+  median of 2 lineages and at most 45.
+
+  Whether each split is a real violation or an artefact of where a
+  continuous distance was cut is not settled by this count, and the
+  audit does not claim it either way. The criterion registered
+  containment, and containment does not hold.
+
+  Every lineage that merges sequence types, with their counts:
+    L001  55 isolates: ST770 x44, ST9935 x7, ST- x2, ST10633 x1, ST16883 x1
+    L002  10 isolates: ST2562 x5, ST10053 x2, ST5584 x2, ST747 x1
+    L009  231 isolates: ST117 x200, ST3258 x6, ST4045 x4, ST5940 x4, ST8591 x4, ST5881 x3, ST5796 x2, ST- x2, ST8614 x1, ST10094 x1, ST10631 x1, ST10056 x1, ST9863 x1, ST5935 x1
+    L011  559 isolates: ST131 x537, ST2279 x8, ST9126 x2, ST- x2, ST7221 x1, ST10635 x1, ST13725 x1, ST13711 x1, ST13727 x1, ST13704 x1, ST14887 x1, ST14888 x1, ST5896 x1, ST14207 x1
+    L012  12 isolates: ST83 x10, ST676 x2
+    L013  15 isolates: ST1385 x13, ST1170 x2
+    L014  14 isolates: ST538 x12, ST9711 x2
+    L015  107 isolates: ST428 x52, ST2556 x20, ST429 x17, ST357 x15, ST- x2, ST4219 x1
+    L016  5 isolates: ST1597 x3, ST1155 x2
+    L018  7 isolates: ST1851 x5, ST5490 x1, ST1896 x1
+    L022  12 isolates: ST504 x8, ST5292 x3, ST10976 x1
+    L024  200 isolates: ST1193 x152, ST404 x38, ST14 x4, ST550 x2, ST6480 x1, ST13709 x1, ST13734 x1, ST13732 x1
+    L027  56 isolates: ST355 x51, ST1161 x2, ST- x1, ST10043 x1, ST3308 x1
+    L030  39 isolates: ST144 x36, ST2626 x2, ST13766 x1
+    L032  29 isolates: ST135 x21, ST2554 x4, ST13768 x2, ST13749 x1, ST6998 x1
+    L035  56 isolates: ST420 x46, ST569 x8, ST13779 x1, ST11053 x1
+    L041  264 isolates: ST95 x229, ST2619 x13, ST421 x7, ST1231 x4, ST647 x1, ST13724 x1, ST13770 x1, ST13780 x1, ST416 x1, ST9241 x1, ST13765 x1, ST6168 x1, ST13707 x1, ST13769 x1, ST5357 x1
+    L042  267 isolates: ST73 x236, ST1618 x11, ST13118 x7, ST1735 x2, ST1278 x2, ST13723 x1, ST968 x1, ST5274 x1, ST104 x1, ST13746 x1, ST13747 x1, ST10320 x1, ST13764 x1, ST13774 x1
+    L043  81 isolates: ST12 x72, ST8578 x3, ST544 x2, ST2604 x1, ST- x1, ST13706 x1, ST961 x1
+    L046  145 isolates: ST127 x142, ST13737 x1, ST13778 x1, ST13700 x1
+    L047  11 isolates: ST2015 x9, ST2558 x2
+    L050  57 isolates: ST141 x30, ST998 x25, ST12622 x1, ST13738 x1
+    L061  22 isolates: ST681 x17, ST136 x3, ST3601 x2
+    L064  6 isolates: ST1162 x3, ST2474 x2, ST1257 x1
+    L069  5 isolates: ST919 x4, ST1333 x1
+    L074  17 isolates: ST121 x11, ST28 x2, ST5381 x1, ST5445 x1, ST13710 x1, ST3303 x1
+    L089  15 isolates: ST635 x6, ST2531 x5, ST536 x3, ST10694 x1
+    L090  7 isolates: ST2606 x5, ST399 x2
+    L091  47 isolates: ST399 x42, ST10066 x3, ST- x1, ST8378 x1
+    L100  44 isolates: ST607 x41, ST10148 x1, ST10622 x1, ST10511 x1
+    L106  6 isolates: ST1818 x3, ST4512 x1, ST- x1, ST16882 x1
+    L107  63 isolates: ST1434 x59, ST8608 x2, ST10061 x1, ST8601 x1
+    L109  22 isolates: ST409 x11, ST1316 x10, ST13748 x1
+    L112  6 isolates: ST216 x4, ST8194 x2
+    L114  22 isolates: ST46 x18, ST1421 x2, ST10060 x1, ST8777 x1
+    L120  13 isolates: ST2325 x12, ST8220 x1
+    L122  10 isolates: ST1139 x4, ST46 x2, ST609 x1, ST5784 x1, ST12869 x1, ST1711 x1
+    L125  15 isolates: ST398 x14, ST10764 x1
+    L139  6 isolates: ST361 x4, ST1294 x2
+    L140  32 isolates: ST540 x29, ST4093 x1, ST731 x1, ST10048 x1
+    L143  5 isolates: ST2967 x4, ST- x1
+    L149  12 isolates: ST301 x10, ST4590 x1, ST10051 x1
+    L152  12 isolates: ST382 x5, ST165 x4, ST189 x3
+    L161  20 isolates: ST617 x11, ST4981 x5, ST1488 x2, ST1284 x1, ST- x1
+    L165  12 isolates: ST218 x7, ST6622 x2, ST8616 x1, ST8585 x1, ST10627 x1
+    L167  5 isolates: ST1303 x4, ST1785 x1
+    L168  4 isolates: ST746 x3, ST2496 x1
+    L176  5 isolates: ST1695 x2, ST- x1, ST10054 x1, ST215 x1
+    L178  4 isolates: ST695 x2, ST8361 x1, ST- x1
+    L180  12 isolates: ST542 x10, ST9528 x1, ST6780 x1
+    L181  9 isolates: ST1433 x8, ST5708 x1
+    L184  8 isolates: ST206 x3, ST1244 x2, ST9598 x1, ST11356 x1, ST77 x1
+    L191  61 isolates: ST4253 x41, ST10 x14, ST16872 x3, ST16903 x1, ST- x1, ST16884 x1
+    L192  43 isolates: ST10 x39, ST12185 x3, ST16873 x1
+    L194  14 isolates: ST378 x8, ST34 x5, ST5330 x1
+    L207  72 isolates: ST10 x64, ST- x3, ST1137 x2, ST1970 x2, ST11375 x1
+    L208  4 isolates: ST10 x2, ST6617 x2
+    L209  23 isolates: ST167 x21, ST6690 x1, ST4238 x1
+    L211  230 isolates: ST10 x138, ST744 x28, ST34 x16, ST1141 x9, ST227 x5, ST5353 x4, ST43 x3, ST1288 x3, ST1291 x2, ST167 x2, ST16934 x2, ST5339 x1, ST5543 x1, ST8600 x1, ST8596 x1, ST8595 x1, ST1260 x1, ST975 x1, ST10626 x1, ST10628 x1, ST209 x1, ST10049 x1, ST10059 x1, ST4741 x1, ST13638 x1, ST13634 x1, ST13630 x1, ST13632 x1, ST16868 x1
+    L215  10 isolates: ST10 x6, ST2500 x2, ST3006 x1, ST13631 x1
+    L216  50 isolates: ST10 x30, ST752 x18, ST209 x1, ST3476 x1
+    L218  17 isolates: ST10 x9, ST43 x6, ST10080 x1, ST9578 x1
+    L224  5 isolates: ST10 x3, ST- x1, ST7611 x1
+    L225  14 isolates: ST10 x11, ST2065 x1, ST7949 x1, ST685 x1
+    L228  26 isolates: ST10 x22, ST6078 x1, ST215 x1, ST6927 x1, ST16896 x1
+    L229  19 isolates: ST10 x17, ST8594 x1, ST7331 x1
+    L230  57 isolates: ST10 x26, ST1286 x19, ST2207 x3, ST3476 x2, ST8609 x2, ST9866 x1, ST5442 x1, ST4096 x1, ST- x1, ST13495 x1
+    L231  4 isolates: ST450 x3, ST4358 x1
+    L236  9 isolates: ST772 x8, ST48 x1
+    L237  25 isolates: ST48 x18, ST1968 x2, ST10526 x1, ST8302 x1, ST10435 x1, ST6256 x1, ST- x1
+    L245  45 isolates: ST93 x34, ST2253 x5, ST- x2, ST6853 x1, ST6061 x1, ST1838 x1, ST3764 x1
+    L248  4 isolates: ST93 x2, ST8768 x2
+    L249  8 isolates: ST1594 x7, ST10007 x1
+    L258  20 isolates: ST1684 x13, ST2705 x5, ST9311 x1, ST- x1
+    L261  6 isolates: ST665 x5, ST- x1
+    L279  103 isolates: ST23 x65, ST410 x27, ST369 x3, ST1809 x1, ST9862 x1, ST9305 x1, ST9307 x1, ST6257 x1, ST- x1, ST6332 x1, ST1615 x1
+    L281  96 isolates: ST88 x79, ST90 x5, ST8431 x2, ST9306 x1, ST974 x1, ST10625 x1, ST6255 x1, ST367 x1, ST5440 x1, ST6914 x1, ST13633 x1, ST13639 x1, ST- x1
+    L286  6 isolates: ST25 x5, ST5887 x1
+    L289  4 isolates: ST4550 x3, ST5480 x1
+    L290  41 isolates: ST29 x15, ST21 x11, ST16 x5, ST5426 x2, ST5251 x2, ST765 x2, ST5234 x1, ST5406 x1, ST1792 x1, ST723 x1
+    L291  5 isolates: ST13 x4, ST10057 x1
+    L300  5 isolates: ST939 x3, ST7210 x1, ST10389 x1
+    L302  10 isolates: ST224 x9, ST2006 x1
+    L307  33 isolates: ST1844 x26, ST1656 x2, ST1084 x2, ST16918 x1, ST- x1, ST12778 x1
+    L311  17 isolates: ST1081 x5, ST2073 x3, ST1642 x3, ST2766 x1, ST8597 x1, ST2526 x1, ST13776 x1, ST533 x1, ST10939 x1
+    L313  17 isolates: ST1304 x8, ST1148 x4, ST7324 x1, ST- x1, ST8755 x1, ST4481 x1, ST16880 x1
+    L314  4 isolates: ST9310 x2, ST2772 x2
+    L319  80 isolates: ST641 x28, ST86 x16, ST453 x15, ST877 x6, ST3322 x4, ST8027 x2, ST8598 x2, ST5949 x1, ST10632 x1, ST3321 x1, ST11536 x1, ST3858 x1, ST- x1, ST10098 x1
+    L323  4 isolates: ST1308 x2, ST2329 x2
+    L325  14 isolates: ST5378 x7, ST5474 x6, ST9308 x1
+    L327  11 isolates: ST1252 x7, ST8602 x3, ST7906 x1
+    L332  7 isolates: ST1147 x6, ST10209 x1
+    L333  35 isolates: ST17 x25, ST1967 x5, ST20 x3, ST3 x2
+    L335  8 isolates: ST392 x7, ST10045 x1
+    L337  4 isolates: ST1071 x2, ST1001 x1, ST2425 x1
+    L342  12 isolates: ST40 x10, ST200 x2
+    L343  5 isolates: ST1101 x3, ST1592 x1, ST7 x1
+    L344  61 isolates: ST328 x31, ST278 x20, ST642 x3, ST336 x2, ST- x2, ST5618 x1, ST5976 x1, ST794 x1
+    L350  5 isolates: ST9956 x3, ST4580 x1, ST2628 x1
+    L351  5 isolates: ST1582 x3, ST8589 x1, ST1726 x1
+    L354  28 isolates: ST56 x16, ST223 x7, ST8613 x2, ST1432 x2, ST6254 x1
+    L356  336 isolates: ST58 x173, ST155 x113, ST616 x15, ST949 x4, ST2025 x3, ST4162 x3, ST1049 x3, ST4138 x3, ST767 x3, ST1126 x2, ST3714 x1, ST8587 x1, ST683 x1, ST971 x1, ST10159 x1, ST10630 x1, ST10629 x1, ST10434 x1, ST8362 x1, ST9651 x1, ST6496 x1, ST12773 x1, ST12815 x1, ST2170 x1
+    L361  22 isolates: ST1079 x19, ST2502 x1, ST10044 x1, ST- x1
+    L368  16 isolates: ST351 x7, ST1463 x6, ST8586 x1, ST10047 x1, ST10770 x1
+    L369  19 isolates: ST2040 x12, ST8576 x2, ST191 x2, ST5064 x1, ST8612 x1, ST11369 x1
+    L371  4 isolates: ST679 x2, ST- x1, ST13509 x1
+    L372  34 isolates: ST517 x27, ST5241 x6, ST5485 x1
+    L373  167 isolates: ST3580 x73, ST162 x57, ST1431 x8, ST201 x7, ST2179 x3, ST3594 x3, ST9584 x3, ST4360 x2, ST- x2, ST5073 x1, ST1128 x1, ST9934 x1, ST8271 x1, ST10623 x1, ST10062 x1, ST8363 x1, ST12330 x1, ST2852 x1
+    L379  6 isolates: ST129 x2, ST5508 x1, ST1326 x1, ST- x1, ST180 x1
+    L382  33 isolates: ST1611 x21, ST1125 x4, ST99 x4, ST6401 x1, ST205 x1, ST5296 x1, ST10050 x1
+    L384  7 isolates: ST124 x5, ST5552 x1, ST12427 x1
+    L385  5 isolates: ST3234 x4, ST8610 x1
+    L386  35 isolates: ST345 x25, ST1679 x4, ST7957 x2, ST6189 x2, ST10519 x2
+    L387  9 isolates: ST847 x7, ST8428 x2
+    L389  5 isolates: ST187 x4, ST10314 x1
+    L391  123 isolates: ST101 x114, ST359 x2, ST5229 x2, ST8604 x1, ST10638 x1, ST10055 x1, ST13636 x1, ST- x1
+    L393  45 isolates: ST906 x24, ST164 x21
+    L394  37 isolates: ST602 x35, ST5424 x2
+    L395  5 isolates: ST9936 x2, ST7815 x1, ST13640 x1, ST446 x1
+    L397  29 isolates: ST156 x24, ST348 x4, ST13637 x1
+    L400  16 isolates: ST442 x10, ST1992 x3, ST- x1, ST677 x1, ST4493 x1
+    L401  16 isolates: ST1665 x8, ST1146 x4, ST937 x3, ST10052 x1
+    L404  16 isolates: ST2144 x7, ST2520 x2, ST2178 x2, ST5614 x2, ST6178 x1, ST9002 x1, ST10191 x1
+    L405  19 isolates: ST212 x17, ST6046 x1, ST- x1
+    L406  31 isolates: ST196 x9, ST1727 x7, ST2521 x4, ST2387 x2, ST8211 x2, ST2008 x1, ST1704 x1, ST8324 x1, ST- x1, ST11378 x1, ST4173 x1, ST1423 x1
+    L409  21 isolates: ST2175 x15, ST3090 x3, ST8579 x1, ST4293 x1, ST2280 x1
+    L413  5 isolates: ST2973 x2, ST11184 x1, ST11927 x1, ST10547 x1
+    L416  9 isolates: ST6015 x2, ST67 x2, ST1662 x2, ST2702 x1, ST11439 x1, ST13777 x1
+    L419  13 isolates: ST2005 x3, ST1737 x1, ST8620 x1, ST6559 x1, ST4682 x1, ST2160 x1, ST942 x1, ST3076 x1, ST4623 x1, ST6211 x1, ST7593 x1
+    L421  26 isolates: ST297 x21, ST5765 x3, ST- x1, ST4392 x1
+    L425  19 isolates: ST154 x18, ST8421 x1
+    L427  8 isolates: ST448 x6, ST10046 x1, ST2083 x1
+    L428  15 isolates: ST295 x14, ST10058 x1
+    L430  8 isolates: ST3519 x5, ST1121 x1, ST1510 x1, ST13635 x1
+    L433  5 isolates: ST6032 x4, ST5998 x1
+    L438  16 isolates: ST401 x15, ST10527 x1
+    L445  8 isolates: ST302 x7, ST799 x1
+    L446  17 isolates: ST1034 x13, ST32 x4
+    L447  736 isolates: ST11 x716, ST5516 x7, ST335 x4, ST5560 x3, ST5488 x1, ST- x1, ST7654 x1, ST7600 x1, ST14373 x1, ST13130 x1
+    L448  5 isolates: ST5731 x3, ST3018 x2
+    L450  9 isolates: ST1140 x7, ST1944 x2
+    L451  15 isolates: ST350 x12, ST1551 x2, ST10637 x1
+    L454  37 isolates: ST57 x33, ST1640 x1, ST- x1, ST5794 x1, ST1775 x1
+    L462  9 isolates: ST2792 x3, ST8590 x2, ST5281 x1, ST11216 x1, ST11613 x1, ST6745 x1
+    L464  7 isolates: ST1011 x5, ST3776 x2
+    L466  8 isolates: ST2485 x7, ST1011 x1
+    L490  17 isolates: ST62 x16, ST- x1
+    L491  13 isolates: ST59 x10, ST13750 x2, ST2617 x1
+    L492  6 isolates: ST1485 x5, ST6875 x1
+    L493  42 isolates: ST648 x38, ST12736 x2, ST8881 x1, ST13455 x1
+    L506  18 isolates: ST457 x17, ST15749 x1
+    L508  92 isolates: ST1914 x90, ST16869 x1, ST16885 x1
+    L511  34 isolates: ST349 x33, ST11144 x1
+    L518  11 isolates: ST394 x9, ST2076 x1, ST11895 x1
+    L521  233 isolates: ST69 x214, ST106 x8, ST7401 x3, ST13705 x2, ST10065 x1, ST5821 x1, ST13767 x1, ST13763 x1, ST13772 x1, ST16887 x1
+    L523  12 isolates: ST720 x8, ST1955 x2, ST7063 x1, ST1884 x1
+    L527  28 isolates: ST501 x25, ST- x2, ST16876 x1
+    L539  10 isolates: ST5897 x4, ST5451 x3, ST8582 x2, ST2964 x1
+    L543  5 isolates: ST132 x4, ST5748 x1
+    L544  6 isolates: ST11024 x2, ST9066 x1, ST2200 x1, ST5748 x1, ST4118 x1
+    L549  4 isolates: ST5135 x3, ST1883 x1
+    L550  7 isolates: ST5853 x5, ST8573 x1, ST16875 x1
+    L554  90 isolates: ST4243 x89, ST- x1
+    L562  31 isolates: ST405 x30, ST6802 x1
+    L563  121 isolates: ST115 x91, ST2309 x16, ST7284 x7, ST- x4, ST16941 x1, ST16890 x1, ST16886 x1
+    L564  49 isolates: ST38 x43, ST- x3, ST7283 x2, ST8593 x1
+    L567  106 isolates: ST38 x95, ST1177 x3, ST3268 x3, ST- x3, ST10624 x1, ST3052 x1
+
+  Across the 209 lineages that merge sequence types, one ST accounts for
+  a median 67% of the lineage's isolates (quartiles 50% to 83%). The
+  shape is a dominant sequence type with a tail of rare ones rather than
+  several large STs fused together, which is consistent with coarsening
+  but is not on its own evidence that any particular merge is a
+  recognised clonal complex.
+
+  Checking each merge against the named clonal complexes of the E. coli
+  literature is a manual step and has not been performed for this
+  population. No such correspondence is claimed here.
+
+  The dominant sequence types are ST11 x716, ST131 x537, ST10 x429, ST73 x236, ST69 x229
+  -- compare the globally dominant AMR-associated E. coli lineages,
+  which is what a cohort drawn from AMR surveillance databases should
+  contain. Had the Pasteur scheme been used instead, these would have
+  appeared as ST43, ST628 and ST2 and none of this check would have been
+  possible; see the scheme note in scripts/wsl/12_setup_lineage.sh.
+
+C5  CONFOUNDING WITH SOURCE DATABASE AND PHENOTYPE
+------------------------------------------------------------------------
+  AMI(lineage, source_database) : 0.1940
+  AMI(lineage, phenotype)       : 0.0389
+
+  Both are far below the 0.8699 agreement with sequence type that the
+  lineages were selected to maximise: source is 22% of it and phenotype
+  4%. On the full population a lineage-aware split therefore acts only
+  weakly as a source split, which is the outcome the roadmap asks to
+  have measured rather than assumed. Weakly is not never: source
+  structure is the larger of the two and is not zero, so a lineage-held-
+  out evaluation still carries some source separation with it.
+
+  Across all 180 settings in the sweep -- three linkages and
+  60 thresholds -- AMI(lineage, phenotype) never
+  exceeds 0.0499 (worst: complete linkage at 0.0035).
+  AMI(lineage, source_database) never exceeds 0.2581.
+  So the weak association is a property of the data, not of the cutoff
+  chosen, and no setting in the sweep would have produced lineages
+  strongly tied to the phenotype.
+
+  This does NOT mean the cohort is unconfounded. Source and phenotype
+  are severely associated in the full cohort -- NCBI_antibiogram;NDARO;
+  PATRIC is 81 resistant against 7 susceptible, while that set plus
+  CABBAGE_PubMed_data is 1 against 39. What C5 measures is whether
+  LINEAGE adds to that confounding, and here it does not. The
+  source-phenotype association itself remains a threat to be handled in
+  M7; 8,144 isolates is enough to characterise it there.
+
+  Resistance prevalence per lineage, clusters of 3 or more
+  (Wilson 95% intervals, because a bare proportion from a handful of
+   isolates would mislead):
+    lineage     n   R  prevalence             95% CI
+    L473        3   3     100.0%       [0.44, 1.00]
+    L467        6   6     100.0%       [0.61, 1.00]
+    L124        3   3     100.0%       [0.44, 1.00]
+    L460        3   3     100.0%       [0.44, 1.00]
+    L453        4   4     100.0%       [0.51, 1.00]
+    L439        3   3     100.0%       [0.44, 1.00]
+    L370        4   4     100.0%       [0.51, 1.00]
+    L367        7   7     100.0%       [0.65, 1.00]
+    L352        3   3     100.0%       [0.44, 1.00]
+    L328        3   3     100.0%       [0.44, 1.00]
+    L236        9   9     100.0%       [0.70, 1.00]
+    L318        3   3     100.0%       [0.44, 1.00]
+    L297        5   5     100.0%       [0.57, 1.00]
+    L293        5   5     100.0%       [0.57, 1.00]
+    L208        4   4     100.0%       [0.51, 1.00]
+    L162       17  17     100.0%       [0.82, 1.00]
+    L202        5   5     100.0%       [0.57, 1.00]
+    L203        3   3     100.0%       [0.44, 1.00]
+    L129        4   4     100.0%       [0.51, 1.00]
+    L084        5   5     100.0%       [0.57, 1.00]
+    L146        6   6     100.0%       [0.61, 1.00]
+    L174       15  14      93.3%       [0.70, 0.99]
+    L120       13  12      92.3%       [0.67, 0.99]
+    L539       10   9      90.0%       [0.60, 0.98]
+    L225       14  12      85.7%       [0.60, 0.96]
+    L161       20  17      85.0%       [0.64, 0.95]
+    L492        6   5      83.3%       [0.44, 0.97]
+    L152       12  10      83.3%       [0.55, 0.95]
+    L149       12  10      83.3%       [0.55, 0.95]
+    L209       23  19      82.6%       [0.63, 0.93]
+    L395        5   4      80.0%       [0.38, 0.96]
+    L555        5   4      80.0%       [0.38, 0.96]
+    L548        5   4      80.0%       [0.38, 0.96]
+    L002       10   8      80.0%       [0.49, 0.94]
+    L196        9   7      77.8%       [0.45, 0.94]
+    L495        8   6      75.0%       [0.41, 0.93]
+    L486        4   3      75.0%       [0.30, 0.95]
+    L465        4   3      75.0%       [0.30, 0.95]
+    L381        4   3      75.0%       [0.30, 0.95]
+    L427        8   6      75.0%       [0.41, 0.93]
+    L231        4   3      75.0%       [0.30, 0.95]
+    L235        4   3      75.0%       [0.30, 0.95]
+    L258       20  15      75.0%       [0.53, 0.89]
+    L184        8   6      75.0%       [0.41, 0.93]
+    L178        4   3      75.0%       [0.30, 0.95]
+    L180       12   9      75.0%       [0.47, 0.91]
+    L279      103  77      74.8%       [0.66, 0.82]
+    L384        7   5      71.4%       [0.36, 0.92]
+    L464        7   5      71.4%       [0.36, 0.92]
+    L562       31  22      71.0%       [0.53, 0.84]
+    L391      123  87      70.7%       [0.62, 0.78]
+    L302       10   7      70.0%       [0.40, 0.89]
+    L027       56  39      69.6%       [0.57, 0.80]
+    L497        3   2      66.7%       [0.21, 0.94]
+    L022       12   8      66.7%       [0.39, 0.86]
+    L150        3   2      66.7%       [0.21, 0.94]
+    L130        3   2      66.7%       [0.21, 0.94]
+    L210        3   2      66.7%       [0.21, 0.94]
+    L181        9   6      66.7%       [0.35, 0.88]
+    L204        3   2      66.7%       [0.21, 0.94]
+    L063        3   2      66.7%       [0.21, 0.94]
+    L173        3   2      66.7%       [0.21, 0.94]
+    L267        3   2      66.7%       [0.21, 0.94]
+    L214        3   2      66.7%       [0.21, 0.94]
+    L452        3   2      66.7%       [0.21, 0.94]
+    L462        9   6      66.7%       [0.35, 0.88]
+    L348        6   4      66.7%       [0.30, 0.90]
+    L399        3   2      66.7%       [0.21, 0.94]
+    L298        9   6      66.7%       [0.35, 0.88]
+    L008        3   2      66.7%       [0.21, 0.94]
+    L358        3   2      66.7%       [0.21, 0.94]
+    L140       32  21      65.6%       [0.48, 0.80]
+    L211      230 149      64.8%       [0.58, 0.71]
+    L245       45  29      64.4%       [0.50, 0.77]
+    L373      167 107      64.1%       [0.57, 0.71]
+    L558       11   7      63.6%       [0.35, 0.85]
+    L229       19  12      63.2%       [0.41, 0.81]
+    L334        8   5      62.5%       [0.31, 0.86]
+    L466        8   5      62.5%       [0.31, 0.86]
+    L445        8   5      62.5%       [0.31, 0.86]
+    L356      336 209      62.2%       [0.57, 0.67]
+    L177        5   3      60.0%       [0.23, 0.88]
+    L224        5   3      60.0%       [0.23, 0.88]
+    L215       10   6      60.0%       [0.31, 0.83]
+    L451       15   9      60.0%       [0.36, 0.80]
+    L557        5   3      60.0%       [0.23, 0.88]
+    L351        5   3      60.0%       [0.23, 0.88]
+    L385        5   3      60.0%       [0.23, 0.88]
+    L386       35  21      60.0%       [0.44, 0.74]
+    L017        5   3      60.0%       [0.23, 0.88]
+    L125       15   9      60.0%       [0.36, 0.80]
+    L543        5   3      60.0%       [0.23, 0.88]
+    L493       42  25      59.5%       [0.44, 0.73]
+    L114       22  13      59.1%       [0.39, 0.77]
+    L361       22  13      59.1%       [0.39, 0.77]
+    L319       80  47      58.8%       [0.48, 0.69]
+    L165       12   7      58.3%       [0.32, 0.81]
+    L025       12   7      58.3%       [0.32, 0.81]
+    L369       19  11      57.9%       [0.36, 0.77]
+    L307       33  19      57.6%       [0.41, 0.73]
+    L060        7   4      57.1%       [0.25, 0.84]
+    L194       14   8      57.1%       [0.33, 0.79]
+    L401       16   9      56.2%       [0.33, 0.77]
+    L216       50  28      56.0%       [0.42, 0.69]
+    L237       25  14      56.0%       [0.37, 0.73]
+    L207       72  40      55.6%       [0.44, 0.66]
+    L564       49  27      55.1%       [0.41, 0.68]
+    L230       57  31      54.4%       [0.42, 0.67]
+    L428       15   8      53.3%       [0.30, 0.75]
+    L074       17   9      52.9%       [0.31, 0.74]
+    L218       17   9      52.9%       [0.31, 0.74]
+    L397       29  15      51.7%       [0.34, 0.69]
+    L011      559 282      50.4%       [0.46, 0.55]
+    L404       16   8      50.0%       [0.28, 0.72]
+    L372       34  17      50.0%       [0.34, 0.66]
+    L376        8   4      50.0%       [0.22, 0.78]
+    L228       26  13      50.0%       [0.32, 0.68]
+    L073        4   2      50.0%       [0.15, 0.85]
+    L168        4   2      50.0%       [0.15, 0.85]
+    L122       10   5      50.0%       [0.24, 0.76]
+    L560        4   2      50.0%       [0.15, 0.85]
+    L139        6   3      50.0%       [0.19, 0.81]
+    L249        8   4      50.0%       [0.22, 0.78]
+    L105        4   2      50.0%       [0.15, 0.85]
+    L096        4   2      50.0%       [0.15, 0.85]
+    L257        4   2      50.0%       [0.15, 0.85]
+    L392        4   2      50.0%       [0.15, 0.85]
+    L026        4   2      50.0%       [0.15, 0.85]
+    L371        4   2      50.0%       [0.15, 0.85]
+    L281       96  47      49.0%       [0.39, 0.59]
+    L009      231 110      47.6%       [0.41, 0.54]
+    L405       19   9      47.4%       [0.27, 0.68]
+    L567      106  50      47.2%       [0.38, 0.57]
+    L521      233 109      46.8%       [0.40, 0.53]
+    L508       92  43      46.7%       [0.37, 0.57]
+    L013       15   7      46.7%       [0.25, 0.70]
+    L019       15   7      46.7%       [0.25, 0.70]
+    L421       26  12      46.2%       [0.29, 0.65]
+    L454       37  17      45.9%       [0.31, 0.62]
+    L394       37  17      45.9%       [0.31, 0.62]
+    L254        9   4      44.4%       [0.19, 0.73]
+    L450        9   4      44.4%       [0.19, 0.73]
+    L301       16   7      43.8%       [0.23, 0.67]
+    L559       14   6      42.9%       [0.21, 0.67]
+    L344       61  26      42.6%       [0.31, 0.55]
+    L425       19   8      42.1%       [0.23, 0.64]
+    L342       12   5      41.7%       [0.19, 0.68]
+    L024      200  83      41.5%       [0.35, 0.48]
+    L313       17   7      41.2%       [0.22, 0.64]
+    L511       34  14      41.2%       [0.26, 0.58]
+    L167        5   2      40.0%       [0.12, 0.77]
+    L448        5   2      40.0%       [0.12, 0.77]
+    L343        5   2      40.0%       [0.12, 0.77]
+    L291        5   2      40.0%       [0.12, 0.77]
+    L350        5   2      40.0%       [0.12, 0.77]
+    L077        5   2      40.0%       [0.12, 0.77]
+    L433        5   2      40.0%       [0.12, 0.77]
+    L528        5   2      40.0%       [0.12, 0.77]
+    L015      107  42      39.3%       [0.31, 0.49]
+    L429        8   3      37.5%       [0.14, 0.69]
+    L290       41  15      36.6%       [0.24, 0.52]
+    L061       22   8      36.4%       [0.20, 0.57]
+    L518       11   4      36.4%       [0.15, 0.65]
+    L527       28  10      35.7%       [0.21, 0.54]
+    L354       28  10      35.7%       [0.21, 0.54]
+    L043       81  28      34.6%       [0.25, 0.45]
+    L551        6   2      33.3%       [0.10, 0.70]
+    L083        3   1      33.3%       [0.06, 0.79]
+    L049        3   1      33.3%       [0.06, 0.79]
+    L387        9   3      33.3%       [0.12, 0.65]
+    L265        3   1      33.3%       [0.06, 0.79]
+    L157        3   1      33.3%       [0.06, 0.79]
+    L123        3   1      33.3%       [0.06, 0.79]
+    L499        3   1      33.3%       [0.06, 0.79]
+    L261        6   2      33.3%       [0.10, 0.70]
+    L118        3   1      33.3%       [0.06, 0.79]
+    L106        6   2      33.3%       [0.10, 0.70]
+    L064        6   2      33.3%       [0.10, 0.70]
+    L362        3   1      33.3%       [0.06, 0.79]
+    L403        3   1      33.3%       [0.06, 0.79]
+    L524        3   1      33.3%       [0.06, 0.79]
+    L506       18   6      33.3%       [0.16, 0.56]
+    L201       15   5      33.3%       [0.15, 0.58]
+    L068        3   1      33.3%       [0.06, 0.79]
+    L076        3   1      33.3%       [0.06, 0.79]
+    L278        6   2      33.3%       [0.10, 0.70]
+    L409       21   7      33.3%       [0.17, 0.55]
+    L388        3   1      33.3%       [0.06, 0.79]
+    L368       16   5      31.2%       [0.14, 0.56]
+    L191       61  19      31.1%       [0.21, 0.44]
+    L520       13   4      30.8%       [0.13, 0.58]
+    L192       43  13      30.2%       [0.19, 0.45]
+    L065       17   5      29.4%       [0.13, 0.53]
+    L311       17   5      29.4%       [0.13, 0.53]
+    L563      121  35      28.9%       [0.22, 0.38]
+    L393       45  13      28.9%       [0.18, 0.43]
+    L014       14   4      28.6%       [0.12, 0.55]
+    L159        7   2      28.6%       [0.08, 0.64]
+    L382       33   9      27.3%       [0.15, 0.44]
+    L430        8   2      25.0%       [0.07, 0.59]
+    L335        8   2      25.0%       [0.07, 0.59]
+    L504        8   2      25.0%       [0.07, 0.59]
+    L268        8   2      25.0%       [0.07, 0.59]
+    L500        4   1      25.0%       [0.05, 0.70]
+    L505        4   1      25.0%       [0.05, 0.70]
+    L144        4   1      25.0%       [0.05, 0.70]
+    L046      145  36      24.8%       [0.19, 0.32]
+    L001       55  13      23.6%       [0.14, 0.36]
+    L419       13   3      23.1%       [0.08, 0.50]
+    L437        9   2      22.2%       [0.06, 0.55]
+    L016        5   1      20.0%       [0.04, 0.62]
+    L069        5   1      20.0%       [0.04, 0.62]
+    L389        5   1      20.0%       [0.04, 0.62]
+    L413        5   1      20.0%       [0.04, 0.62]
+    L042      267  51      19.1%       [0.15, 0.24]
+    L066       16   3      18.8%       [0.07, 0.43]
+    L490       17   3      17.6%       [0.06, 0.41]
+    L446       17   3      17.6%       [0.06, 0.41]
+    L032       29   5      17.2%       [0.08, 0.35]
+    L554       90  15      16.7%       [0.10, 0.26]
+    L523       12   2      16.7%       [0.05, 0.45]
+    L322        6   1      16.7%       [0.03, 0.56]
+    L113        6   1      16.7%       [0.03, 0.56]
+    L447      736 120      16.3%       [0.14, 0.19]
+    L050       57   9      15.8%       [0.09, 0.27]
+    L509        7   1      14.3%       [0.03, 0.51]
+    L332        7   1      14.3%       [0.03, 0.51]
+    L406       31   4      12.9%       [0.05, 0.29]
+    L512        8   1      12.5%       [0.02, 0.47]
+    L416        9   1      11.1%       [0.02, 0.43]
+    L054       10   1      10.0%       [0.02, 0.40]
+    L327       11   1       9.1%       [0.02, 0.38]
+    L047       11   1       9.1%       [0.02, 0.38]
+    L333       35   3       8.6%       [0.03, 0.22]
+    L491       13   1       7.7%       [0.01, 0.33]
+    L041      264  19       7.2%       [0.05, 0.11]
+    L325       14   1       7.1%       [0.01, 0.31]
+    L089       15   1       6.7%       [0.01, 0.30]
+    L091       47   3       6.4%       [0.02, 0.17]
+    L400       16   1       6.2%       [0.01, 0.28]
+    L048       17   1       5.9%       [0.01, 0.27]
+    L109       22   1       4.5%       [0.01, 0.22]
+    L035       56   2       3.6%       [0.01, 0.12]
+    L107       63   1       1.6%       [0.00, 0.08]
+    L092        7   0       0.0%       [0.00, 0.35]
+    L221        3   0       0.0%       [0.00, 0.56]
+    L018        7   0       0.0%       [0.00, 0.35]
+    L020        3   0       0.0%       [0.00, 0.56]
+    L012       12   0       0.0%       [0.00, 0.24]
+    L006        5   0       0.0%       [0.00, 0.43]
+    L143        5   0       0.0%       [0.00, 0.43]
+    L200        4   0       0.0%       [0.00, 0.49]
+    L058        3   0       0.0%       [0.00, 0.56]
+    L103       10   0       0.0%       [0.00, 0.28]
+    L176        5   0       0.0%       [0.00, 0.43]
+    L119        4   0       0.0%       [0.00, 0.49]
+    L112        6   0       0.0%       [0.00, 0.39]
+    L100       44   0       0.0%       [0.00, 0.08]
+    L053       25   0       0.0%       [0.00, 0.13]
+    L131        3   0       0.0%       [0.00, 0.56]
+    L158        3   0       0.0%       [0.00, 0.56]
+    L090        7   0       0.0%       [0.00, 0.35]
+    L273        3   0       0.0%       [0.00, 0.56]
+    L248        4   0       0.0%       [0.00, 0.49]
+    L072        4   0       0.0%       [0.00, 0.49]
+    L415        3   0       0.0%       [0.00, 0.56]
+    L289        4   0       0.0%       [0.00, 0.49]
+    L379        6   0       0.0%       [0.00, 0.39]
+    L380        4   0       0.0%       [0.00, 0.49]
+    L300        5   0       0.0%       [0.00, 0.43]
+    L323        4   0       0.0%       [0.00, 0.49]
+    L321        5   0       0.0%       [0.00, 0.43]
+    L314        4   0       0.0%       [0.00, 0.49]
+    L340        3   0       0.0%       [0.00, 0.56]
+    L337        4   0       0.0%       [0.00, 0.49]
+    L331        4   0       0.0%       [0.00, 0.49]
+    L286        6   0       0.0%       [0.00, 0.39]
+    L287       12   0       0.0%       [0.00, 0.24]
+    L031        5   0       0.0%       [0.00, 0.43]
+    L030       39   0       0.0%       [0.00, 0.09]
+    L023        3   0       0.0%       [0.00, 0.56]
+    L440        8   0       0.0%       [0.00, 0.32]
+    L418        3   0       0.0%       [0.00, 0.56]
+    L436       11   0       0.0%       [0.00, 0.26]
+    L438       16   0       0.0%       [0.00, 0.19]
+    L544        6   0       0.0%       [0.00, 0.39]
+    L086        4   0       0.0%       [0.00, 0.49]
+    L081        4   0       0.0%       [0.00, 0.49]
+    L549        4   0       0.0%       [0.00, 0.49]
+    L550        7   0       0.0%       [0.00, 0.35]
+    L541        3   0       0.0%       [0.00, 0.56]
+    L457        5   0       0.0%       [0.00, 0.43]
+    L458        3   0       0.0%       [0.00, 0.56]
+    L565        5   0       0.0%       [0.00, 0.43]
+
+C6  ROBUSTNESS TO ASSEMBLY FRAGMENTATION
+------------------------------------------------------------------------
+  Contig counts range 1 to 499, median 153.
+  Median contigs: 132 for singletons, 153 for clustered isolates.
+  Most-fragmented quartile as singletons: odds ratio 0.84, Fisher p = 0.358
+
+  No significant association, so there is no evidence that clustering
+  is tracking assembly quality rather than ancestry. But the odds ratio
+  of 0.84 points the way the concern predicted, and 8,144 isolates
+  cannot rule out an effect of this size. Treating this as settled would
+  be wrong: it is 'not demonstrated', not 'absent'.
+
+  Two things make the concern smaller than it looked. MLST typed 8,082 of
+  8,144 genomes under the Achtman scheme, so even the fragmented
+  assemblies carry intact housekeeping loci. And k-mer loss at contig
+  boundaries is about 20 bases per boundary: at the median of 153
+  contigs that is roughly 3 kb of a 5 Mb genome, under 0.1%.
+
+  Re-test on the full cohort, where the fragmentation range is wider
+  and the test has power.
+
+METHOD SELECTED, AND WHY
+------------------------------------------------------------------------
+  average linkage on mash distance at 0.007500.
+
+  1. C1 removed the reason to prefer PopPUNK. The case for its core/
+     accessory decomposition was that whole-genome distance might encode
+     plasmid-borne resistance. Measured, it does not.
+  2. PopPUNK was not run at this scale, so no comparison is made here.
+     The pilot comparison that rejected it is in the pilot audit.
+  3. The mash route is deterministic with no stochastic fitting step,
+     while PopPUNK needed two version constraints discovered by failure
+     before it would run at all. For a project whose point is
+     reproducibility, that difference counts.
+  4. It scales: sketching is linear and the full cohort is 8,170 genomes.
+
+  MLST is retained as the cross-check it was registered as, not as the
+  lineage definition. Seven loci gave 1064 types for 8,144 isolates,
+  which is also finer than a lineage, but as an independently derived
+  partition it is what
+  makes C4 a real test.
+
+  THE THRESHOLD IS NOT A UNIVERSAL CUTOFF. It was chosen as the best
+  MLST agreement among settings satisfying C2, and the full sweep across
+  three linkages and 60 thresholds is reported alongside. Agreement with
+  MLST rises monotonically as clustering gets finer -- 0.93 at 0.0070 -- so
+  maximising it alone would have degenerated into reproducing MLST. C2's
+  structural requirement is what prevented that, and it is load-bearing
+  rather than decorative.
+
+ISOLATE RECONCILIATION
+------------------------------------------------------------------------
+  Every isolate the cohort declares, and where each one went. A
+  population that quietly shrank is what makes a later comparison
+  meaningless, so the attrition is itemised rather than summarised.
+
+    cohort / manifest                      8172   isolates the cohort declares
+      less failed verification               -2   biosample or organism mismatch
+    verified cohort                        8170   the population to be clustered
+      assemblies downloaded                8172   FASTA on disk (counted over the manifest)
+      QC measured                          8170   appear in the QC table
+      less QC failures                      -26   qc_pass is false
+    QC passing                             8144   the population handed to clustering
+    clustered                              8144   rows in the lineage assignments
+      unassigned                              0   clustered but carrying no lineage
+
+    verification: 1 excluded as biosample_mismatch
+    verification: 1 excluded as organism_mismatch
+    2 of those 2 PASSED QC, so verification is the sole reason they are
+    excluded: without this filter they would have been sketched,
+    clustered and counted. The exclusion is a deliberate decision,
+    confirmed on review, on the grounds that an accession no longer
+    matching its recorded biosample or organism is not a cohort member
+    -- and an organism mismatch may not be E. coli, which in a mash
+    distance matrix does not merely add a row but can move a cluster
+    boundary.
+
+  Balances: verified plus unverified equals the manifest, QC-passing
+  over the verified cohort equals clustered, and no clustered isolate
+  lacks a lineage.
+
+C6 IN DEPTH: FRAGMENTATION, ITS WEIGHT AND ITS ROBUSTNESS
+------------------------------------------------------------------------
+  The registered C6 criterion is unchanged: top contig quartile
+  against singleton status, Fisher's exact test. The statistic and
+  p-value below are the same numbers the criterion has always
+  produced. What follows is the evidence around them, so their
+  weight can be judged instead of taken on trust.
+
+  ACQUISITION-LEVEL ENRICHMENT IS NOT THE EVALUATED POPULATION.
+  scripts/04_prepare_pilot.py reserved five of the pilot's hundred
+  slots for the MOST fragmented assemblies in the cohort and five for
+  the least, deliberately, to stress the QC gate. All five of the
+  most-fragmented reservations FAILED QC and were excluded before
+  clustering, so none of them appears in any C6 result. The pilot was
+  therefore enriched for fragmentation at ACQUISITION and de-enriched
+  at EVALUATION, and only the second population is what C6 measured.
+  Conflating the two would overstate the pilot's coverage of the
+  quality axis.
+
+  THE REGISTERED TEST, with its interval and sizes:
+    2x2 table           worst-quartile contigs: 43 singleton / 2009 clustered
+                        rest                  : 152 singleton / 5940 clustered
+    isolates            8,144
+    odds ratio          0.84
+    95% CI              [0.59, 1.18]
+    Fisher's exact p    0.3582
+
+  WHAT A NONSIGNIFICANT RESULT HERE DOES AND DOES NOT MEAN.
+  The interval runs from 0.59 to 1.18. It contains 1, so no association
+  is demonstrated. It also contains values far from 1: the furthest end
+  admits an association as strong as 1.7-fold in the protective
+  direction, equally consistent with these data. This result does NOT
+  support a claim that fragmentation is unassociated with singleton
+  status; it fails to resolve the question. C6 is recorded as not
+  demonstrated for that reason, and the distinction must travel with any
+  downstream use.
+
+  CONTIG-COUNT DISTRIBUTION, singletons against clustered:
+                       n       q1   median       q3      p90      max
+    singletons       195       92      132      198      305      497
+    clustered      7,949      109      153      209      287      499
+    Singletons are less fragmented at the median (132 against 153 contigs).
+    A difference in the same direction as the odds ratio is
+    consistent with a real effect the test cannot resolve; it is
+    not independent confirmation of one.
+
+  PHENOTYPE-STRATIFIED QC OUTCOMES over this manifest.
+  The question is whether the QC gate is itself phenotype-biased.
+    phenotype       measured   passed  failed  fail rate
+    resistant          3,291    3,274      17     0.52%
+    susceptible        4,881    4,872       9     0.18%
+
+    QC failure, resistant against susceptible:
+      odds ratio        2.81
+      95% CI            [1.25, 6.31]
+      Fisher's exact p  0.0145
+      isolates          8,172
+      The QC gate IS phenotype-biased at this size, which confounds the
+      evaluated population with the predicted outcome and must be
+      carried into every downstream claim.
+
+  SENSITIVITY TO THE QC EXCLUSION THRESHOLD.
+  The contig cut is tightened and the survivors re-clustered at
+  the SAME linkage and threshold, so only the population varies.
+   max contigs       n  clusters   singl      OR             95% CI        p
+           500   8,144       570   2.4%    0.84       [0.59, 1.18]    0.358  <- registered
+           450   8,105       567   2.4%    0.80       [0.57, 1.14]    0.239
+           400   7,974       561   2.4%    0.79       [0.56, 1.12]    0.204
+           350   7,775       549   2.4%    0.76       [0.53, 1.09]    0.146
+           300   7,439       536   2.4%    0.87       [0.61, 1.23]    0.488
+           250   6,887       514   2.6%    0.90       [0.63, 1.28]    0.599
+
+  Tightening only: the distance matrix holds qc-passing isolates alone,
+  because scripts/13 sketches the population resolve_population returns,
+  so relaxing past the registered 500 contigs would require re-sketching
+  genomes that were never sketched.
+  The odds ratio ranges 0.76 to 0.90 across
+  these populations. A conclusion that moves this much under a
+  change of exclusion cut is a conclusion about the tail of the
+  quality distribution, not a stable property of the method.
+
+  CONDITIONED ON POPULATION STRUCTURE.
+  A rare sequence type supplies singletons for reasons of ancestry
+  rather than assembly quality, so the unstratified association can
+  be structural. Mantel-Haenszel over sequence types, each ST a
+  stratum, implemented in lineage_io because statsmodels is not a
+  pinned dependency.
+    strata contributing   491 of 491
+    isolates in strata    7,510
+    untyped excluded      62
+    MH odds ratio         2.13
+    95% CI (RBG)          [1.05, 4.30]
+    MH test p             0.0430
+
+    Crude 0.84 against stratified 2.13. They sit on OPPOSITE SIDES OF 1,
+    so the two analyses disagree about the direction of the association
+    and not merely its size. Within sequence types the more fragmented
+    assemblies are MORE likely to be singletons; across the whole cohort
+    they appear less likely. A rare sequence type supplies singletons
+    whatever their assembly quality, and those isolates are not
+    especially fragmented, which is the kind of structure that produces
+    such a reversal.
+
+    THE REGISTERED VERDICT AND THIS ESTIMATE DISAGREE.
+    C6 is recorded as 'not demonstrated' because the registered test --
+    the crude 2x2 by Fisher's exact test -- returns p = 0.3582. The
+    stratified interval [1.05, 4.30] excludes 1. On the better-
+    controlled analysis there IS an association; on the registered one
+    there is no demonstrated association. Both are reported and neither
+    is suppressed.
+
+    The registered criterion is deliberately left as it stands. It was
+    specified in advance, and rewriting it after seeing which version
+    gives a significant answer is how a preregistration stops meaning
+    anything. The consequence is that C6's recorded verdict understates
+    the evidence for an association rather than overstating it, and the
+    verdict and this estimate should be read together.
+
+POPULATION COMPARABILITY: PILOT AGAINST FULL COHORT
+------------------------------------------------------------------------
+  The two populations differ in assembly quality by design, not by
+  accident. scripts/04_prepare_pilot.py reserves five slots for the
+  most fragmented assemblies and five for the least, to stress the QC
+  gate. The consequence for C6 is easy to state backwards, so it is
+  measured here.
+
+                                         full        pilot
+  isolates measured                     8,172          100
+  QC failures                              26            5
+  QC failure rate                        0.3%         5.0%
+  median contigs, QC-passing              153          142
+  p90 contigs, QC-passing                 287          251
+  max contigs, QC-passing                 499          380
+  resistant prevalence, passing         40.2%        44.2%
+
+  Reading this correctly. The pilot's higher QC failure rate comes
+  from the reserved most-fragmented slots -- but those assemblies
+  FAILED QC and never reached clustering. Among the isolates actually
+  clustered, the pilot is the narrower population. So the full-cohort
+  C6 is tested over a WIDER range of assembly quality than the
+  pilot's was, not a narrower one, and the pilot's C6 was the less
+  stringent test of the two despite the deliberate enrichment.
+
+  C6 ON EACH POPULATION, REPORTED SEPARATELY AND NOT POOLED.
+                                       full              pilot
+    isolates                          8,144                 95
+    odds ratio                         0.84               2.46
+    Fisher's exact p                 0.3582             0.1447
+    95% CI                     [0.59, 1.18]       [0.86, 7.04]
+    MH OR by ST                        2.13                n/a
+
+    These are two separate estimates on two populations that differ in
+    how they were assembled, not two samples of one population. They are
+    not pooled and no combined estimate is offered: pooling would
+    average away the comparability problem this section exists to
+    report. The registered criterion is evaluated on each population in
+    its own right.
+
+  QC agreement over the 100 isolates both runs measured:
+    same pass/fail verdict      100 of 100
+    same recorded fail reasons  5 of 5 that failed in either run
+  The measurement is reproducible across runs and manifests.
+
+PHENOTYPE AND TYPING DISTRIBUTIONS
+------------------------------------------------------------------------
+  Phenotype across the clustered population:
+    susceptible       4870    59.8%
+    resistant         3274    40.2%
+
+  MLST: 8,082 of 8,144 typed (99.2%), 1,063 distinct STs
+  Concordance with lineages: AMI 0.8699, ARI 0.8296
+    sequence types split across lineages : 50 of 1064
+    lineages merging several STs         : 209 of 570
+
+  Resistance prevalence by lineage size, which is where a confounded
+  partition would show itself:
+    band          isolates  resistant  prevalence
+    singletons         195         87      44.6%
+    2-4                440        181      41.1%
+    5-24              1571        684      43.5%
+    25+               5938       2322      39.1%
+
+GATE: ARE THE REGISTERED CRITERIA SATISFIED?
+------------------------------------------------------------------------
+  Population assessed: 8,144 isolates (full cohort).
+  The six criteria below are the registered set, from
+  configs/lineage.yaml gate.pilot_must_pass. Nothing else counts here.
+
+  C1_label_leakage                 pass (pre-registered concern not supported)
+  C2_structure                     pass
+  C3_reproducibility               pass
+  C4_biological_plausibility       qualified
+  C5_confounding                   pass (measured and reported)
+  C6_fragmentation_robustness      pass (not demonstrated, underpowered)
+
+  No registered criterion failed, so the gate in configs/lineage.yaml is
+  met. It is met on 4 outright passes out of 6:
+  C4_biological_plausibility, C6_fragmentation_robustness are qualified
+  or not demonstrated, and the gate counts only an outright failure as
+  blocking. Whether that is sufficient is the reviewer's call, not this
+  script's.
+
+  Outside the gate -- C2-S supplementary assessment: PASS
+  Not one of the registered six, not counted above, and it neither
+  unblocks nor blocks anything on its own. See the C2-S section.
+
+  Criteria passing only as 'not demonstrated', a distinction that
+  should travel with any result built on these lineages:
+    - C6_fragmentation_robustness
+
+  The numbers those rest on, and the related C1 figure:
+    C6's fragmentation test: odds ratio 0.84 at p = 0.358.
+    C1's within-ST test: 706,535 informative pairs (a pass, but on thin evidence).
+  These are the full-cohort results, so this is the powered re-run
+  the pilot audit called for. Where a criterion is still 'not
+  demonstrated' here, it is not a question of sample size and will
+  not be resolved by more genomes.
+
+WHAT THIS DOES NOT ESTABLISH
+------------------------------------------------------------------------
+  Phylogroup assignment (ClermonTyping) is not included. The roadmap
+  lists it alongside MLST as a biological cross-check and it is not
+  done: it is a GitHub tool rather than a pinnable conda package, and
+  adding an unpinned dependency to satisfy a cross-check that MLST
+  already provides would trade reproducibility for redundancy. MLST at
+  8,082 of 8,144 typed is the stronger check of the two. Recorded as a
+  deliberate omission, not an oversight.
+
+  These lineages are defined on 8,144 isolates. Cluster labels do NOT carry over
+  between runs on different isolate sets: adding or removing genomes merges
+  and splits these groups, so L001 in one run and L001 in another are not
+  the same lineage. Any re-run must assign labels afresh.
+
+EXACT PROVENANCE
+------------------------------------------------------------------------
+  Software, as observed in the environment rather than as declared:
+    mash       2.3   (required 2.3)
+    mlst       2.35.0   (required 2.35.0)
+    poppunk    2.7.8   (required 2.7.8)
+    graph-tool 2.98   (constraint <3)
+    setuptools 80.10.2   (constraint <81)
+    python     3.12.10
+
+  Parameters:
+    sketch size             10000
+    k-mer                   21
+    MLST scheme             ecoli_achtman_4
+    linkage                 average
+    distance threshold      0.007500
+    C1 label source         AMR Portal cache (portal_genotype_full.csv)
+
+  Input checksums (SHA-256, first 16 hex digits):
+    f648c15c99083bfb  configs/lineage.yaml
+    a3fd5ea87e76a9f3  configs/amrfinder.yaml
+    b72295eff0a8a3e5  configs/lineage_versions.lock.json
+    101aab78a0fa1e35  data/metadata/assembly_manifest.tsv
+    515f86e87bad41b2  data/interim/assembly_qc_full.csv
+    f5c8eb8fd5937eb9  data/interim/lineage/sketch_full/mash_triangle.txt
+
+  Commands, in order (1 of 7 recorded by the step itself; the rest reconstructed):
+    [rebuilt]   .venv\Scripts\python.exe scripts/05_download_genomes.py --manifest full
+    [rebuilt]   .venv\Scripts\python.exe scripts/08_assembly_qc.py --manifest full
+    [rebuilt]   .venv\Scripts\python.exe scripts/10_compare_portal.py --manifest full --fetch-only
+    [rebuilt]   .venv\Scripts\python.exe scripts/12_setup_lineage.py
+    [rebuilt]   .venv\Scripts\python.exe scripts/13_lineage_evaluate.py --manifest full --labels portal
+    [recorded]  .venv\Scripts\python.exe scripts/14_lineage_cluster.py --manifest full --labels portal --verify-determinism --sensitivity-threshold 0.011500
+    [rebuilt]   .venv\Scripts\python.exe scripts/15_lineage_validate.py --manifest full
+
+  A reconstructed line shows the step that ran, not necessarily every
+  flag it ran with. Only the lines marked recorded are known to
+  reproduce the run.
+
+M5 REVIEW: THE FOUR QUESTIONS
+========================================================================
+  Answered from the measurements above. The fourth is left open on
+  purpose: this report is the decision gate, not the decision.
+
+  1. IS THE SELECTED LINEAGE METHOD DEFENSIBLE?
+
+     What supports it:
+       - Candidates were compared on measurements, not preference. PopPUNK
+         was run to completion and rejected on its cluster-size
+         distribution, which is recorded with the numbers that produced
+         it rather than as a verdict.
+       - C1, the criterion with veto power: pass (pre-registered concern not supported).
+       - Concordance with MLST: AMI 0.8699, ARI 0.8296.
+       - Assignments reproduce byte-identically across two
+         independent processes under different hash seeds.
+       - Every tool version is pinned and verified as observed rather
+         than declared.
+
+     What a reviewer should weigh against it:
+       - The threshold-selection procedure is NOT part of the
+         registration. It was written alongside the pilot analysis and
+         is documented retrospectively in the Stage 2 record. It is
+         deterministic and now fully specified, but it does not carry
+         pre-specified authority, and a reviewer may reasonably weigh it
+         as a post-hoc choice.
+       - The selection objective maximises agreement with MLST. That
+         makes the lineages partly a restatement of sequence types
+         rather than an independent population structure, which is a
+         real limitation of the objective and not a defect of its
+         implementation.
+       - C1's determinant labels come from the AMR portal rather than
+         from this project's own AMRFinderPlus run, which covers the
+         pilot only. On the pilot the substitution leaves the within-ST
+         result identical, but that is evidence from 95 isolates applied
+         to a cohort decision.
+
+  2. DID THE REGISTERED CRITERIA ACTUALLY PASS?
+
+     Registered criteria: 6. Population: 8,144 isolates.
+
+     Passed outright          4
+       C1_label_leakage
+       C2_structure
+       C3_reproducibility
+       C5_confounding
+     Passed but NOT DEMONSTRATED 1
+       C6_fragmentation_robustness      pass (not demonstrated, underpowered)
+     QUALIFIED                1
+       C4_biological_plausibility       qualified
+     Failed                   0
+
+     4 + 1 + 1 + 0 = 6 of 6 registered criteria accounted for.
+
+     A 'qualified' verdict is not a pass. The criterion was evaluated,
+     the measurement came back, and it did not meet the condition the
+     criterion states -- it is recorded as qualified rather than failed
+     because the gate treats only an outright failure as blocking. A
+     reviewer weighing whether the lineages are fit for their intended
+     use should read it as a condition that does not hold.
+
+     A criterion recorded as 'not demonstrated' is not a pass that has
+     been earned. It means the test ran and failed to resolve the
+     question, so the gate is satisfied on a technicality that a
+     reviewer is entitled to reject. The distinction is kept in every
+     section rather than collapsed into a pass count.
+
+     Outside the registered set, and not counted above:
+       C2-S supplementary structural assessment: PASS
+       Not preregistered, not part of the gate, did not select the
+       operating point. See the C2-S section.
+
+  3. WHICH QUESTIONS REMAIN UNRESOLVED?
+
+     1. C4_biological_plausibility: the measurement came back and the
+     criterion's condition does not hold (qualified). See that
+     criterion's section for what failed to contain what.
+
+     2. C6_fragmentation_robustness: the test ran and did not resolve
+     the question. See that criterion's section for the interval, which
+     says what effect sizes remain compatible with the data.
+
+     3. C6's registered verdict disagrees with its own structure-
+     controlled estimate: the crude test gives p = 0.3582 and no
+     demonstrated association, while the Mantel-Haenszel interval [1.05,
+     4.30] excludes 1. Which of the two should govern a downstream
+     decision is not settled here, and the registered criterion was not
+     rewritten to resolve it.
+
+     4. Phylogroup assignment (ClermonTyping) is deliberately omitted,
+     so the only biological cross-check is MLST. Recorded as a choice,
+     not an oversight, but it means one axis of plausibility is
+     unexamined.
+
+     5. The selection procedure is documented retrospectively rather
+     than preregistered, so its authority rests on being deterministic
+     and disclosed, not on having been fixed in advance.
+
+  4. IS THE COHORT READY FOR M6 MODELLING?
+
+     This report does not answer that. The six-criterion report is the
+     decision gate, and a script that printed 'ready' would be making
+     the call it exists to inform, from the same numbers the reviewer is
+     being asked to weigh.
+
+     What is established:
+       - A reconciled population: every one of the 8,172 declared
+         isolates is accounted for through to a lineage or a stated
+         exclusion, and the counts balance.
+       - A partition of 8,144 isolates into 570 lineages, reproducible
+         byte-identically, with the method and parameters recorded.
+       - 4 of 6 registered criteria passed outright.
+
+     What a yes would additionally require the reviewer to accept:
+       - that a 'not demonstrated' criterion is adequate for the use
+         the lineages will be put to;
+       - that lineages selected to agree with MLST are a meaningful
+         basis for testing generalisation to unseen population
+         structure, given that agreement was the selection objective;
+       - that the unresolved items in question 3 do not bear on the M6
+         claim, or that they will be resolved before M7 relies on them.
+
+     The milestone worth claiming is not that 8,144 genomes were typed
+     and clustered. It is whether the population and lineage structure
+     are defensible enough that a later generalisation result means
+     something. That judgement is the reviewer's.
+
+NEXT STEP
+------------------------------------------------------------------------
+  Confirm the full-cohort run, which re-tests C1 and C6 with power, then
+  M6 scale-up. The M4 baseline and all its outputs are untouched by this
+  milestone.

@@ -1,0 +1,13 @@
+parameter	value
+mash_version	2.3
+mlst_version	mlst 2.35.0
+sketch_size	10000
+kmer	21
+scheme	ecoli_achtman_4
+genomes	8144
+triangle_rows	8145
+distance_encoding	mash_triangle_lower
+mlst_jobs	10
+mlst_chunk	100
+reads_mode	false
+generated_utc	2026-12-10T22:18:01Z

@@ -1560,3 +1560,59 @@ def test_the_cohort_roadmap_entry_matches_the_audit(cfg):
     assert "2.13" in cohort and "opposite" in cohort.lower()
     # And it must say M6 has not started.
     assert "M6 is not started" in cohort
+
+
+def test_the_m6_handoff_figures_match_the_artefacts():
+    """The handoff restates findings in prose, which is where this milestone's
+    defects kept appearing: a correct number in one record and a stale claim
+    about it in another. Its figures must match the summary and the audit."""
+    handoff = PROJECT_ROOT / "docs" / "03_m5_to_m6_handoff.md"
+    assert handoff.exists(), "the M6 handoff is missing"
+    text = handoff.read_text(encoding="utf-8")
+    flat = " ".join(text.split())
+
+    summary = json.loads(
+        (PROJECT_ROOT / "data" / "interim" / "lineage" / "sketch_full"
+         / "cluster_summary.json").read_text(encoding="utf-8"))
+    c6 = summary["c6_analysis"]
+    crude, mh = c6["primary"], c6["structure_stratified"]
+
+    assert f"{summary['threshold']:.6f}" in flat
+    assert f"{summary['ami_vs_st']:.4f}" in flat
+    assert str(summary["structure"]["n_clusters"]) in flat
+    assert str(summary["structure"]["singletons"]) in flat
+
+    # Both C6 estimates, with their intervals, and in the right direction.
+    assert f"{crude['odds_ratio']:.2f}" in flat
+    assert f"[{crude['ci_low']:.2f}, {crude['ci_high']:.2f}]" in flat
+    assert f"{mh['odds_ratio']:.2f}" in flat
+    assert f"[{mh['ci_low']:.2f}, {mh['ci_high']:.2f}]" in flat
+    assert "opposite sides of 1" in flat.lower()
+
+    # The three findings it exists to carry.
+    assert "phenotype-biased" in flat
+    assert "containment does not hold" in flat.lower()
+    assert "was not rewritten" in flat.lower()
+
+    # It must not claim M6 has begun, and must not claim literature agreement.
+    assert "M6 is not started" in flat
+    assert "has not been performed" in flat
+
+    # The unannotated count must match what script 14 recorded.
+    assert str(summary["determinant_labels"]["unannotated"]) in flat
+
+
+def test_the_handoff_does_not_soften_the_qc_finding():
+    """The QC interval excludes 1. The handoff must not reduce that to a
+    power caveat, which is how the pilot's version of this test read."""
+    flat = " ".join((PROJECT_ROOT / "docs" / "03_m5_to_m6_handoff.md")
+                    .read_text(encoding="utf-8").split())
+    audit = " ".join((PROJECT_ROOT / "results" / "tables"
+                      / "lineage_validation_full.txt")
+                     .read_text(encoding="utf-8").split())
+    import re
+    found = re.search(r"odds ratio 2\.81 95% CI \[([\d.]+), ([\d.]+)\]", audit)
+    assert found, "the audit's QC-bias figures have changed; update this test"
+    assert "2.81" in flat and f"[{found.group(1)}, {found.group(2)}]" in flat
+    assert "not a caveat about power" in flat
+    assert "measured association" in flat

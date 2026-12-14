@@ -1,0 +1,72 @@
+{
+  "c1_all_pairs": {
+    "label": "all pairs",
+    "median_apart": 0.0281617,
+    "median_sharing": 0.0266909,
+    "n_apart": 27904635,
+    "n_sharing": 5253661,
+    "p_value": 0.0,
+    "probability_sharing_pair_is_closer": 0.5603854879351424,
+    "testable": true,
+    "u_statistic": 64448143645565.0
+  },
+  "c1_within_st": {
+    "label": "pairs within the same ST",
+    "median_apart": 0.00241112,
+    "median_sharing": 0.00570487,
+    "n_apart": 596829,
+    "n_sharing": 109706,
+    "p_value": 0.0,
+    "probability_sharing_pair_is_closer": 0.29572832938704274,
+    "testable": true,
+    "u_statistic": 46112696310.5
+  },
+  "c1_within_st_composition": {
+    "largest_share_of_pairs": 0.36228920011039795,
+    "n_sequence_types_contributing": 491,
+    "top": [
+      {
+        "n_isolates": 716,
+        "n_pairs": 255970,
+        "n_sharing_pairs": 5886,
+        "sequence_type": "11"
+      },
+      {
+        "n_isolates": 537,
+        "n_pairs": 143916,
+        "n_sharing_pairs": 35778,
+        "sequence_type": "131"
+      },
+      {
+        "n_isolates": 429,
+        "n_pairs": 91806,
+        "n_sharing_pairs": 27261,
+        "sequence_type": "10"
+      },
+      {
+        "n_isolates": 236,
+        "n_pairs": 27730,
+        "n_sharing_pairs": 820,
+        "sequence_type": "73"
+      },
+      {
+        "n_isolates": 229,
+        "n_pairs": 26106,
+        "n_sharing_pairs": 6105,
+        "sequence_type": "69"
+      }
+    ]
+  },
+  "kmer": 21,
+  "label_source": "AMR Portal cache (portal_genotype_full.csv)",
+  "manifest": "full",
+  "mash_version": "2.3",
+  "mlst_version": "2.35.0",
+  "n_carriers": 3242,
+  "n_distinct_st": 1063,
+  "n_isolates": 8144,
+  "n_pairs": 33158296,
+  "n_typed": 8082,
+  "scheme": "ecoli_achtman_4",
+  "sketch_size": 10000
+}

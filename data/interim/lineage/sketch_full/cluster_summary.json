@@ -1,0 +1,274 @@
+{
+  "ami_vs_phenotype": 0.03893815879710911,
+  "ami_vs_source": 0.1939644598568329,
+  "ami_vs_st": 0.8699226180141603,
+  "ari_vs_st": 0.8295770834490905,
+  "c2_registered_settings_satisfying": 135,
+  "c2_registered_thresholds": {
+    "max_largest_cluster_fraction": 0.5,
+    "min_clusters_with_at_least_5": 5
+  },
+  "c2_supplementary_operating_point": {
+    "ami_vs_st": 0.8699226180141603,
+    "fraction_in_clusters_of_5_plus": 0.9220284872298625,
+    "largest_fraction": 0.09037328094302555,
+    "linkage": "average",
+    "n_clusters": 570,
+    "n_settings": 128,
+    "same_as_registered": true,
+    "satisfiable": true,
+    "singleton_fraction": 0.023944007858546168,
+    "threshold": 0.0075
+  },
+  "c2_supplementary_thresholds": {
+    "max_largest_cluster_fraction": 0.5,
+    "max_singleton_fraction": 0.5,
+    "min_fraction_in_clusters_of_5_plus": 0.3
+  },
+  "c6_analysis": {
+    "contigs_clustered": {
+      "max": 499.0,
+      "median": 153.0,
+      "n": 7949,
+      "p90": 287.0,
+      "q1": 109.0,
+      "q3": 209.0
+    },
+    "contigs_singleton": {
+      "max": 497.0,
+      "median": 132.0,
+      "n": 195,
+      "p90": 304.99999999999994,
+      "q1": 92.0,
+      "q3": 198.5
+    },
+    "primary": {
+      "ci_high": 1.1778485686937499,
+      "ci_low": 0.5939820121272079,
+      "ci_note": null,
+      "n": 8144,
+      "odds_ratio": 0.8364334180398733,
+      "p_value": 0.35822831685400025,
+      "table": [
+        [
+          43,
+          2009
+        ],
+        [
+          152,
+          5940
+        ]
+      ]
+    },
+    "qc_sweep_direction": "tightening only: the distance matrix holds QC-passing isolates alone, because scripts/13 sketches the population resolve_population returns, so relaxing past the registered 500 contigs would require re-sketching genomes that were never sketched",
+    "qc_threshold_sensitivity": [
+      {
+        "ci_high": 1.1778485686937499,
+        "ci_low": 0.5939820121272079,
+        "ci_note": null,
+        "is_registered_cut": true,
+        "max_contigs": 500,
+        "n": 8144,
+        "n_clusters": 570,
+        "odds_ratio": 0.8364334180398733,
+        "p_value": 0.35822831685400025,
+        "singleton_fraction": 0.023944007858546168,
+        "table": [
+          [
+            43,
+            2009
+          ],
+          [
+            152,
+            5940
+          ]
+        ]
+      },
+      {
+        "ci_high": 1.1363484978739962,
+        "ci_low": 0.5655826117587811,
+        "ci_note": null,
+        "is_registered_cut": false,
+        "max_contigs": 450,
+        "n": 8105,
+        "n_clusters": 567,
+        "odds_ratio": 0.8016850698969904,
+        "p_value": 0.2389661281959514,
+        "singleton_fraction": 0.023689080814312154,
+        "table": [
+          [
+            41,
+            2002
+          ],
+          [
+            151,
+            5911
+          ]
+        ]
+      },
+      {
+        "ci_high": 1.1245280074239223,
+        "ci_low": 0.5553728226908994,
+        "ci_note": null,
+        "is_registered_cut": false,
+        "max_contigs": 400,
+        "n": 7974,
+        "n_clusters": 561,
+        "odds_ratio": 0.790273556231003,
+        "p_value": 0.20429760124059143,
+        "singleton_fraction": 0.023702031602708805,
+        "table": [
+          [
+            40,
+            1974
+          ],
+          [
+            149,
+            5811
+          ]
+        ]
+      },
+      {
+        "ci_high": 1.0870455051648948,
+        "ci_low": 0.5286923708572665,
+        "ci_note": null,
+        "is_registered_cut": false,
+        "max_contigs": 350,
+        "n": 7775,
+        "n_clusters": 549,
+        "odds_ratio": 0.7580980578760002,
+        "p_value": 0.14560562778493746,
+        "singleton_fraction": 0.023794212218649517,
+        "table": [
+          [
+            38,
+            1930
+          ],
+          [
+            147,
+            5660
+          ]
+        ]
+      },
+      {
+        "ci_high": 1.231281196606749,
+        "ci_low": 0.6092590416020129,
+        "ci_note": null,
+        "is_registered_cut": false,
+        "max_contigs": 300,
+        "n": 7439,
+        "n_clusters": 536,
+        "odds_ratio": 0.866123086972751,
+        "p_value": 0.4884221171588179,
+        "singleton_fraction": 0.024465653985750773,
+        "table": [
+          [
+            41,
+            1824
+          ],
+          [
+            141,
+            5433
+          ]
+        ]
+      },
+      {
+        "ci_high": 1.278286725581447,
+        "ci_low": 0.6303152415323225,
+        "ci_note": null,
+        "is_registered_cut": false,
+        "max_contigs": 250,
+        "n": 6887,
+        "n_clusters": 514,
+        "odds_ratio": 0.8976210816276718,
+        "p_value": 0.5986605985937663,
+        "singleton_fraction": 0.025700595324524466,
+        "table": [
+          [
+            41,
+            1687
+          ],
+          [
+            136,
+            5023
+          ]
+        ]
+      }
+    ],
+    "registered_test_unchanged": "top contig quartile against singleton status, Fisher's exact; the statistic and its p-value are the same numbers as before",
+    "structure_stratified": {
+      "chi_square": 4.094236585908792,
+      "ci_high": 4.303923877733943,
+      "ci_low": 1.0525725163499924,
+      "n_isolates_in_strata": 7510,
+      "n_strata_offered": 491,
+      "n_strata_used": 491,
+      "note": null,
+      "odds_ratio": 2.1284247663859843,
+      "p_value": 0.04302965799029668,
+      "untyped_excluded": 62
+    }
+  },
+  "command": "scripts/14_lineage_cluster.py --manifest full --labels portal --verify-determinism --sensitivity-threshold 0.011500",
+  "cross_process_determinism": {
+    "checked": true,
+    "child_hash_seed": "12345",
+    "child_returncode": 0,
+    "identical": true,
+    "method": "re-ran scripts/14_lineage_cluster.py in a separate interpreter with a different PYTHONHASHSEED; the reference file was moved aside first so a stale output cannot produce a false pass",
+    "reference_sha256": "8903adf4722f30a93fde8d051829f2d6de73cbc3083f17fad939a0d4086d69ca",
+    "rerun_sha256": "8903adf4722f30a93fde8d051829f2d6de73cbc3083f17fad939a0d4086d69ca"
+  },
+  "determinant_labels": {
+    "annotated": 8111,
+    "carriers": 3242,
+    "caveat": "False in carries_target_determinant means this source reported no such determinant, which includes isolates it never annotated; it is not evidence of gene absence",
+    "flag": "portal",
+    "source": "AMR Portal cache (portal_genotype_full.csv)",
+    "unannotated": 33
+  },
+  "deterministic_in_process": true,
+  "fragmentation_singleton_odds_ratio": 0.8364334180398733,
+  "fragmentation_singleton_p": 0.35822831685400025,
+  "linkage": "average",
+  "manifest": "full",
+  "median_contigs_clustered": 153.0,
+  "median_contigs_singleton": 132.0,
+  "selection_rule": "highest adjusted mutual information with MLST sequence type among settings satisfying C2's structural requirements",
+  "sensitivity_analysis": {
+    "ami_vs_phenotype": 0.03912551583487685,
+    "ami_vs_source": 0.2178672716950095,
+    "ami_vs_st": 0.7337840117623107,
+    "ari_vs_st": 0.4627594909619323,
+    "c1_identical_by_construction": true,
+    "fragmentation_singleton_odds_ratio": 0.6298580865651113,
+    "fragmentation_singleton_p": 0.22079329474903112,
+    "label": "sensitivity analysis, NOT the selected operating point",
+    "linkage": "average",
+    "provenance": "the threshold the selection procedure returned on the 95-isolate pilot, carried here unchanged to show how the partition moves with cohort size",
+    "same_as_selected": false,
+    "satisfies_registered_c2": true,
+    "satisfies_supplementary": true,
+    "structure": {
+      "clusters_ge_5": 97,
+      "fraction_in_clusters_of_5_plus": 0.9798624754420432,
+      "largest": 1483,
+      "largest_fraction": 0.18209724950884087,
+      "n_clusters": 193,
+      "singleton_fraction": 0.0069990176817288806,
+      "singletons": 57
+    },
+    "threshold": 0.0115,
+    "written_to": "lineage_assignments_full_sensitivity.csv"
+  },
+  "structure": {
+    "clusters_ge_5": 213,
+    "fraction_in_clusters_of_5_plus": 0.9220284872298625,
+    "largest": 736,
+    "largest_fraction": 0.09037328094302555,
+    "n_clusters": 570,
+    "singleton_fraction": 0.023944007858546168,
+    "singletons": 195
+  },
+  "threshold": 0.0075
+}

@@ -1,0 +1,72 @@
+{
+  "c1_all_pairs": {
+    "label": "all pairs",
+    "median_apart": 0.0284876,
+    "median_sharing": 0.0271549,
+    "n_apart": 3604,
+    "n_sharing": 861,
+    "p_value": 1.7939550539979177e-07,
+    "probability_sharing_pair_is_closer": 0.5571617740515442,
+    "testable": true,
+    "u_statistic": 1374146.5
+  },
+  "c1_within_st": {
+    "label": "pairs within the same ST",
+    "median_apart": 0.00225191,
+    "median_sharing": 0.00298939,
+    "n_apart": 93,
+    "n_sharing": 24,
+    "p_value": 0.03183231876825944,
+    "probability_sharing_pair_is_closer": 0.3573028673835126,
+    "testable": true,
+    "u_statistic": 1434.5
+  },
+  "c1_within_st_composition": {
+    "largest_share_of_pairs": 0.5641025641025641,
+    "n_sequence_types_contributing": 12,
+    "top": [
+      {
+        "n_isolates": 12,
+        "n_pairs": 66,
+        "n_sharing_pairs": 15,
+        "sequence_type": "131"
+      },
+      {
+        "n_isolates": 8,
+        "n_pairs": 28,
+        "n_sharing_pairs": 1,
+        "sequence_type": "11"
+      },
+      {
+        "n_isolates": 5,
+        "n_pairs": 10,
+        "n_sharing_pairs": 3,
+        "sequence_type": "167"
+      },
+      {
+        "n_isolates": 3,
+        "n_pairs": 3,
+        "n_sharing_pairs": 0,
+        "sequence_type": "69"
+      },
+      {
+        "n_isolates": 3,
+        "n_pairs": 3,
+        "n_sharing_pairs": 3,
+        "sequence_type": "1193"
+      }
+    ]
+  },
+  "kmer": 21,
+  "label_source": "our own AMRFinderPlus run",
+  "manifest": "pilot",
+  "mash_version": "2.3",
+  "mlst_version": "2.35.0",
+  "n_carriers": 42,
+  "n_distinct_st": 62,
+  "n_isolates": 95,
+  "n_pairs": 4465,
+  "n_typed": 95,
+  "scheme": "ecoli_achtman_4",
+  "sketch_size": 10000
+}

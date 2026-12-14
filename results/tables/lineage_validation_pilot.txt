@@ -1,0 +1,793 @@
+AMR-TRACE | M5 LINEAGE VALIDATION AUDIT
+========================================================================
+Manifest        : pilot
+Isolates        : 95
+mash            : 2.3 (s=10000, k=21)
+mlst            : 2.35.0 scheme ecoli_achtman_4
+poppunk         : 2.7.8 (dbscan; setuptools 80.10.2, graph-tool 2.98)
+selected method : average linkage on mash distance at 0.011500
+
+TWO CLASSES OF EVIDENCE, kept apart throughout this report.
+
+  REGISTERED. The six criteria C1 to C6 were written into
+  configs/lineage.yaml in commit 656e71e, before any clustering had been
+  run, and none has been added, reworded or retuned since. They are the
+  gate. Each carries its own independent PASS, FAIL or
+  not-demonstrated.
+
+  SUPPLEMENTARY. One further structural assessment, C2-S, was added
+  after the pilot had been validated and recorded and before the full
+  cohort was clustered. It is NOT preregistered, NOT one of the six, and
+  NOT part of the gate. It did not select the operating point. Its
+  result is reported separately, never merged with the registered
+  result and never used to override it. See the C2-S section for its
+  rationale, its timing and how its thresholds were chosen.
+
+  Where the two disagree, the disagreement is explained and both
+  statements stand.
+
+REGISTRATION SCOPE -- what the pre-specification does and does not cover.
+
+  Registered in 656e71e, before any clustering:
+    - the six evaluation criteria C1 to C6 and their thresholds
+    - the pinned tool versions
+  That commit's own header states it carried "no method selected".
+
+  NOT registered:
+    - the threshold-selection procedure
+    - any fixed distance threshold, 0.011500 included
+  The config promised a stage 2 recording "the selected method, its
+  parameters and the evidence that chose it". That never landed:
+  3e4655e, the commit that selected the method, touched
+  configs/lineage.yaml only to add two tool constraints.
+
+  So the selection procedure exists only in
+  scripts/14_lineage_cluster.py, written alongside the pilot analysis:
+  three linkages by sixty thresholds over linspace(0.0005, 0.030),
+  filtered by the registered C2 thresholds, then the highest adjusted
+  mutual information with MLST sequence type. 0.011500 is what that
+  procedure returned on the pilot. It is not a constant anywhere in
+  the repository; it is recomputed on every run.
+
+  The procedure is applied to this population unchanged -- same grid,
+  same filter, same objective, no new thresholds -- and what it returns
+  is primary. It is reported as a documented, deterministic procedure
+  of pilot vintage, NOT as pre-specified, because it is not.
+
+C1  LABEL LEAKAGE  -- the criterion with veto power
+------------------------------------------------------------------------
+  Does the distance measure encode the phenotype? Pairs that share a
+  tetracycline determinant, against pairs that do not.
+
+  all pairs            : 861 sharing vs 3,604 other
+    median distance    : 0.027155 vs 0.028488
+    P(sharing closer)  : 0.5572  (p = 1.794e-07)
+
+  within the same ST   : 24 sharing vs 93 other
+    median distance    : 0.002989 vs 0.002252
+    P(sharing closer)  : 0.3573  (p = 3.183e-02)
+
+  The within-ST comparison is the informative one. Resistant isolates
+  genuinely do cluster phylogenetically -- that is the effect this
+  project studies -- so finding sharing pairs closer overall proves
+  nothing. Holding ancestry approximately constant by restricting to a
+  single sequence type is what separates shared descent from shared
+  accessory content.
+
+  PASS. Overall, pairs sharing a determinant are slightly closer
+  (P = 0.5572), which is what true lineage structure predicts. Within a
+  sequence type that association does not merely vanish, it reverses:
+  sharing pairs are FURTHER apart. There is therefore no evidence that
+  shared plasmid content pulls resistant isolates together in mash
+  space, which was the concern that would have vetoed this method.
+
+  THE PRE-REGISTERED CONCERN WAS NOT SUPPORTED. configs/lineage.yaml
+  predicted that accessory content would draw determinant-sharing
+  isolates together. It does not, on the pilot population. Recorded as a refuted
+  expectation rather than quietly dropped.
+
+  Two limits on that conclusion, both real:
+    - The reversal rests heavily on ST131, which supplies 66
+      of the 117 within-ST pairs (56%) across 12 contributing
+      sequence types. So the DIRECTION of the reversal is not
+      established; only the absence of the dangerous direction is.
+    - 117 within-ST pairs is little power. This test must be repeated at
+      larger scale BEFORE the M7 splits are trusted.
+
+C2  CLUSTER-SIZE STRUCTURE  --  REGISTERED CRITERION
+------------------------------------------------------------------------
+  Registered in configs/lineage.yaml (criteria.C2_structure) in commit
+  656e71e, before any clustering was run. Not modified since. This is
+  the criterion the gate uses, and the one the operating point was
+  selected under, at every scale.
+
+  partition              clusters  largest    frac  singletons   >=5
+  mash lineages                35       14  14.7%          20     5
+  MLST sequence types          62       12  12.6%          50     3
+  PopPUNK clusters             64       11  11.6%          53     3
+
+  Cluster-size distribution of the selected partition:
+          size  clusters   isolates  % of isolates
+             1        20         20         21.1%
+             2         5         10         10.5%
+           3-4         5         16         16.8%
+           5-9         2         13         13.7%
+         10-24         3         36         37.9%
+         total        35         95        100.0%
+
+  Registered thresholds, and what was observed:
+    largest cluster       <= 50%      observed 14.7%
+    clusters of 5 or more >= 5        observed 5
+
+  REGISTERED RESULT: PASS
+
+  Singleton proportion 21.1%; 51.6% of isolates lie in
+  clusters of five or more. Those two proportions are descriptive here:
+  the registered criterion does not test them.
+
+  Neither degenerate outcome the roadmap warns of occurred: no giant
+  cluster, and not all singletons. But 20 of 95 isolates ARE
+  singletons, and a singleton cannot serve as a held-out lineage on its
+  own. M7 will have to group the small clusters into folds, and the audit
+  for that step should say how.
+
+  PopPUNK's 64 clusters for 95 genomes sit close to the 62 sequence
+  types, i.e. near-ST resolution. That is finer than a lineage-aware
+  split can use: at that granularity holding out a cluster approaches
+  holding out a single isolate, and the split stops differing
+  meaningfully from a random one.
+
+C2-S  SUPPLEMENTARY STRUCTURAL ASSESSMENT  --  NOT A REGISTERED CRITERION
+------------------------------------------------------------------------
+  STATUS. Supplementary and post-pilot. This is NOT preregistered and
+  must not be reported as though it were. It was added to
+  configs/lineage.yaml in commit 4dec24e, after the pilot had been
+  validated and its results recorded, and before the full cohort was
+  clustered. Post-pilot and pre-cohort is a weaker claim than
+  preregistration. It does not feed the gate, it did not select the
+  operating point, and it does not override the registered result.
+
+  DISCLOSURE. The commit that introduced it is titled "Pre-register the
+  full-cohort structural criterion". That title used the wrong word.
+  The history is not rewritten; this paragraph is the correction, and
+  configs/lineage.yaml carries the same correction.
+
+  RATIONALE. The registered criterion's second threshold counts
+  clusters rather than proportions, so it was expected to lose its
+  discriminating power as the cohort grows: five clusters of five or
+  more is a weak demand of 8,172 isolates. Whether it has actually
+  lost it at this scale is measured below rather than assumed -- on
+  the pilot it had not, admitting only 33 of 180 settings. Either way
+  this is reported as a limitation of the registered criterion, not
+  repaired in place.
+
+  THRESHOLD-SELECTION BASIS. All three come from regimes measured on
+  the pilot, before any full-cohort partition existed:
+    - singleton ceiling 50%: the selected pilot operating point sat at
+      21.1% singletons and the rejected PopPUNK partition at 55.8%, so
+      50% separates two already-observed regimes.
+    - floor of 30% of isolates in clusters of 5+: below the pilot's
+      observed 51.6%.
+    - largest-cluster ceiling 50%: carried over unchanged from the
+      registered criterion.
+  No full-cohort clustering result informed any of them.
+
+  HOW THE TWO RELATE, over the whole sweep of 180 settings:
+    satisfy the registered criterion        33
+    satisfy this supplementary assessment   87
+    registered only, not supplementary       0
+    supplementary only, not registered      54
+
+    So this supplementary assessment is MORE PERMISSIVE than the
+    registered criterion, not stricter: every setting the
+    registered criterion accepts, it also accepts, and it accepts
+    54 further settings that the registered criterion
+    rejects. It is a different shape constraint, not a tightening.
+
+    Had it selected the operating point -- which it did not -- it
+    would have chosen average linkage at 0.009000:
+      49 clusters, 34.7% singletons, AMI against MLST 0.8322
+    A higher MLST agreement here means the partition is closer to
+    reproducing sequence types, which is the degeneracy the
+    selection rule exists to prevent. On this evidence, keeping
+    the registered criterion in charge of the choice is the better
+    outcome and not merely the procedurally required one.
+
+  Supplementary thresholds, and what was observed:
+    largest cluster          <= 50%   observed 14.7%
+    isolates in clusters >=5 >= 30%   observed 51.6%
+    singletons               <= 50%   observed 21.1%
+
+  SUPPLEMENTARY RESULT: PASS
+
+  AGREEMENT WITH THE REGISTERED RESULT: they agree
+  Both pass. The registered result stands on its own evidence; the
+  supplementary assessment adds that the partition is also usable
+  by the proportion-based measures, which the registered criterion
+  does not examine. Nothing is merged: the gate records the
+  registered result only.
+
+C3  REPRODUCIBILITY
+------------------------------------------------------------------------
+  Registered requirement: byte-identical cluster assignments across two
+  independent runs. Two things are therefore reported separately, because
+  only the second is that requirement.
+
+  (a) the clustering call, twice in one process: identical
+      A necessary condition only. It cannot detect a different distance
+      matrix being read from disk, label numbering that depends on
+      iteration order, or anything sensitive to PYTHONHASHSEED -- which
+      is randomised per process, and is the bug class that an earlier
+      draft of this pipeline introduced by using hash() on strings for
+      sequence-type codes.
+
+  (b) two independent runs: BYTE-IDENTICAL.
+      reference SHA-256
+        2c2d355e6f98afb4b5a4f94e3b5741124b4b5147d4bb774c724bb1fc1366a3fa
+      re-run    SHA-256
+        2c2d355e6f98afb4b5a4f94e3b5741124b4b5147d4bb774c724bb1fc1366a3fa
+      The re-run used a different PYTHONHASHSEED (12345), so a label that
+      depended on string hash order would have differed here.
+      The reference file was moved aside before the re-run, so a stale
+      output could not produce a false pass. That precaution is not
+      hypothetical: earlier in this work a hash comparison reported
+      IDENTICAL while comparing against the previous run's file, left
+      on disk because the run under test had crashed before writing.
+
+  mash itself uses a fixed hash seed and average-linkage clustering of a
+  fixed distance matrix has no stochastic step, so determinism is
+  expected here; the point of (b) is that it is checked rather than
+  assumed.
+
+  PopPUNK route : reproducible only after two version constraints were
+  found and pinned, which is itself a finding about this method:
+    - setuptools must be <81 (installed 80.10.2).
+      PopPUNK 2.7.8 imports pkg_resources, removed in 81. Both
+      'poppunk --version' and 'import PopPUNK' succeed regardless, so
+      nothing short of running a real command reveals it.
+    - graph-tool must be <3 (installed 2.98).
+      PopPUNK calls graph_tool.all.max_cliques, which 4.x no longer
+      exposes. --create-db succeeds first, so the failure lands only
+      after the expensive sketching step.
+
+  Both are now pinned in configs/lineage.yaml and asserted by
+  scripts/wsl/12_setup_lineage.sh, so a fresh clone gets a working
+  environment. Recorded because an undergraduate re-running this project
+  in a year would otherwise lose a day to it, and because it is a real
+  cost of the heavier method.
+
+C4  BIOLOGICAL PLAUSIBILITY
+------------------------------------------------------------------------
+  Agreement with MLST   : AMI 0.6430, ARI 0.6013
+  STs split across >1 lineage : 0 of 62
+  Lineages merging >1 ST      : 8 of 35
+
+  The two directions matter differently and a single agreement score
+  hides that. A lineage containing several sequence types is what a
+  lineage IS: a clonal complex properly contains related STs, so AMI
+  penalises correct coarsening. A sequence type split ACROSS lineages is
+  the opposite -- the partition cutting through a unit MLST calls one
+  thing -- and that is what the criterion tests.
+
+  Not one of the 62 sequence types is split across lineages. Every
+  disagreement is a merge, so the criterion passes outright.
+
+  Every lineage that merges sequence types, with their counts:
+    L006  5 isolates: ST144 x2, ST95 x1, ST372 x1, ST421 x1
+    L007  4 isolates: ST12 x1, ST73 x1, ST13118 x1, ST13764 x1
+    L014  14 isolates: ST58 x2, ST448 x1, ST641 x1, ST345 x1, ST1123 x1, ST1147 x1, ST99 x1, ST1423 x1, ST602 x1, ST2040 x1, ST101 x1, ST5229 x1, ST9138 x1
+    L020  10 isolates: ST167 x5, ST10 x2, ST378 x1, ST6617 x1, ST226 x1
+
+  Across the 8 lineages that merge sequence types, one ST accounts for a
+  median 45% of the lineage's isolates (quartiles 31% to 50%). The shape
+  is a dominant sequence type with a tail of rare ones rather than
+  several large STs fused together, which is consistent with coarsening
+  but is not on its own evidence that any particular merge is a
+  recognised clonal complex.
+
+  Checking each merge against the named clonal complexes of the E. coli
+  literature is a manual step and has not been performed for this
+  population. No such correspondence is claimed here.
+
+  The dominant sequence types are ST131 x12, ST11 x8, ST167 x5, ST1193 x3, ST69 x3
+  -- compare the globally dominant AMR-associated E. coli lineages,
+  which is what a cohort drawn from AMR surveillance databases should
+  contain. Had the Pasteur scheme been used instead, these would have
+  appeared as ST43, ST628 and ST2 and none of this check would have been
+  possible; see the scheme note in scripts/wsl/12_setup_lineage.sh.
+
+  PopPUNK vs mash lineages : AMI 0.6116
+  PopPUNK vs MLST          : AMI 0.9121, ARI 0.9169
+  STs split across >1 PopPUNK cluster : 4 of 62
+
+C5  CONFOUNDING WITH SOURCE DATABASE AND PHENOTYPE
+------------------------------------------------------------------------
+  AMI(lineage, source_database) : 0.0740
+  AMI(lineage, phenotype)       : 0.0715
+
+  Both are far below the 0.6430 agreement with sequence type that the
+  lineages were selected to maximise: source is 12% of it and phenotype
+  11%. On the pilot population a lineage-aware split therefore acts only
+  weakly as a source split, which is the outcome the roadmap asks to
+  have measured rather than assumed. Weakly is not never: source
+  structure is the larger of the two and is not zero, so a lineage-held-
+  out evaluation still carries some source separation with it.
+
+  Across all 180 settings in the sweep -- three linkages and
+  60 thresholds -- AMI(lineage, phenotype) never
+  exceeds 0.0906 (worst: complete linkage at 0.0130).
+  AMI(lineage, source_database) never exceeds 0.1693.
+  So the weak association is a property of the data, not of the cutoff
+  chosen, and no setting in the sweep would have produced lineages
+  strongly tied to the phenotype.
+
+  This does NOT mean the cohort is unconfounded. Source and phenotype
+  are severely associated in the full cohort -- NCBI_antibiogram;NDARO;
+  PATRIC is 81 resistant against 7 susceptible, while that set plus
+  CABBAGE_PubMed_data is 1 against 39. What C5 measures is whether
+  LINEAGE adds to that confounding, and here it does not. The
+  source-phenotype association itself remains a threat to be handled in
+  M7; 95 isolates is far too small to characterise it.
+
+  Resistance prevalence per lineage, clusters of 3 or more
+  (Wilson 95% intervals, because a bare proportion from a handful of
+   isolates would mislead):
+    lineage     n   R  prevalence             95% CI
+    L005        3   3     100.0%       [0.44, 1.00]
+    L013        3   3     100.0%       [0.44, 1.00]
+    L001       12   6      50.0%       [0.25, 0.75]
+    L014       14   7      50.0%       [0.27, 0.73]
+    L020       10   5      50.0%       [0.24, 0.76]
+    L031        3   1      33.3%       [0.06, 0.79]
+    L011        8   2      25.0%       [0.07, 0.59]
+    L007        4   0       0.0%       [0.00, 0.49]
+    L006        5   0       0.0%       [0.00, 0.43]
+    L019        3   0       0.0%       [0.00, 0.56]
+
+C6  ROBUSTNESS TO ASSEMBLY FRAGMENTATION
+------------------------------------------------------------------------
+  Contig counts range 1 to 380, median 142.
+  Median contigs: 170 for singletons, 139 for clustered isolates.
+  Most-fragmented quartile as singletons: odds ratio 2.46, Fisher p = 0.145
+
+  No significant association, so there is no evidence that clustering
+  is tracking assembly quality rather than ancestry. But the odds ratio
+  of 2.46 points the way the concern predicted, and 95 isolates
+  cannot rule out an effect of this size. Treating this as settled would
+  be wrong: it is 'not demonstrated', not 'absent'.
+
+  Two things make the concern smaller than it looked. MLST typed 95 of
+  95 genomes under the Achtman scheme, so even the fragmented
+  assemblies carry intact housekeeping loci. And k-mer loss at contig
+  boundaries is about 20 bases per boundary: at the median of 142
+  contigs that is roughly 3 kb of a 5 Mb genome, under 0.1%.
+
+  Re-test on the full cohort, where the fragmentation range is wider
+  and the test has power.
+
+METHOD SELECTED, AND WHY
+------------------------------------------------------------------------
+  average linkage on mash distance at 0.011500.
+
+  1. C1 removed the reason to prefer PopPUNK. The case for its core/
+     accessory decomposition was that whole-genome distance might encode
+     plasmid-borne resistance. Measured, it does not.
+  2. PopPUNK's clusters are too fine to be useful here: 64 clusters for
+     95 genomes and 53 of 95 left as singletons, against
+     20 for the mash route. Its agreement with MLST is AMI 0.912 /
+     ARI 0.917, i.e. it is reproducing sequence types rather than lineages,
+     and at that granularity a lineage-aware split stops differing from
+     a random one. It is also the less clean partition by the measure
+     that matters for C4: PopPUNK splits 4 of 62 sequence types
+     across clusters, the mash route splits 0.
+  3. The mash route is deterministic with no stochastic fitting step,
+     while PopPUNK needed two version constraints discovered by failure
+     before it would run at all. For a project whose point is
+     reproducibility, that difference counts.
+  4. It scales: sketching is linear and the full cohort is 8,170 genomes.
+
+  MLST is retained as the cross-check it was registered as, not as the
+  lineage definition. Seven loci gave 62 types for 95 isolates,
+  which is also finer than a lineage, but as an independently derived
+  partition it is what
+  makes C4 a real test.
+
+  THE THRESHOLD IS NOT A UNIVERSAL CUTOFF. It was chosen as the best
+  MLST agreement among settings satisfying C2, and the full sweep across
+  three linkages and 60 thresholds is reported alongside. Agreement with
+  MLST rises monotonically as clustering gets finer -- 0.93 at 0.0070 -- so
+  maximising it alone would have degenerated into reproducing MLST. C2's
+  structural requirement is what prevented that, and it is load-bearing
+  rather than decorative.
+
+ISOLATE RECONCILIATION
+------------------------------------------------------------------------
+  Every isolate the cohort declares, and where each one went. A
+  population that quietly shrank is what makes a later comparison
+  meaningless, so the attrition is itemised rather than summarised.
+
+    cohort / manifest                       100   isolates the cohort declares
+      less failed verification                0   biosample or organism mismatch
+    verified cohort                         100   the population to be clustered
+      assemblies downloaded                 100   FASTA on disk (counted over the manifest)
+      QC measured                           100   appear in the QC table
+      less QC failures                       -5   qc_pass is false
+    QC passing                               95   the population handed to clustering
+    clustered                                95   rows in the lineage assignments
+      unassigned                              0   clustered but carrying no lineage
+
+  Balances: verified plus unverified equals the manifest, QC-passing
+  over the verified cohort equals clustered, and no clustered isolate
+  lacks a lineage.
+
+C6 IN DEPTH: FRAGMENTATION, ITS WEIGHT AND ITS ROBUSTNESS
+------------------------------------------------------------------------
+  The registered C6 criterion is unchanged: top contig quartile
+  against singleton status, Fisher's exact test. The statistic and
+  p-value below are the same numbers the criterion has always
+  produced. What follows is the evidence around them, so their
+  weight can be judged instead of taken on trust.
+
+  ACQUISITION-LEVEL ENRICHMENT IS NOT THE EVALUATED POPULATION.
+  scripts/04_prepare_pilot.py reserved five of the pilot's hundred
+  slots for the MOST fragmented assemblies in the cohort and five for
+  the least, deliberately, to stress the QC gate. All five of the
+  most-fragmented reservations FAILED QC and were excluded before
+  clustering, so none of them appears in any C6 result. The pilot was
+  therefore enriched for fragmentation at ACQUISITION and de-enriched
+  at EVALUATION, and only the second population is what C6 measured.
+  Conflating the two would overstate the pilot's coverage of the
+  quality axis.
+
+  THE REGISTERED TEST, with its interval and sizes:
+    2x2 table           worst-quartile contigs: 8 singleton / 16 clustered
+                        rest                  : 12 singleton / 59 clustered
+    isolates            95
+    odds ratio          2.46
+    95% CI              [0.86, 7.04]
+    Fisher's exact p    0.1447
+
+  WHAT A NONSIGNIFICANT RESULT HERE DOES AND DOES NOT MEAN.
+  The interval runs from 0.86 to 7.04. It contains 1, so no association
+  is demonstrated. It also contains values far from 1: the furthest end
+  admits an association as strong as 7.0-fold in the risk direction,
+  equally consistent with these data. This result does NOT support a
+  claim that fragmentation is unassociated with singleton status; it
+  fails to resolve the question. C6 is recorded as not demonstrated for
+  that reason, and the distinction must travel with any downstream use.
+
+  CONTIG-COUNT DISTRIBUTION, singletons against clustered:
+                       n       q1   median       q3      p90      max
+    singletons        20      112      170      240      319      356
+    clustered         75       99      139      188      236      380
+    Singletons are more fragmented at the median (170 against 139 contigs).
+    A difference in the same direction as the odds ratio is
+    consistent with a real effect the test cannot resolve; it is
+    not independent confirmation of one.
+
+  PHENOTYPE-STRATIFIED QC OUTCOMES over this manifest.
+  The question is whether the QC gate is itself phenotype-biased.
+    phenotype       measured   passed  failed  fail rate
+    resistant             46       42       4     8.70%
+    susceptible           54       53       1     1.85%
+
+    QC failure, resistant against susceptible:
+      odds ratio        5.05
+      95% CI            [0.54, 46.87]
+      Fisher's exact p  0.1773
+      isolates          100
+      No phenotype bias in the QC gate is demonstrated. As with C6, that
+      is not the same as showing there is none: the interval above says
+      which biases remain compatible with these counts.
+
+  SENSITIVITY TO THE QC EXCLUSION THRESHOLD.
+  The contig cut is tightened and the survivors re-clustered at
+  the SAME linkage and threshold, so only the population varies.
+   max contigs       n  clusters   singl      OR             95% CI        p
+           500      95        35  21.1%    2.46       [0.86, 7.04]    0.145  <- registered
+           450      95        35  21.1%    2.46       [0.86, 7.04]    0.145
+           400      95        35  21.1%    2.46       [0.86, 7.04]    0.145
+           350      93        34  20.4%    2.64       [0.91, 7.65]    0.083
+           300      91        32  18.7%    1.83       [0.59, 5.68]    0.355
+           250      84        29  16.7%    1.25       [0.35, 4.49]    0.742
+
+  Tightening only: the distance matrix holds qc-passing isolates alone,
+  because scripts/13 sketches the population resolve_population returns,
+  so relaxing past the registered 500 contigs would require re-sketching
+  genomes that were never sketched.
+  The loosest cuts give identical rows because no
+  QC-passing isolate reaches them: the registered 500-contig
+  threshold is not binding on this population.
+  The odds ratio ranges 1.25 to 2.64 across
+  these populations. A conclusion that moves this much under a
+  change of exclusion cut is a conclusion about the tail of the
+  quality distribution, not a stable property of the method.
+
+  CONDITIONED ON POPULATION STRUCTURE.
+  A rare sequence type supplies singletons for reasons of ancestry
+  rather than assembly quality, so the unstratified association can
+  be structural. Mantel-Haenszel over sequence types, each ST a
+  stratum, implemented in lineage_io because statsmodels is not a
+  pinned dependency.
+    NOT ESTIMABLE on this population. 12 sequence types carry two or
+    more isolates, covering 45 isolates, but no stratum carries both a
+    discordant pair and a concordant one, so a stratified odds ratio is
+    not estimable.
+    Reported as not estimable rather than as an absence of
+    association.
+
+POPULATION COMPARABILITY: PILOT AGAINST FULL COHORT
+------------------------------------------------------------------------
+  The two populations differ in assembly quality by design, not by
+  accident. scripts/04_prepare_pilot.py reserves five slots for the
+  most fragmented assemblies and five for the least, to stress the QC
+  gate. The consequence for C6 is easy to state backwards, so it is
+  measured here.
+
+                                        pilot         full
+  isolates measured                       100        8,172
+  QC failures                               5           26
+  QC failure rate                        5.0%         0.3%
+  median contigs, QC-passing              142          153
+  p90 contigs, QC-passing                 251          287
+  max contigs, QC-passing                 380          499
+  resistant prevalence, passing         44.2%        40.2%
+
+  Reading this correctly. The pilot's higher QC failure rate comes
+  from the reserved most-fragmented slots -- but those assemblies
+  FAILED QC and never reached clustering. Among the isolates actually
+  clustered, the pilot is the narrower population. So the full-cohort
+  C6 is tested over a WIDER range of assembly quality than the
+  pilot's was, not a narrower one, and the pilot's C6 was the less
+  stringent test of the two despite the deliberate enrichment.
+
+  C6 ON EACH POPULATION, REPORTED SEPARATELY AND NOT POOLED.
+                                      pilot               full
+    isolates                             95              8,144
+    odds ratio                         2.46               0.84
+    Fisher's exact p                 0.1447             0.3582
+    95% CI                     [0.86, 7.04]       [0.59, 1.18]
+    MH OR by ST                         n/a               2.13
+
+    These are two separate estimates on two populations that differ in
+    how they were assembled, not two samples of one population. They are
+    not pooled and no combined estimate is offered: pooling would
+    average away the comparability problem this section exists to
+    report. The registered criterion is evaluated on each population in
+    its own right.
+
+  QC agreement over the 100 isolates both runs measured:
+    same pass/fail verdict      100 of 100
+    same recorded fail reasons  5 of 5 that failed in either run
+  The measurement is reproducible across runs and manifests.
+
+PHENOTYPE AND TYPING DISTRIBUTIONS
+------------------------------------------------------------------------
+  Phenotype across the clustered population:
+    susceptible         53    55.8%
+    resistant           42    44.2%
+
+  MLST: 95 of 95 typed (100.0%), 62 distinct STs
+  Concordance with lineages: AMI 0.6430, ARI 0.6013
+    sequence types split across lineages : 0 of 62
+    lineages merging several STs         : 8 of 35
+
+  Resistance prevalence by lineage size, which is where a confounded
+  partition would show itself:
+    band          isolates  resistant  prevalence
+    singletons          20          9      45.0%
+    2-4                 26         13      50.0%
+    5-24                49         20      40.8%
+
+GATE: ARE THE REGISTERED CRITERIA SATISFIED?
+------------------------------------------------------------------------
+  Population assessed: 95 isolates (pilot).
+  The six criteria below are the registered set, from
+  configs/lineage.yaml gate.pilot_must_pass. Nothing else counts here.
+
+  C1_label_leakage                 pass (pre-registered concern not supported)
+  C2_structure                     pass
+  C3_reproducibility               pass
+  C4_biological_plausibility       pass
+  C5_confounding                   pass (measured and reported)
+  C6_fragmentation_robustness      pass (not demonstrated, underpowered)
+
+  No registered criterion failed, so the gate in configs/lineage.yaml is
+  met. It is met on 5 outright passes out of 6:
+  C6_fragmentation_robustness is qualified or not demonstrated, and the
+  gate counts only an outright failure as blocking. Whether that is
+  sufficient is the reviewer's call, not this script's.
+
+  Outside the gate -- C2-S supplementary assessment: PASS
+  Not one of the registered six, not counted above, and it neither
+  unblocks nor blocks anything on its own. See the C2-S section.
+
+  Criteria passing only as 'not demonstrated', a distinction that
+  should travel with any result built on these lineages:
+    - C6_fragmentation_robustness
+
+  The numbers those rest on, and the related C1 figure:
+    C6's fragmentation test: odds ratio 2.46 at p = 0.145.
+    C1's within-ST test: 117 informative pairs (a pass, but on thin evidence).
+  Both must be re-run on the full cohort, where they have power, and
+  BEFORE the M7 splits are relied upon -- not merely alongside them.
+
+  No full-cohort processing has been started. The 8,170-genome run is
+  roughly 13 GB of input and is a deliberate, separate decision.
+
+WHAT THIS DOES NOT ESTABLISH
+------------------------------------------------------------------------
+  Phylogroup assignment (ClermonTyping) is not included. The roadmap
+  lists it alongside MLST as a biological cross-check and it is not
+  done: it is a GitHub tool rather than a pinnable conda package, and
+  adding an unpinned dependency to satisfy a cross-check that MLST
+  already provides would trade reproducibility for redundancy. MLST at
+  95 of 95 typed is the stronger check of the two. Recorded as a
+  deliberate omission, not an oversight.
+
+  These lineages are defined on 95 isolates. Cluster labels do NOT carry over
+  between runs on different isolate sets: adding or removing genomes merges
+  and splits these groups, so L001 in one run and L001 in another are not
+  the same lineage. Any re-run must assign labels afresh.
+
+EXACT PROVENANCE
+------------------------------------------------------------------------
+  Software, as observed in the environment rather than as declared:
+    mash       2.3   (required 2.3)
+    mlst       2.35.0   (required 2.35.0)
+    poppunk    2.7.8   (required 2.7.8)
+    graph-tool 2.98   (constraint <3)
+    setuptools 80.10.2   (constraint <81)
+    python     3.12.10
+
+  Parameters:
+    sketch size             10000
+    k-mer                   21
+    MLST scheme             ecoli_achtman_4
+    linkage                 average
+    distance threshold      0.011500
+    C1 label source         our own AMRFinderPlus run
+
+  Input checksums (SHA-256, first 16 hex digits):
+    f648c15c99083bfb  configs/lineage.yaml
+    a3fd5ea87e76a9f3  configs/amrfinder.yaml
+    b72295eff0a8a3e5  configs/lineage_versions.lock.json
+    cb933203a80d8cee  data/metadata/pilot_manifest.tsv
+    9b2444c921506e5a  data/interim/assembly_qc_pilot.csv
+    9f2a979cd33c4b10  data/interim/lineage/sketch_pilot/mash_triangle.txt
+
+  Commands, in order (1 of 7 recorded by the step itself; the rest reconstructed):
+    [rebuilt]   .venv\Scripts\python.exe scripts/05_download_genomes.py --manifest pilot
+    [rebuilt]   .venv\Scripts\python.exe scripts/08_assembly_qc.py --manifest pilot
+    [rebuilt]   .venv\Scripts\python.exe scripts/10_compare_portal.py --manifest pilot --fetch-only
+    [rebuilt]   .venv\Scripts\python.exe scripts/12_setup_lineage.py
+    [rebuilt]   .venv\Scripts\python.exe scripts/13_lineage_evaluate.py --manifest pilot
+    [recorded]  .venv\Scripts\python.exe scripts/14_lineage_cluster.py --manifest pilot --verify-determinism
+    [rebuilt]   .venv\Scripts\python.exe scripts/15_lineage_validate.py --manifest pilot
+
+  A reconstructed line shows the step that ran, not necessarily every
+  flag it ran with. Only the lines marked recorded are known to
+  reproduce the run.
+
+M5 REVIEW: THE FOUR QUESTIONS
+========================================================================
+  Answered from the measurements above. The fourth is left open on
+  purpose: this report is the decision gate, not the decision.
+
+  1. IS THE SELECTED LINEAGE METHOD DEFENSIBLE?
+
+     What supports it:
+       - Candidates were compared on measurements, not preference. PopPUNK
+         was run to completion and rejected on its cluster-size
+         distribution, which is recorded with the numbers that produced
+         it rather than as a verdict.
+       - C1, the criterion with veto power: pass (pre-registered concern not supported).
+       - Concordance with MLST: AMI 0.6430, ARI 0.6013.
+       - Assignments reproduce byte-identically across two
+         independent processes under different hash seeds.
+       - Every tool version is pinned and verified as observed rather
+         than declared.
+
+     What a reviewer should weigh against it:
+       - The threshold-selection procedure is NOT part of the
+         registration. It was written alongside the pilot analysis and
+         is documented retrospectively in the Stage 2 record. It is
+         deterministic and now fully specified, but it does not carry
+         pre-specified authority, and a reviewer may reasonably weigh it
+         as a post-hoc choice.
+       - The selection objective maximises agreement with MLST. That
+         makes the lineages partly a restatement of sequence types
+         rather than an independent population structure, which is a
+         real limitation of the objective and not a defect of its
+         implementation.
+
+  2. DID THE REGISTERED CRITERIA ACTUALLY PASS?
+
+     Registered criteria: 6. Population: 95 isolates.
+
+     Passed outright          5
+       C1_label_leakage
+       C2_structure
+       C3_reproducibility
+       C4_biological_plausibility
+       C5_confounding
+     Passed but NOT DEMONSTRATED 1
+       C6_fragmentation_robustness      pass (not demonstrated, underpowered)
+     QUALIFIED                0
+     Failed                   0
+
+     5 + 1 + 0 + 0 = 6 of 6 registered criteria accounted for.
+
+     A criterion recorded as 'not demonstrated' is not a pass that has
+     been earned. It means the test ran and failed to resolve the
+     question, so the gate is satisfied on a technicality that a
+     reviewer is entitled to reject. The distinction is kept in every
+     section rather than collapsed into a pass count.
+
+     Outside the registered set, and not counted above:
+       C2-S supplementary structural assessment: PASS
+       Not preregistered, not part of the gate, did not select the
+       operating point. See the C2-S section.
+
+  3. WHICH QUESTIONS REMAIN UNRESOLVED?
+
+     1. C6_fragmentation_robustness: the test ran and did not resolve
+     the question. See that criterion's section for the interval, which
+     says what effect sizes remain compatible with the data.
+
+     2. C6 conditioned on population structure: not estimable on this
+     population, so whether the fragmentation association is technical
+     or structural is unanswered.
+
+     3. C6's sensitivity to the QC cut: the odds ratio moves 1.25 to
+     2.64 as the contig threshold is tightened, so the result is a
+     statement about the tail of the quality distribution rather than a
+     stable property.
+
+     4. 20 isolates (21.1%) are singletons. A singleton cannot serve as
+     a held-out lineage, so M7's fold construction needs a stated rule
+     for them that does not exist yet.
+
+     5. Phylogroup assignment (ClermonTyping) is deliberately omitted,
+     so the only biological cross-check is MLST. Recorded as a choice,
+     not an oversight, but it means one axis of plausibility is
+     unexamined.
+
+     6. The selection procedure is documented retrospectively rather
+     than preregistered, so its authority rests on being deterministic
+     and disclosed, not on having been fixed in advance.
+
+  4. IS THE COHORT READY FOR M6 MODELLING?
+
+     This report does not answer that. The six-criterion report is the
+     decision gate, and a script that printed 'ready' would be making
+     the call it exists to inform, from the same numbers the reviewer is
+     being asked to weigh.
+
+     What is established:
+       - A reconciled population: every one of the 100 declared
+         isolates is accounted for through to a lineage or a stated
+         exclusion, and the counts balance.
+       - A partition of 95 isolates into 35 lineages, reproducible
+         byte-identically, with the method and parameters recorded.
+       - 5 of 6 registered criteria passed outright.
+
+     What a yes would additionally require the reviewer to accept:
+       - that a 'not demonstrated' criterion is adequate for the use
+         the lineages will be put to;
+       - that lineages selected to agree with MLST are a meaningful
+         basis for testing generalisation to unseen population
+         structure, given that agreement was the selection objective;
+       - that the unresolved items in question 3 do not bear on the M6
+         claim, or that they will be resolved before M7 relies on them.
+
+     The milestone worth claiming is not that 95 genomes were typed and
+     clustered. It is whether the population and lineage structure are
+     defensible enough that a later generalisation result means
+     something. That judgement is the reviewer's.
+
+NEXT STEP
+------------------------------------------------------------------------
+  Confirm the full-cohort run, which re-tests C1 and C6 with power, then
+  M6 scale-up. The M4 baseline and all its outputs are untouched by this
+  milestone.
