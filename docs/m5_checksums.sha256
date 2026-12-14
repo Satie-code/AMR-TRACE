@@ -2,7 +2,7 @@
 #
 # Verify with:  sha256sum -c docs/m5_checksums.sha256
 # Paths are relative to the repository root.
-# Recorded at commit 03c072c5a8e5a21ca447b2f5e7a3908e0c58f201
+# Recorded at commit 309df03b2be95ea66fa49341e1290107d18361b2
 #
 # Digests cover the completed M5 analysis. Nothing here was recomputed to
 # produce this file; the bytes are the ones the reported results came from.
@@ -10,7 +10,7 @@
 # VERSIONED IN THIS REPOSITORY
 # Bytes and digest travel together, so either can check the other.
 #
-3e3895902365f50bcb086415e2eee19eedd38b7441232d3589fbfb75296af9a4  results/tables/lineage_validation_full.txt
+76b681b7997e6bbf16407d8df03b7c411ba62d35b17684b6aed20fa318cd43d3  results/tables/lineage_validation_full.txt
 2f7b2635e997aa8e62965b4dc75c986e9c051783308ae627c6ab28f051603893  results/tables/lineage_validation_pilot.txt
 0a63b09732febdaeab16b3c7e9d915c5f1ed0dadb943187b0d48cf911a28db43  results/tables/lineage_threshold_sensitivity_full.csv
 9b6f895feea3c444b636686feca9a70f64cf0f0a7bb7ca227f6971091372e04c  results/tables/lineage_threshold_sensitivity_pilot.csv
@@ -47,7 +47,9 @@ b72295eff0a8a3e562e2f4bcd055b7b5c56aa1b122d47fb8738f4b0dc859bdf7  configs/lineag
 # MILESTONE RECORDS
 # Tracked by git; digested so a copy taken elsewhere can still be checked.
 #
-a7bc620614fbfaf5e0257a169f823ac681abe2bc0f21ba0c6cc7646976aa634f  docs/02_roadmap_v01_to_v02.md
-1015f3f58d49f70a6ce06ebd553ef287f1b71baadd993e1a469e232d8dcd6e12  docs/03_m5_to_m6_handoff.md
+cc7fff924751af28e230ebd6af1e895c15d1d5d62f3d37f87d2ba7a6e002c729  docs/02_roadmap_v01_to_v02.md
+0ad2e53486cde441046e28d530c04405071521ecb5f344a4ab5327d6dfbca47a  docs/03_m5_to_m6_handoff.md
+708735f5d2d219a6d560c9ed62a368e89f2479b7eab320500b3574fb37d0afa1  docs/04_m5_review.md
 2aaa1ae7f45c6ccd27cd5a7cc40464d13aba0fdd28b5f62de3b7b6293d521c0a  scripts/verify_m5_consistency.py
+deeb90c1c123a30810cc212d55439c5c3c18061d5d76fe2184c1737d155a4667  scripts/make_m5_checksums.py
 #
