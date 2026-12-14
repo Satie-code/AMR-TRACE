@@ -1372,7 +1372,21 @@ def main() -> int:
             crude = prim["odds_ratio"]
             stratified = mh["odds_ratio"]
             add("")
-            if stratified < crude - 0.2:
+            # Crossing 1 means the two analyses disagree about the DIRECTION
+            # of the association. "Weakens" and "strengthens" cannot say that.
+            crossed = (crude - 1.0) * (stratified - 1.0) < 0
+            if crossed:
+                verdict = (
+                    "They sit on OPPOSITE SIDES OF 1, so the two analyses "
+                    "disagree about the direction of the association and not "
+                    "merely its size. Within sequence types the more "
+                    "fragmented assemblies are MORE likely to be singletons; "
+                    "across the whole cohort they appear less likely. A rare "
+                    "sequence type supplies singletons whatever their assembly "
+                    "quality, and those isolates are not especially "
+                    "fragmented, which is the kind of structure that produces "
+                    "such a reversal.")
+            elif stratified < crude - 0.2:
                 verdict = (
                     "Conditioning on sequence type WEAKENS the association, so "
                     "part of the crude effect was population structure rather "
@@ -1390,6 +1404,37 @@ def main() -> int:
                 f"Crude {crude:.2f} against stratified {stratified:.2f}. "
                 + verdict, indent="    "):
                 add(line)
+
+            # Where the registered verdict and the controlled estimate
+            # disagree, say so next to both rather than leaving a reader to
+            # compare numbers across subsections. The criterion is unchanged.
+            s_low, s_high = mh.get("ci_low"), mh.get("ci_high")
+            crude_p = prim.get("p_value")
+            if (s_low is not None and s_high is not None and crude_p is not None
+                    and (s_low > 1.0 or s_high < 1.0) and crude_p >= 0.05):
+                add("")
+                add("    THE REGISTERED VERDICT AND THIS ESTIMATE DISAGREE.")
+                for line in _wrapped(
+                    f"C6 is recorded as 'not demonstrated' because the "
+                    f"registered test -- the crude 2x2 by Fisher's exact test "
+                    f"-- returns p = {crude_p:.4f}. The stratified interval "
+                    f"[{s_low:.2f}, {s_high:.2f}] excludes 1. On the "
+                    f"better-controlled analysis there IS an association; on "
+                    f"the registered one there is no demonstrated "
+                    f"association. Both are reported and neither is "
+                    f"suppressed.", indent="    "):
+                    add(line)
+                add("")
+                for line in _wrapped(
+                    "The registered criterion is deliberately left as it "
+                    "stands. It was specified in advance, and rewriting it "
+                    "after seeing which version gives a significant answer is "
+                    "how a preregistration stops meaning anything. The "
+                    "consequence is that C6's recorded verdict understates "
+                    "the evidence for an association rather than overstating "
+                    "it, and the verdict and this estimate should be read "
+                    "together.", indent="    "):
+                    add(line)
         else:
             for line in _wrapped(
                 f"NOT ESTIMABLE on this population. "
@@ -1859,7 +1904,20 @@ def main() -> int:
             f"criterion's section for the interval, which says what effect "
             f"sizes remain compatible with the data.")
     if c6:
-        mh_or = (c6.get("structure_stratified") or {}).get("odds_ratio")
+        strat = c6.get("structure_stratified") or {}
+        s_lo, s_hi = strat.get("ci_low"), strat.get("ci_high")
+        c_p = (c6.get("primary") or {}).get("p_value")
+        if (s_lo is not None and s_hi is not None and c_p is not None
+                and (s_lo > 1.0 or s_hi < 1.0) and c_p >= 0.05):
+            open_items.append(
+                f"C6's registered verdict disagrees with its own "
+                f"structure-controlled estimate: the crude test gives "
+                f"p = {c_p:.4f} and no demonstrated association, while the "
+                f"Mantel-Haenszel interval [{s_lo:.2f}, {s_hi:.2f}] excludes "
+                f"1. Which of the two should govern a downstream decision is "
+                f"not settled here, and the registered criterion was not "
+                f"rewritten to resolve it.")
+        mh_or = strat.get("odds_ratio")
         if mh_or is None:
             open_items.append(
                 "C6 conditioned on population structure: not estimable on this "

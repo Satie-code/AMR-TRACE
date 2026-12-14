@@ -1384,3 +1384,48 @@ def test_the_audit_reports_the_qc_gate_bias_it_found(cfg):
         assert "IS phenotype-biased" in flat, (
             "the interval excludes 1 but the audit does not say so plainly")
         assert "must be" in flat and "downstream" in flat
+
+
+def test_a_sign_reversal_is_reported_as_one(cfg):
+    """Crude 0.84 against stratified 2.13 is not a change of magnitude but of
+    direction. "Strengthens the association" cannot convey that the two
+    analyses disagree about which way the association runs."""
+    source = (SCRIPTS / "15_lineage_validate.py").read_text(encoding="utf-8")
+    assert "crossed = (crude - 1.0) * (stratified - 1.0) < 0" in source
+
+    audit = PROJECT_ROOT / cfg["outputs"]["validation_audit"].format(manifest="full")
+    if not audit.exists():
+        pytest.skip("no cohort audit")
+    flat = " ".join(audit.read_text(encoding="utf-8").split())
+    import re
+    # Anchored digits: [\d.]+ swallowed the sentence's full stop ("2.13.").
+    found = re.search(r"Crude (\d+\.\d+) against stratified (\d+\.\d+)", flat)
+    if not found:
+        pytest.skip("no stratified estimate")
+    crude, strat = float(found.group(1)), float(found.group(2))
+    if (crude - 1.0) * (strat - 1.0) < 0:
+        assert "OPPOSITE SIDES OF 1" in flat, (
+            f"crude {crude} and stratified {strat} straddle 1 but the audit "
+            f"does not say the direction disagrees")
+        assert "STRENGTHENS" not in flat
+
+
+def test_a_contradicted_verdict_says_so_and_is_not_rewritten(cfg):
+    """Where the registered test finds nothing and the structure-controlled
+    interval excludes 1, the report must say both and must not quietly adopt
+    whichever answer is significant."""
+    audit = PROJECT_ROOT / cfg["outputs"]["validation_audit"].format(manifest="full")
+    if not audit.exists():
+        pytest.skip("no cohort audit")
+    text = audit.read_text(encoding="utf-8")
+    flat = " ".join(text.split())
+    if "THE REGISTERED VERDICT AND THIS ESTIMATE DISAGREE" not in flat:
+        pytest.skip("no disagreement on this population")
+    assert "Both are reported and neither is suppressed" in flat
+    assert "deliberately left as it stands" in flat
+    # The verdict itself must be untouched by the disagreement.
+    assert "C6_fragmentation_robustness      pass (not demonstrated" in text
+    # And it must reach the unresolved list.
+    section = text[text.index("3. WHICH QUESTIONS REMAIN UNRESOLVED?"):
+                   text.index("4. IS THE COHORT READY")]
+    assert "disagrees with its own" in " ".join(section.split())
