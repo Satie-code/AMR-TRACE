@@ -237,23 +237,135 @@ no abstract sentence.
 
 ### Confirmatory — fixed by this document, before any result
 
-1. **The primary experiment.** Regime A (stratified random CV) against regime B
-   (grouped CV on the pinned lineage assignments), on the gated population, with
-   the M4 rule as a row in every table. The pre-registered expectation, recorded
-   now: **B scores lower than A.** If it does not, either the split is leaking
-   or the lineages are not capturing structure, and both are reportable
-   failures rather than good news.
-2. **The two M6 questions still open.** Does the portal's Fast/Full annotation
-   mode associate with phenotype at full scale? Does fragmentation cost distinct
-   features once there are enough fragmented assemblies? Both were registered as
-   M6's questions and both were underpowered on 100 genomes.
-3. **C1 re-tested on this project's own determinant calls.** Currently it rests
-   on the portal cache, with 33 clustered isolates never annotated by that
-   source. M6 removes the substitution; the test is the same within-ST
-   comparison, pre-specified, with the same statistic.
+Three items. Each is specified to the point where the analysis could be run by
+someone who disagrees with the expected answer.
 
-Question 1 of M6's original three — whether QC failure is associated with
-phenotype at n = 8,170 — is **already answered** (§3) and is not re-opened.
+#### 5.1 The primary experiment: regime A against regime B
+
+| | |
+|---|---|
+| **Population** | Gated, 8,144, pinned by the §1 digest |
+| **Features** | M6 feature matrix, `min_isolate_count: 2` as configured |
+| **Primary model** | Regularised logistic regression |
+| **Secondary models** | Random forest, gradient boosting — reported, not primary |
+| **Folds** | k = 5, **both** regimes |
+| **Regime A** | `StratifiedKFold(5)` |
+| **Regime B** | `StratifiedGroupKFold(5)`, groups = `lineage` |
+| **Repeats** | 10, seeds 0–9, the **same seeds in both regimes** |
+| **Tuning** | Inner 5-fold, inside the training fold only |
+| **Primary endpoint** | **AUROC** |
+| **Primary statistic** | Δ = AUROC(A) − AUROC(B), paired by seed |
+| **Pre-registered expectation** | **Δ > 0** — B scores lower |
+
+**Why k = 5 and not 10.** The largest lineage holds 736 isolates. At k = 10 an
+ideal fold is 814, so that one lineage is 0.90 of a fold and cannot be placed
+without severely unbalancing the split. At k = 5 it is 0.45 of a fold. This is
+a property of the cohort, fixed before any model runs.
+
+**Why AUROC and not AUPRC.** 320 of the 570 lineages are phenotype-pure, so
+grouped folds have widely varying resistance prevalence by construction. AUPRC
+moves with prevalence, so an A-versus-B difference in AUPRC would partly
+measure the prevalence instability that regime B creates rather than any loss
+of skill. AUROC is prevalence-invariant and is therefore the only one of the
+two that answers the question asked. AUPRC is still reported, as a secondary
+quantity, with per-fold prevalence beside it.
+
+**Why logistic regression is primary.** The question is the size of the A/B
+gap, not which model wins. The simplest model makes it least likely that the
+gap is an artefact of tuning depth, and it is the one whose behaviour on small
+grouped folds is most predictable.
+
+**How Δ is summarised, and what the interval is not.** Δ is computed per seed,
+on matched splits, and reported as the mean with a 10th–90th percentile range
+across the 10 repeats. That range is **descriptive**. Repeated cross-validation
+folds share training data, so the usual variance estimators are
+anticonservative; the range is not a confidence interval and no p-value is
+computed from it. Saying this now prevents the range being promoted to a test
+once the numbers exist.
+
+**Mandatory reporting with the primary result:** the per-fold resistance
+prevalence range under regime B, the number of lineages in each test fold, and
+the M4 rule as a row in every table.
+
+**Falsification, stated in advance.** If Δ ≤ 0 — regime B scoring at or above
+regime A — that is **not** a favourable result. It means either the grouped
+split is leaking or the lineages are not capturing structure that the model
+uses. Both are reportable failures, and the leak-injection test below is what
+distinguishes them.
+
+**Validation, before any result is believed:**
+
+- an assertion that no lineage appears on both sides of any regime B split;
+- a **leak-injection test** — copy a training isolate into the test fold and
+  confirm regime B's score rises. If it does not, the test is measuring
+  nothing and the whole comparison is void;
+- an assertion that every preprocessing step is fitted on training folds only.
+
+#### 5.2 The two remaining confirmatory questions
+
+Both need the M6 annotation, so neither can be answered from data now on disk,
+and both have a registered prior expectation taken from the pilot.
+
+**Q-A. Does fragmentation cost distinct AMR features?**
+
+This is the QC gate's entire stated justification, and the pilot did not
+support it: QC-failed and QC-passed assemblies had the **same** median count of
+distinct features (8.0), and ρ(distinct features, contig count) was only
+**−0.178** on 100 genomes.
+
+- *Test:* Spearman ρ between `number_of_contigs` and the count of distinct AMR
+  features per assembly, over all 8,170 annotated isolates, with the
+  contig-quartile comparison reported alongside.
+- *Registered expectation:* ρ stays near zero. The pilot's −0.178 is the prior.
+- *Pre-stated consequence, both directions.* If ρ is materially negative, the
+  gate gains the justification it currently lacks and §3's ungated arm becomes
+  a robustness check. If ρ stays near zero at n = 8,170, **the gate's stated
+  rationale is not supported by the project's own data**, and Decision 5's
+  Option B — drop the gate — becomes live on evidence rather than preference.
+  Fixing both readings now is the point: this question has a result that would
+  be uncomfortable, and that is exactly the kind that gets reinterpreted.
+
+**Q-B. Does agreement between our annotation and the portal depend on
+annotation mode?**
+
+This bears directly on C1, which rested on portal labels throughout M5. The
+pilot already shows a gap: median Jaccard **0.8000** for Fast (n = 73) against
+**1.0000** for Full (n = 25), overall 0.8333.
+
+- *Test:* per-assembly Jaccard of our element set against the portal's, by
+  `annotation_tool_mode`, over the 8,111 clustered isolates with portal rows;
+  Mann–Whitney with effect size, the same statistic C1 uses.
+- *Registered expectation:* Full agrees better than Fast, as on the pilot.
+- *Pre-stated limit, which no amount of data removes.* Mode and tool version
+  are **perfectly collinear** in this cache — all 56,616 Fast rows are
+  mettannotator 1.5.0 and all 23,464 Full rows are 1.6.0, with no crossover.
+  The test therefore measures mode, version and parameters **combined** and
+  cannot attribute the difference to any one of them. This is the confound the
+  roadmap already names for M3; it is recorded here so the M6 result is not
+  reported as a mode effect.
+
+#### 5.3 C1, re-tested on this project's own determinant calls
+
+C1 currently rests on the portal cache, with 33 of the 8,144 clustered isolates
+never annotated by that source — for those, a `false` in
+`carries_target_determinant` means "no record", not "no gene". M6 removes the
+substitution. Same within-ST comparison, same statistic, same pre-specification
+as the registered criterion.
+
+#### What is no longer in the confirmatory set, and why
+
+- **Whether QC failure is associated with phenotype at n = 8,170** is
+  **already answered** (§3) and is not re-opened.
+- **Whether annotation mode associates with phenotype** has been **demoted to
+  exploratory**, for two reasons, both recorded rather than quietly applied.
+  First, it needs no M6 output: `annotation_tool_mode` is a portal field
+  already on disk for all 8,111 annotated clustered isolates, so it was never
+  gated on the annotation run and does not belong among M6's questions.
+  Second, and decisively, **its 2×2 table was inspected on 2026-12-14 while
+  this protocol was being drafted**, during a check that the field existed and
+  was usable. Having seen the table, nobody can call a test of it blind. It is
+  answerable today, as a declared non-blind analysis, and Q-B above is the
+  mode question that genuinely needs M6.
 
 ### Exploratory — reported as such
 
@@ -319,4 +431,9 @@ section does not pretend otherwise.
 | 2 | ClermonTyping + ECTyper, or accept no independent validation | **decide — scope** |
 | 3 | Report both ways | decided; trigger already fired |
 | 4 | Stratified governs design, crude keeps the verdict | **approve** |
-| 5 | Confirmatory set of three; all else exploratory | **approve** |
+| 5.1 | A/B mechanics: k = 5, LR primary, AUROC, Δ paired by seed, B expected lower | **approve** |
+| 5.1 | Δ ≤ 0 declared a failure in advance, not a good result | **approve** |
+| 5.2 | Q-A fragmentation vs distinct features, with both readings pre-stated | **approve** |
+| 5.2 | Q-B portal agreement by annotation mode, confound stated | **approve** |
+| 5.2 | Mode-vs-phenotype demoted to exploratory: its table was seen on 2026-12-14 | **note** |
+| 5 | Nothing moves to confirmatory after a result is seen | **approve** |

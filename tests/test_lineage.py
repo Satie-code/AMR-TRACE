@@ -1762,3 +1762,61 @@ def test_the_m6_protocol_pins_the_lineage_definition_it_claims():
     assert "registered verdict is not restated or revised" in flat.lower()
     # And the independent-validation limit must be stated, not implied.
     assert "must not be reported as confirmation" in flat
+
+
+def test_the_ab_mechanics_rest_on_facts_that_still_hold():
+    """Section 5.1 justifies k=5 over k=10 and AUROC over AUPRC from properties
+    of this cohort, not from preference. If those properties change the
+    justification has to be rewritten, so they are asserted here."""
+    import pandas as pd
+
+    flat = " ".join((PROJECT_ROOT / "docs" / "05_m6_protocol.md")
+                    .read_text(encoding="utf-8").split())
+    assignments = pd.read_csv(
+        PROJECT_ROOT / "data" / "processed" / "lineage_assignments_full.csv",
+        dtype=str)
+
+    sizes = assignments["lineage"].value_counts()
+    n = len(assignments)
+    assert str(sizes.iloc[0]) in flat, "the largest-lineage figure moved"
+    # k=10 would put one lineage at ~0.9 of a fold; k=5 halves that.
+    assert round(sizes.iloc[0] / (n / 10), 2) == 0.90
+    assert round(sizes.iloc[0] / (n / 5), 2) == 0.45
+    assert f"{n // 10:,}" in flat
+
+    # AUPRC is rejected because grouped folds have unstable prevalence, which
+    # follows from how many lineages carry only one phenotype.
+    pure = int((assignments.groupby("lineage")["phenotype"].nunique() == 1).sum())
+    assert f"{pure} of the {len(sizes)}" in flat
+    assert "prevalence-invariant" in flat
+
+    # A result that looks good must already be declared a failure.
+    assert "Δ ≤ 0" in flat or "not** a favourable result" in flat
+    assert "leak-injection test" in flat
+
+
+def test_q_b_states_a_confound_that_is_real():
+    """Q-B says mode and tool version are perfectly collinear, so the test
+    cannot attribute a difference to mode. If a crossover ever appears the
+    stated limit is wrong and the question could be sharpened."""
+    import pandas as pd
+
+    flat = " ".join((PROJECT_ROOT / "docs" / "05_m6_protocol.md")
+                    .read_text(encoding="utf-8").split())
+    portal = pd.read_csv(
+        PROJECT_ROOT / "data" / "interim" / "portal_genotype_full.csv",
+        dtype=str)
+
+    pairs = portal.groupby("annotation_tool_mode")["annotation_tool_version"] \
+                  .nunique()
+    assert (pairs == 1).all(), (
+        "a mode now spans more than one tool version; the protocol's "
+        "collinearity claim no longer holds")
+    counts = portal["annotation_tool_mode"].value_counts()
+    assert f"{counts['Fast']:,} Fast rows" in flat
+    assert f"{counts['Full']:,} Full rows" in flat
+
+    # The demotion must stay disclosed rather than quietly applied.
+    assert "demoted to exploratory" in flat
+    assert "2026-12-14" in flat
+    assert "nobody can call a test of it blind" in flat
