@@ -119,7 +119,14 @@ def shape_of(labels: pd.Series) -> dict:
     }
 
 
-def containment(inner: pd.Series, outer: pd.Series) -> dict:
+# MLST writes "-" for an isolate it cannot type; a missing value reads back as
+# "nan". Neither is a sequence type, and script 13 already excludes both when
+# counting STs.
+UNTYPED_ST = ("-", "nan", "")
+
+
+def containment(inner: pd.Series, outer: pd.Series,
+                drop_inner: tuple = UNTYPED_ST) -> dict:
     """How cleanly `outer` contains `inner`.
 
     For lineages against sequence types, the biologically right answer is not
@@ -128,15 +135,32 @@ def containment(inner: pd.Series, outer: pd.Series) -> dict:
     because that means the clustering is cutting through a clonal group. The
     two directions are therefore reported separately -- a single agreement
     score conflates "wrongly split" with "correctly coarser".
+
+    `drop_inner` names inner values that are not groups at all. This matters
+    more than it looks: the untyped isolates are unrelated to EACH OTHER, so
+    treating them as one sequence type both adds one to the denominator and
+    guarantees a split, because isolates with nothing in common land wherever
+    their genomes put them. Counting that as the worst split sequence type
+    describes the untyped group rather than the clustering, which is exactly
+    what an earlier version of this report did.
+
+    The outer denominator is taken BEFORE the drop, deliberately: every lineage
+    exists whether or not it holds a typed isolate, so "N of 570 lineages" has
+    to keep counting all 570.
     """
     frame = pd.DataFrame({"inner": inner.astype(str), "outer": outer.astype(str)})
+    outer_groups = int(frame["outer"].nunique())
+    dropped = int(frame["inner"].isin(drop_inner).sum()) if drop_inner else 0
+    if drop_inner:
+        frame = frame[~frame["inner"].isin(drop_inner)]
     split = frame.groupby("inner")["outer"].nunique()
     merged = frame.groupby("outer")["inner"].nunique()
     return {
         "inner_groups": int(len(split)),
         "inner_split_across_outer": int((split > 1).sum()),
-        "outer_groups": int(len(merged)),
+        "outer_groups": outer_groups,
         "outer_merging_inner": int((merged > 1).sum()),
+        "inner_dropped_isolates": dropped,
     }
 
 
@@ -827,8 +851,17 @@ def main() -> int:
     add("C4  BIOLOGICAL PLAUSIBILITY")
     add("-" * 72)
     contain = containment(st, lineage)
+    # Everything in C4 is about sequence types, so it all runs on the typed
+    # isolates. Without this the merge listing prints an "ST-" row and the
+    # split counts describe the untyped group; see containment() above.
+    typed_mask = ~st.isin(UNTYPED_ST)
+    st_typed = st[typed_mask]
+    lineage_typed = lineage[typed_mask]
     add(f"  Agreement with MLST   : AMI {mash_summary['ami_vs_st']:.4f}, "
         f"ARI {mash_summary['ari_vs_st']:.4f}")
+    if contain["inner_dropped_isolates"]:
+        add(f"  Untyped, excluded from the ST counts below : "
+            f"{contain['inner_dropped_isolates']:,} isolates")
     add(f"  STs split across >1 lineage : {contain['inner_split_across_outer']} of "
         f"{contain['inner_groups']}")
     add(f"  Lineages merging >1 ST      : {contain['outer_merging_inner']} of "
@@ -857,10 +890,10 @@ def main() -> int:
                 f"passes outright.", indent="  "):
             add(line)
     else:
-        spread = (pd.DataFrame({"lineage": lineage, "st": st})
+        spread = (pd.DataFrame({"lineage": lineage_typed, "st": st_typed})
                   .groupby("st")["lineage"].nunique())
         spread = spread[spread > 1]
-        sizes = pd.Series(st).value_counts()
+        sizes = pd.Series(st_typed).value_counts()
         split_sizes = sizes.reindex(spread.index).dropna()
         for line in _wrapped(
                 f"{split_n} of the {st_n:,} sequence types ARE split across "
@@ -884,7 +917,8 @@ def main() -> int:
     # removed literature claim was asserting. The list is the evidence; the
     # reader draws the conclusion.
     add("  Every lineage that merges sequence types, with their counts:")
-    merge_frame = pd.DataFrame({"lineage": lineage, "st": "ST" + st})
+    merge_frame = pd.DataFrame({"lineage": lineage_typed,
+                                "st": "ST" + st_typed})
     for name, group in merge_frame.groupby("lineage"):
         if group["st"].nunique() <= 1:
             continue

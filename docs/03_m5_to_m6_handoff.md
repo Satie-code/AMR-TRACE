@@ -60,14 +60,21 @@ anything from no bias to a very large one. Only the cohort's 26 failures across
 
 ## 2. C4 is qualified: containment does not hold
 
-**50 of 1,064 sequence types are split across lineages** — 4.7% of sequence
-types, but covering **1,942 of 8,144 isolates (23.8%)**. A split ST reaches a
-median of 2 lineages and at most **45**.
+**49 of 1,063 sequence types are split across lineages** — 4.6% of sequence
+types, but covering **1,880 of 8,144 isolates (23.1%)**. A split ST reaches a
+median of 2 lineages and at most **32**.
 
-The other direction is unchanged in character: 209 of 570 lineages merge
+The other direction is unchanged in character: 204 of 570 lineages merge
 sequence types, with one ST accounting for a median 67% of each lineage's
 isolates (quartiles 50–83%) — the shape of coarsening, a dominant ST with a
 tail of rare ones, rather than large STs fused together.
+
+> **These figures were corrected on 2026-12-14.** The first cohort audit
+> counted MLST's untyped group (62 isolates it could not type) as a sequence
+> type, giving 50 of 1,064, 23.8% of isolates, 209 merging lineages, and a
+> worst case of 45 lineages that was the untyped group's scatter rather than
+> any real ST. The dominant-ST share is unchanged, the C4 verdict is unchanged,
+> and the pilot was never affected. See [`04_m5_review.md`](04_m5_review.md).
 
 **Why the two directions are not symmetric.** A lineage containing several
 sequence types is what a lineage *is*; a clonal complex properly contains

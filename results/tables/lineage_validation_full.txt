@@ -284,8 +284,9 @@ C3  REPRODUCIBILITY
 C4  BIOLOGICAL PLAUSIBILITY
 ------------------------------------------------------------------------
   Agreement with MLST   : AMI 0.8699, ARI 0.8296
-  STs split across >1 lineage : 50 of 1064
-  Lineages merging >1 ST      : 209 of 570
+  Untyped, excluded from the ST counts below : 62 isolates
+  STs split across >1 lineage : 49 of 1063
+  Lineages merging >1 ST      : 204 of 570
 
   The two directions matter differently and a single agreement score
   hides that. A lineage containing several sequence types is what a
@@ -294,10 +295,10 @@ C4  BIOLOGICAL PLAUSIBILITY
   the opposite -- the partition cutting through a unit MLST calls one
   thing -- and that is what the criterion tests.
 
-  50 of the 1,064 sequence types ARE split across lineages, so the
-  criterion is qualified rather than passed. That is 4.7% of sequence
-  types, covering 1,942 of 8,144 isolates (23.8%). A split ST reaches a
-  median of 2 lineages and at most 45.
+  49 of the 1,063 sequence types ARE split across lineages, so the
+  criterion is qualified rather than passed. That is 4.6% of sequence
+  types, covering 1,880 of 8,144 isolates (23.1%). A split ST reaches a
+  median of 2 lineages and at most 32.
 
   Whether each split is a real violation or an artefact of where a
   continuous distance was cut is not settled by this count, and the
@@ -305,25 +306,25 @@ C4  BIOLOGICAL PLAUSIBILITY
   containment, and containment does not hold.
 
   Every lineage that merges sequence types, with their counts:
-    L001  55 isolates: ST770 x44, ST9935 x7, ST- x2, ST10633 x1, ST16883 x1
+    L001  53 isolates: ST770 x44, ST9935 x7, ST10633 x1, ST16883 x1
     L002  10 isolates: ST2562 x5, ST10053 x2, ST5584 x2, ST747 x1
-    L009  231 isolates: ST117 x200, ST3258 x6, ST4045 x4, ST5940 x4, ST8591 x4, ST5881 x3, ST5796 x2, ST- x2, ST8614 x1, ST10094 x1, ST10631 x1, ST10056 x1, ST9863 x1, ST5935 x1
-    L011  559 isolates: ST131 x537, ST2279 x8, ST9126 x2, ST- x2, ST7221 x1, ST10635 x1, ST13725 x1, ST13711 x1, ST13727 x1, ST13704 x1, ST14887 x1, ST14888 x1, ST5896 x1, ST14207 x1
+    L009  229 isolates: ST117 x200, ST3258 x6, ST4045 x4, ST5940 x4, ST8591 x4, ST5881 x3, ST5796 x2, ST8614 x1, ST10094 x1, ST10631 x1, ST10056 x1, ST9863 x1, ST5935 x1
+    L011  557 isolates: ST131 x537, ST2279 x8, ST9126 x2, ST7221 x1, ST10635 x1, ST13725 x1, ST13711 x1, ST13727 x1, ST13704 x1, ST14887 x1, ST14888 x1, ST5896 x1, ST14207 x1
     L012  12 isolates: ST83 x10, ST676 x2
     L013  15 isolates: ST1385 x13, ST1170 x2
     L014  14 isolates: ST538 x12, ST9711 x2
-    L015  107 isolates: ST428 x52, ST2556 x20, ST429 x17, ST357 x15, ST- x2, ST4219 x1
+    L015  105 isolates: ST428 x52, ST2556 x20, ST429 x17, ST357 x15, ST4219 x1
     L016  5 isolates: ST1597 x3, ST1155 x2
     L018  7 isolates: ST1851 x5, ST5490 x1, ST1896 x1
     L022  12 isolates: ST504 x8, ST5292 x3, ST10976 x1
     L024  200 isolates: ST1193 x152, ST404 x38, ST14 x4, ST550 x2, ST6480 x1, ST13709 x1, ST13734 x1, ST13732 x1
-    L027  56 isolates: ST355 x51, ST1161 x2, ST- x1, ST10043 x1, ST3308 x1
+    L027  55 isolates: ST355 x51, ST1161 x2, ST10043 x1, ST3308 x1
     L030  39 isolates: ST144 x36, ST2626 x2, ST13766 x1
     L032  29 isolates: ST135 x21, ST2554 x4, ST13768 x2, ST13749 x1, ST6998 x1
     L035  56 isolates: ST420 x46, ST569 x8, ST13779 x1, ST11053 x1
     L041  264 isolates: ST95 x229, ST2619 x13, ST421 x7, ST1231 x4, ST647 x1, ST13724 x1, ST13770 x1, ST13780 x1, ST416 x1, ST9241 x1, ST13765 x1, ST6168 x1, ST13707 x1, ST13769 x1, ST5357 x1
     L042  267 isolates: ST73 x236, ST1618 x11, ST13118 x7, ST1735 x2, ST1278 x2, ST13723 x1, ST968 x1, ST5274 x1, ST104 x1, ST13746 x1, ST13747 x1, ST10320 x1, ST13764 x1, ST13774 x1
-    L043  81 isolates: ST12 x72, ST8578 x3, ST544 x2, ST2604 x1, ST- x1, ST13706 x1, ST961 x1
+    L043  80 isolates: ST12 x72, ST8578 x3, ST544 x2, ST2604 x1, ST13706 x1, ST961 x1
     L046  145 isolates: ST127 x142, ST13737 x1, ST13778 x1, ST13700 x1
     L047  11 isolates: ST2015 x9, ST2558 x2
     L050  57 isolates: ST141 x30, ST998 x25, ST12622 x1, ST13738 x1
@@ -333,9 +334,9 @@ C4  BIOLOGICAL PLAUSIBILITY
     L074  17 isolates: ST121 x11, ST28 x2, ST5381 x1, ST5445 x1, ST13710 x1, ST3303 x1
     L089  15 isolates: ST635 x6, ST2531 x5, ST536 x3, ST10694 x1
     L090  7 isolates: ST2606 x5, ST399 x2
-    L091  47 isolates: ST399 x42, ST10066 x3, ST- x1, ST8378 x1
+    L091  46 isolates: ST399 x42, ST10066 x3, ST8378 x1
     L100  44 isolates: ST607 x41, ST10148 x1, ST10622 x1, ST10511 x1
-    L106  6 isolates: ST1818 x3, ST4512 x1, ST- x1, ST16882 x1
+    L106  5 isolates: ST1818 x3, ST4512 x1, ST16882 x1
     L107  63 isolates: ST1434 x59, ST8608 x2, ST10061 x1, ST8601 x1
     L109  22 isolates: ST409 x11, ST1316 x10, ST13748 x1
     L112  6 isolates: ST216 x4, ST8194 x2
@@ -345,54 +346,51 @@ C4  BIOLOGICAL PLAUSIBILITY
     L125  15 isolates: ST398 x14, ST10764 x1
     L139  6 isolates: ST361 x4, ST1294 x2
     L140  32 isolates: ST540 x29, ST4093 x1, ST731 x1, ST10048 x1
-    L143  5 isolates: ST2967 x4, ST- x1
     L149  12 isolates: ST301 x10, ST4590 x1, ST10051 x1
     L152  12 isolates: ST382 x5, ST165 x4, ST189 x3
-    L161  20 isolates: ST617 x11, ST4981 x5, ST1488 x2, ST1284 x1, ST- x1
+    L161  19 isolates: ST617 x11, ST4981 x5, ST1488 x2, ST1284 x1
     L165  12 isolates: ST218 x7, ST6622 x2, ST8616 x1, ST8585 x1, ST10627 x1
     L167  5 isolates: ST1303 x4, ST1785 x1
     L168  4 isolates: ST746 x3, ST2496 x1
-    L176  5 isolates: ST1695 x2, ST- x1, ST10054 x1, ST215 x1
-    L178  4 isolates: ST695 x2, ST8361 x1, ST- x1
+    L176  4 isolates: ST1695 x2, ST10054 x1, ST215 x1
     L180  12 isolates: ST542 x10, ST9528 x1, ST6780 x1
     L181  9 isolates: ST1433 x8, ST5708 x1
     L184  8 isolates: ST206 x3, ST1244 x2, ST9598 x1, ST11356 x1, ST77 x1
-    L191  61 isolates: ST4253 x41, ST10 x14, ST16872 x3, ST16903 x1, ST- x1, ST16884 x1
+    L191  60 isolates: ST4253 x41, ST10 x14, ST16872 x3, ST16903 x1, ST16884 x1
     L192  43 isolates: ST10 x39, ST12185 x3, ST16873 x1
     L194  14 isolates: ST378 x8, ST34 x5, ST5330 x1
-    L207  72 isolates: ST10 x64, ST- x3, ST1137 x2, ST1970 x2, ST11375 x1
+    L207  69 isolates: ST10 x64, ST1137 x2, ST1970 x2, ST11375 x1
     L208  4 isolates: ST10 x2, ST6617 x2
     L209  23 isolates: ST167 x21, ST6690 x1, ST4238 x1
     L211  230 isolates: ST10 x138, ST744 x28, ST34 x16, ST1141 x9, ST227 x5, ST5353 x4, ST43 x3, ST1288 x3, ST1291 x2, ST167 x2, ST16934 x2, ST5339 x1, ST5543 x1, ST8600 x1, ST8596 x1, ST8595 x1, ST1260 x1, ST975 x1, ST10626 x1, ST10628 x1, ST209 x1, ST10049 x1, ST10059 x1, ST4741 x1, ST13638 x1, ST13634 x1, ST13630 x1, ST13632 x1, ST16868 x1
     L215  10 isolates: ST10 x6, ST2500 x2, ST3006 x1, ST13631 x1
     L216  50 isolates: ST10 x30, ST752 x18, ST209 x1, ST3476 x1
     L218  17 isolates: ST10 x9, ST43 x6, ST10080 x1, ST9578 x1
-    L224  5 isolates: ST10 x3, ST- x1, ST7611 x1
+    L224  4 isolates: ST10 x3, ST7611 x1
     L225  14 isolates: ST10 x11, ST2065 x1, ST7949 x1, ST685 x1
     L228  26 isolates: ST10 x22, ST6078 x1, ST215 x1, ST6927 x1, ST16896 x1
     L229  19 isolates: ST10 x17, ST8594 x1, ST7331 x1
-    L230  57 isolates: ST10 x26, ST1286 x19, ST2207 x3, ST3476 x2, ST8609 x2, ST9866 x1, ST5442 x1, ST4096 x1, ST- x1, ST13495 x1
+    L230  56 isolates: ST10 x26, ST1286 x19, ST2207 x3, ST3476 x2, ST8609 x2, ST9866 x1, ST5442 x1, ST4096 x1, ST13495 x1
     L231  4 isolates: ST450 x3, ST4358 x1
     L236  9 isolates: ST772 x8, ST48 x1
-    L237  25 isolates: ST48 x18, ST1968 x2, ST10526 x1, ST8302 x1, ST10435 x1, ST6256 x1, ST- x1
-    L245  45 isolates: ST93 x34, ST2253 x5, ST- x2, ST6853 x1, ST6061 x1, ST1838 x1, ST3764 x1
+    L237  24 isolates: ST48 x18, ST1968 x2, ST10526 x1, ST8302 x1, ST10435 x1, ST6256 x1
+    L245  43 isolates: ST93 x34, ST2253 x5, ST6853 x1, ST6061 x1, ST1838 x1, ST3764 x1
     L248  4 isolates: ST93 x2, ST8768 x2
     L249  8 isolates: ST1594 x7, ST10007 x1
-    L258  20 isolates: ST1684 x13, ST2705 x5, ST9311 x1, ST- x1
-    L261  6 isolates: ST665 x5, ST- x1
-    L279  103 isolates: ST23 x65, ST410 x27, ST369 x3, ST1809 x1, ST9862 x1, ST9305 x1, ST9307 x1, ST6257 x1, ST- x1, ST6332 x1, ST1615 x1
-    L281  96 isolates: ST88 x79, ST90 x5, ST8431 x2, ST9306 x1, ST974 x1, ST10625 x1, ST6255 x1, ST367 x1, ST5440 x1, ST6914 x1, ST13633 x1, ST13639 x1, ST- x1
+    L258  19 isolates: ST1684 x13, ST2705 x5, ST9311 x1
+    L279  102 isolates: ST23 x65, ST410 x27, ST369 x3, ST1809 x1, ST9862 x1, ST9305 x1, ST9307 x1, ST6257 x1, ST6332 x1, ST1615 x1
+    L281  95 isolates: ST88 x79, ST90 x5, ST8431 x2, ST9306 x1, ST974 x1, ST10625 x1, ST6255 x1, ST367 x1, ST5440 x1, ST6914 x1, ST13633 x1, ST13639 x1
     L286  6 isolates: ST25 x5, ST5887 x1
     L289  4 isolates: ST4550 x3, ST5480 x1
     L290  41 isolates: ST29 x15, ST21 x11, ST16 x5, ST5426 x2, ST5251 x2, ST765 x2, ST5234 x1, ST5406 x1, ST1792 x1, ST723 x1
     L291  5 isolates: ST13 x4, ST10057 x1
     L300  5 isolates: ST939 x3, ST7210 x1, ST10389 x1
     L302  10 isolates: ST224 x9, ST2006 x1
-    L307  33 isolates: ST1844 x26, ST1656 x2, ST1084 x2, ST16918 x1, ST- x1, ST12778 x1
+    L307  32 isolates: ST1844 x26, ST1656 x2, ST1084 x2, ST16918 x1, ST12778 x1
     L311  17 isolates: ST1081 x5, ST2073 x3, ST1642 x3, ST2766 x1, ST8597 x1, ST2526 x1, ST13776 x1, ST533 x1, ST10939 x1
-    L313  17 isolates: ST1304 x8, ST1148 x4, ST7324 x1, ST- x1, ST8755 x1, ST4481 x1, ST16880 x1
+    L313  16 isolates: ST1304 x8, ST1148 x4, ST7324 x1, ST8755 x1, ST4481 x1, ST16880 x1
     L314  4 isolates: ST9310 x2, ST2772 x2
-    L319  80 isolates: ST641 x28, ST86 x16, ST453 x15, ST877 x6, ST3322 x4, ST8027 x2, ST8598 x2, ST5949 x1, ST10632 x1, ST3321 x1, ST11536 x1, ST3858 x1, ST- x1, ST10098 x1
+    L319  79 isolates: ST641 x28, ST86 x16, ST453 x15, ST877 x6, ST3322 x4, ST8027 x2, ST8598 x2, ST5949 x1, ST10632 x1, ST3321 x1, ST11536 x1, ST3858 x1, ST10098 x1
     L323  4 isolates: ST1308 x2, ST2329 x2
     L325  14 isolates: ST5378 x7, ST5474 x6, ST9308 x1
     L327  11 isolates: ST1252 x7, ST8602 x3, ST7906 x1
@@ -402,39 +400,38 @@ C4  BIOLOGICAL PLAUSIBILITY
     L337  4 isolates: ST1071 x2, ST1001 x1, ST2425 x1
     L342  12 isolates: ST40 x10, ST200 x2
     L343  5 isolates: ST1101 x3, ST1592 x1, ST7 x1
-    L344  61 isolates: ST328 x31, ST278 x20, ST642 x3, ST336 x2, ST- x2, ST5618 x1, ST5976 x1, ST794 x1
+    L344  59 isolates: ST328 x31, ST278 x20, ST642 x3, ST336 x2, ST5618 x1, ST5976 x1, ST794 x1
     L350  5 isolates: ST9956 x3, ST4580 x1, ST2628 x1
     L351  5 isolates: ST1582 x3, ST8589 x1, ST1726 x1
     L354  28 isolates: ST56 x16, ST223 x7, ST8613 x2, ST1432 x2, ST6254 x1
     L356  336 isolates: ST58 x173, ST155 x113, ST616 x15, ST949 x4, ST2025 x3, ST4162 x3, ST1049 x3, ST4138 x3, ST767 x3, ST1126 x2, ST3714 x1, ST8587 x1, ST683 x1, ST971 x1, ST10159 x1, ST10630 x1, ST10629 x1, ST10434 x1, ST8362 x1, ST9651 x1, ST6496 x1, ST12773 x1, ST12815 x1, ST2170 x1
-    L361  22 isolates: ST1079 x19, ST2502 x1, ST10044 x1, ST- x1
+    L361  21 isolates: ST1079 x19, ST2502 x1, ST10044 x1
     L368  16 isolates: ST351 x7, ST1463 x6, ST8586 x1, ST10047 x1, ST10770 x1
     L369  19 isolates: ST2040 x12, ST8576 x2, ST191 x2, ST5064 x1, ST8612 x1, ST11369 x1
-    L371  4 isolates: ST679 x2, ST- x1, ST13509 x1
     L372  34 isolates: ST517 x27, ST5241 x6, ST5485 x1
-    L373  167 isolates: ST3580 x73, ST162 x57, ST1431 x8, ST201 x7, ST2179 x3, ST3594 x3, ST9584 x3, ST4360 x2, ST- x2, ST5073 x1, ST1128 x1, ST9934 x1, ST8271 x1, ST10623 x1, ST10062 x1, ST8363 x1, ST12330 x1, ST2852 x1
-    L379  6 isolates: ST129 x2, ST5508 x1, ST1326 x1, ST- x1, ST180 x1
+    L373  165 isolates: ST3580 x73, ST162 x57, ST1431 x8, ST201 x7, ST2179 x3, ST3594 x3, ST9584 x3, ST4360 x2, ST5073 x1, ST1128 x1, ST9934 x1, ST8271 x1, ST10623 x1, ST10062 x1, ST8363 x1, ST12330 x1, ST2852 x1
+    L379  5 isolates: ST129 x2, ST5508 x1, ST1326 x1, ST180 x1
     L382  33 isolates: ST1611 x21, ST1125 x4, ST99 x4, ST6401 x1, ST205 x1, ST5296 x1, ST10050 x1
     L384  7 isolates: ST124 x5, ST5552 x1, ST12427 x1
     L385  5 isolates: ST3234 x4, ST8610 x1
     L386  35 isolates: ST345 x25, ST1679 x4, ST7957 x2, ST6189 x2, ST10519 x2
     L387  9 isolates: ST847 x7, ST8428 x2
     L389  5 isolates: ST187 x4, ST10314 x1
-    L391  123 isolates: ST101 x114, ST359 x2, ST5229 x2, ST8604 x1, ST10638 x1, ST10055 x1, ST13636 x1, ST- x1
+    L391  122 isolates: ST101 x114, ST359 x2, ST5229 x2, ST8604 x1, ST10638 x1, ST10055 x1, ST13636 x1
     L393  45 isolates: ST906 x24, ST164 x21
     L394  37 isolates: ST602 x35, ST5424 x2
     L395  5 isolates: ST9936 x2, ST7815 x1, ST13640 x1, ST446 x1
     L397  29 isolates: ST156 x24, ST348 x4, ST13637 x1
-    L400  16 isolates: ST442 x10, ST1992 x3, ST- x1, ST677 x1, ST4493 x1
+    L400  15 isolates: ST442 x10, ST1992 x3, ST677 x1, ST4493 x1
     L401  16 isolates: ST1665 x8, ST1146 x4, ST937 x3, ST10052 x1
     L404  16 isolates: ST2144 x7, ST2520 x2, ST2178 x2, ST5614 x2, ST6178 x1, ST9002 x1, ST10191 x1
-    L405  19 isolates: ST212 x17, ST6046 x1, ST- x1
-    L406  31 isolates: ST196 x9, ST1727 x7, ST2521 x4, ST2387 x2, ST8211 x2, ST2008 x1, ST1704 x1, ST8324 x1, ST- x1, ST11378 x1, ST4173 x1, ST1423 x1
+    L405  18 isolates: ST212 x17, ST6046 x1
+    L406  30 isolates: ST196 x9, ST1727 x7, ST2521 x4, ST2387 x2, ST8211 x2, ST2008 x1, ST1704 x1, ST8324 x1, ST11378 x1, ST4173 x1, ST1423 x1
     L409  21 isolates: ST2175 x15, ST3090 x3, ST8579 x1, ST4293 x1, ST2280 x1
     L413  5 isolates: ST2973 x2, ST11184 x1, ST11927 x1, ST10547 x1
     L416  9 isolates: ST6015 x2, ST67 x2, ST1662 x2, ST2702 x1, ST11439 x1, ST13777 x1
     L419  13 isolates: ST2005 x3, ST1737 x1, ST8620 x1, ST6559 x1, ST4682 x1, ST2160 x1, ST942 x1, ST3076 x1, ST4623 x1, ST6211 x1, ST7593 x1
-    L421  26 isolates: ST297 x21, ST5765 x3, ST- x1, ST4392 x1
+    L421  25 isolates: ST297 x21, ST5765 x3, ST4392 x1
     L425  19 isolates: ST154 x18, ST8421 x1
     L427  8 isolates: ST448 x6, ST10046 x1, ST2083 x1
     L428  15 isolates: ST295 x14, ST10058 x1
@@ -443,15 +440,14 @@ C4  BIOLOGICAL PLAUSIBILITY
     L438  16 isolates: ST401 x15, ST10527 x1
     L445  8 isolates: ST302 x7, ST799 x1
     L446  17 isolates: ST1034 x13, ST32 x4
-    L447  736 isolates: ST11 x716, ST5516 x7, ST335 x4, ST5560 x3, ST5488 x1, ST- x1, ST7654 x1, ST7600 x1, ST14373 x1, ST13130 x1
+    L447  735 isolates: ST11 x716, ST5516 x7, ST335 x4, ST5560 x3, ST5488 x1, ST7654 x1, ST7600 x1, ST14373 x1, ST13130 x1
     L448  5 isolates: ST5731 x3, ST3018 x2
     L450  9 isolates: ST1140 x7, ST1944 x2
     L451  15 isolates: ST350 x12, ST1551 x2, ST10637 x1
-    L454  37 isolates: ST57 x33, ST1640 x1, ST- x1, ST5794 x1, ST1775 x1
+    L454  36 isolates: ST57 x33, ST1640 x1, ST5794 x1, ST1775 x1
     L462  9 isolates: ST2792 x3, ST8590 x2, ST5281 x1, ST11216 x1, ST11613 x1, ST6745 x1
     L464  7 isolates: ST1011 x5, ST3776 x2
     L466  8 isolates: ST2485 x7, ST1011 x1
-    L490  17 isolates: ST62 x16, ST- x1
     L491  13 isolates: ST59 x10, ST13750 x2, ST2617 x1
     L492  6 isolates: ST1485 x5, ST6875 x1
     L493  42 isolates: ST648 x38, ST12736 x2, ST8881 x1, ST13455 x1
@@ -461,19 +457,18 @@ C4  BIOLOGICAL PLAUSIBILITY
     L518  11 isolates: ST394 x9, ST2076 x1, ST11895 x1
     L521  233 isolates: ST69 x214, ST106 x8, ST7401 x3, ST13705 x2, ST10065 x1, ST5821 x1, ST13767 x1, ST13763 x1, ST13772 x1, ST16887 x1
     L523  12 isolates: ST720 x8, ST1955 x2, ST7063 x1, ST1884 x1
-    L527  28 isolates: ST501 x25, ST- x2, ST16876 x1
+    L527  26 isolates: ST501 x25, ST16876 x1
     L539  10 isolates: ST5897 x4, ST5451 x3, ST8582 x2, ST2964 x1
     L543  5 isolates: ST132 x4, ST5748 x1
     L544  6 isolates: ST11024 x2, ST9066 x1, ST2200 x1, ST5748 x1, ST4118 x1
     L549  4 isolates: ST5135 x3, ST1883 x1
     L550  7 isolates: ST5853 x5, ST8573 x1, ST16875 x1
-    L554  90 isolates: ST4243 x89, ST- x1
     L562  31 isolates: ST405 x30, ST6802 x1
-    L563  121 isolates: ST115 x91, ST2309 x16, ST7284 x7, ST- x4, ST16941 x1, ST16890 x1, ST16886 x1
-    L564  49 isolates: ST38 x43, ST- x3, ST7283 x2, ST8593 x1
-    L567  106 isolates: ST38 x95, ST1177 x3, ST3268 x3, ST- x3, ST10624 x1, ST3052 x1
+    L563  117 isolates: ST115 x91, ST2309 x16, ST7284 x7, ST16941 x1, ST16890 x1, ST16886 x1
+    L564  46 isolates: ST38 x43, ST7283 x2, ST8593 x1
+    L567  103 isolates: ST38 x95, ST1177 x3, ST3268 x3, ST10624 x1, ST3052 x1
 
-  Across the 209 lineages that merge sequence types, one ST accounts for
+  Across the 204 lineages that merge sequence types, one ST accounts for
   a median 67% of the lineage's isolates (quartiles 50% to 83%). The
   shape is a dominant sequence type with a tail of rare ones rather than
   several large STs fused together, which is consistent with coarsening
@@ -856,7 +851,7 @@ METHOD SELECTED, AND WHY
   4. It scales: sketching is linear and the full cohort is 8,170 genomes.
 
   MLST is retained as the cross-check it was registered as, not as the
-  lineage definition. Seven loci gave 1064 types for 8,144 isolates,
+  lineage definition. Seven loci gave 1063 types for 8,144 isolates,
   which is also finer than a lineage, but as an independently derived
   partition it is what
   makes C4 a real test.
@@ -1071,8 +1066,8 @@ PHENOTYPE AND TYPING DISTRIBUTIONS
 
   MLST: 8,082 of 8,144 typed (99.2%), 1,063 distinct STs
   Concordance with lineages: AMI 0.8699, ARI 0.8296
-    sequence types split across lineages : 50 of 1064
-    lineages merging several STs         : 209 of 570
+    sequence types split across lineages : 49 of 1063
+    lineages merging several STs         : 204 of 570
 
   Resistance prevalence by lineage size, which is where a confounded
   partition would show itself:

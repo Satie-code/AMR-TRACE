@@ -649,12 +649,18 @@ No criterion failed, so the gate is met — but it is met on **four outright
 passes out of six**, and the gate counts only an outright failure as blocking.
 Whether that is sufficient is the review's call.
 
-**C4 is qualified because containment does not hold.** 50 of 1,064 sequence
-types are split across lineages — 4.7% of STs, but covering 1,942 of 8,144
-isolates (23.8%), a median of 2 lineages each and one spanning 45. On the pilot
-not one of 62 STs was split. The other direction is unchanged in character: 209
+**C4 is qualified because containment does not hold.** 49 of 1,063 sequence
+types are split across lineages — 4.6% of STs, but covering 1,880 of 8,144
+isolates (23.1%), a median of 2 lineages each and one spanning 32. On the pilot
+not one of 62 STs was split. The other direction is unchanged in character: 204
 of 570 lineages merge STs, with one ST accounting for a median 67% of each
 (quartiles 50–83%), which is the shape of coarsening rather than fusion.
+
+*(Figures corrected 2026-12-14. The first cohort audit counted MLST's untyped
+group as a sequence type, which inflated the counts and reported its 45-lineage
+scatter as the worst split ST. The correction is described in
+[`04_m5_review.md`](04_m5_review.md); the verdict was not affected, and the
+pilot's audit is byte-identical because the pilot had no untyped isolates.)*
 Whether each split is a real violation or an artefact of cutting a continuous
 distance is not settled, and the audit does not claim either way.
 

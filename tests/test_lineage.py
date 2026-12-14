@@ -1660,3 +1660,68 @@ def test_the_review_corrects_c4_against_the_assignments_table():
 
     # The verdict must not be overturned by the correction.
     assert "verdict stands" in flat.lower()
+
+
+def test_containment_excludes_untyped_from_the_inner_groups():
+    """The defect this guards against: MLST's "-" counted as a sequence type.
+
+    Untyped isolates are unrelated to each other, so they scatter across
+    lineages and are guaranteed to look like the worst "split ST" in the
+    cohort. The outer denominator must NOT shrink, because every lineage
+    exists whether or not it holds a typed isolate.
+    """
+    validate = load_module("15_lineage_validate.py")
+    import pandas as pd
+
+    # ST1 sits in one lineage; ST2 is split across two; the three untyped
+    # isolates scatter across three lineages and must not count as a split ST.
+    st = pd.Series(["1", "1", "2", "2", "-", "-", "-"])
+    lineage = pd.Series(["L1", "L1", "L1", "L2", "L1", "L2", "L3"])
+
+    got = validate.containment(st, lineage)
+    assert got["inner_groups"] == 2, "untyped counted as a sequence type"
+    assert got["inner_split_across_outer"] == 1, "only ST2 is split"
+    assert got["inner_dropped_isolates"] == 3
+    # L3 holds nothing but untyped isolates and must still be counted.
+    assert got["outer_groups"] == 3, "the lineage denominator shrank"
+    # L1 holds ST1 and ST2, so exactly one lineage merges sequence types.
+    assert got["outer_merging_inner"] == 1
+
+    # Without the exclusion the old, wrong answers come back.
+    old = validate.containment(st, lineage, drop_inner=())
+    assert old["inner_groups"] == 3
+    assert old["inner_split_across_outer"] == 2
+
+
+def test_the_handoff_carries_the_corrected_c4_figures():
+    """Pins C4's figures to the assignments table so they cannot drift back."""
+    import collections
+    import csv
+
+    flat = " ".join((PROJECT_ROOT / "docs" / "03_m5_to_m6_handoff.md")
+                    .read_text(encoding="utf-8").split())
+    with (PROJECT_ROOT / "data" / "processed"
+          / "lineage_assignments_full.csv").open(encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+
+    lineages_of = collections.defaultdict(set)
+    isolates_of = collections.Counter()
+    sts_of = collections.defaultdict(set)
+    for row in rows:
+        if row["sequence_type"] not in ("-", "nan", ""):
+            lineages_of[row["sequence_type"]].add(row["lineage"])
+            isolates_of[row["sequence_type"]] += 1
+            sts_of[row["lineage"]].add(row["sequence_type"])
+
+    split = {k: v for k, v in lineages_of.items() if len(v) > 1}
+    affected = sum(isolates_of[k] for k in split)
+    merging = sum(1 for v in sts_of.values() if len(v) > 1)
+    all_lineages = len({r["lineage"] for r in rows})
+
+    assert f"{len(split)} of {len(lineages_of):,}" in flat
+    assert f"{affected:,} of 8,144 isolates ({affected / len(rows):.1%})" in flat
+    assert f"at most **{max(len(v) for v in split.values())}**" in flat
+    assert f"{merging} of {all_lineages} lineages merge" in flat
+    # The superseded figures must survive only inside the correction notice.
+    assert "were corrected" in flat
+    assert "45 lineages that was the untyped" in flat
