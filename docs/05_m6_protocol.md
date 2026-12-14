@@ -269,8 +269,29 @@ no abstract sentence.
 
 ### Confirmatory — fixed by this document, before any result
 
-Three items. Each is specified to the point where the analysis could be run by
+**Three sections, four analyses**: §5.1 holds one, §5.2 holds two (Q-A and
+Q-B), §5.3 holds one. Each is specified to the point where it could be run by
 someone who disagrees with the expected answer.
+
+Every analysis this protocol governs is classified exactly once, here:
+
+| | analysis | class |
+|---|---|---|
+| 5.1 | Regime A against regime B, Δ in AUROC | **confirmatory** |
+| 5.2 | **Q-A** fragmentation against distinct AMR features | **confirmatory** |
+| 5.2 | **Q-B** portal agreement by annotation mode | **confirmatory** |
+| 5.3 | C1 re-tested on our own determinant calls | **confirmatory** |
+| — | **E-1** annotation mode against phenotype | exploratory (demoted; §5.2) |
+| 2 | Phylogroup and serotype validation | exploratory |
+| 3 | Ungated sensitivity analysis | exploratory (pre-specified) |
+| 1 | Singleton-excluded sensitivity analysis | exploratory (pre-specified) |
+| — | Version sensitivity, 4.0.23 against 4.2.7 | exploratory |
+| — | Per-source and per-AST-standard breakdowns | exploratory |
+| 3 | QC gate against phenotype | **already answered in M5** |
+
+Q-B and E-1 both concern `annotation_tool_mode` and are **different questions**:
+Q-B asks whether our agreement with the portal depends on mode, E-1 whether
+phenotype does. Q-B is confirmatory; E-1 is not.
 
 #### 5.1 The primary experiment: regime A against regime B
 
@@ -354,6 +375,42 @@ once the numbers exist.
 **Mandatory reporting with the primary result:** the per-fold resistance
 prevalence range under regime B, the number of lineages in each test fold, and
 the M4 rule as a row in every table.
+
+#### When AUROC is undefined
+
+AUROC does not exist for a test fold containing only one class. Regime B can in
+principle produce one, because folds are built from whole lineages and 320 of
+the 570 carry a single phenotype.
+
+**Measured: it does not happen in the specified configuration.** Across the 50
+folds at k = 5, the minority class per test fold runs **633 to 715**, and no
+fold is single-class (0 of 50; 0 of 100 at k = 10). The reason is that the 320
+phenotype-pure lineages hold only **765 isolates between them**, the largest
+being 44, so they cannot fill a fold of roughly 1,628. The rule below is
+therefore a safeguard rather than an expected path — but the sensitivity arms
+run on different populations (singleton-excluded, n = 7,949; ungated, n = 8,170)
+and the subgroup breakdowns on smaller strata still, so it is specified rather
+than assumed away.
+
+**The rule, pre-specified:**
+
+1. A fold whose test set holds one class is recorded as **undefined**, with its
+   size, lineage count and class composition. It is **never silently dropped**:
+   an undefined fold under regime B has no counterpart under regime A, so
+   discarding it without saying so biases Δ by removing the hardest folds from
+   one arm only.
+2. The seed's mean is computed over its defined folds, and the count of
+   undefined folds is printed beside it in the same cell. A seed mean standing
+   on fewer than k folds is never reported as if it stood on k.
+3. If any seed yields an undefined fold, that fact appears in the primary
+   table, not only in an appendix.
+4. **Stop condition.** If more than one fold in any seed is undefined, or any
+   seed has an undefined fold in more than two of the ten repeats, regime B's
+   split is declared unusable at that configuration. It is then re-specified by
+   a dated amendment under §7 — **not** by quietly raising or lowering k, which
+   would be choosing a split on the basis of the scores it produces.
+5. The same rule governs every subgroup breakdown: a single-class stratum
+   yields an undefined statistic that is reported as undefined, not omitted.
 
 **Falsification, stated in advance.** If Δ ≤ 0 — regime B scoring at or above
 regime A — that is **not** a favourable result. It means either the grouped
@@ -446,8 +503,9 @@ as the registered criterion.
 
 - **Whether QC failure is associated with phenotype at n = 8,170** is
   **already answered** (§3) and is not re-opened.
-- **Whether annotation mode associates with phenotype** has been **demoted to
-  exploratory**, for two reasons, both recorded rather than quietly applied.
+- **Whether annotation mode associates with phenotype** — listed above as
+  **E-1** — has been **demoted to exploratory**, for two reasons, both recorded
+  rather than quietly applied.
   First, it needs no M6 output: `annotation_tool_mode` is a portal field
   already on disk for all 8,111 annotated clustered isolates, so it was never
   gated on the annotation run and does not belong among M6's questions.
@@ -469,6 +527,13 @@ as the registered criterion.
   4.2, reporting how many isolate-level features change. The roadmap already
   plans this; feature instability across tool versions is a transferability
   finding in its own right.
+- **E-1. Does annotation mode associate with phenotype?** The question
+  demoted from the confirmatory set (§5.2 records why). Reported with its 2×2
+  table, its effect size, and the disclosure that the table was seen on
+  2026-12-14 before this protocol was frozen. **E-1 is not Q-B**: Q-B asks
+  whether our *agreement with the portal* depends on mode and is confirmatory;
+  E-1 asks whether *phenotype* does and is not. They are separate questions
+  about the same field and must not be reported as one.
 - Per-source and per-AST-standard breakdowns.
 - Anything suggested by looking at results.
 
@@ -499,6 +564,11 @@ M7 does not begin until the M6 report is reviewed, on the same basis M5 was.
 ---
 
 ## 7. Amendment procedure
+
+**This document is immutable once published.** Its commit and SHA-256 digest
+are published with it, and no later change is made by editing it silently.
+Every change is a dated amendment, recorded as below, and the digest of the
+version in force at any analysis is the one that analysis reports.
 
 Any change to §§1–5 is a commit to this file that states the date, what
 changed, and whether any result bearing on the change had been seen at the time
@@ -531,3 +601,6 @@ section does not pretend otherwise.
 | 5.1 | Fold constraints measured; k = 5 on evidence; folds not exchangeable | settled |
 | 5.1 | AUPRC justification corrected — it did not hold at k = 5 | **note** |
 | 5.2 | Feature count defined and confirmed against the pilot's 8.0 / −0.178 | settled |
+| 5.1 | AUROC-undefined rule: never silently dropped, with a stop condition | settled |
+| 5 | Classification inventory: 4 confirmatory, 6 exploratory, E-1 ≠ Q-B | settled |
+| 7 | Immutable after publication; changes are dated amendments | settled |

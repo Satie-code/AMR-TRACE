@@ -1920,3 +1920,71 @@ def test_the_annotation_population_reconciles():
                     .read_text(encoding="utf-8").split())
     assert "8,144 gated + 26 QC-failing" in flat
     assert "exactly 8,170 distinct `assembly_id`" in flat
+
+
+def test_the_auroc_undefined_rule_is_specified_and_its_premise_holds():
+    """AUROC does not exist for a single-class fold. The protocol says this
+    cannot arise in the specified configuration and gives a rule anyway; both
+    halves are checked, because a safeguard whose premise has silently changed
+    is worse than no safeguard."""
+    import pandas as pd
+    from sklearn.model_selection import StratifiedGroupKFold
+
+    flat = " ".join((PROJECT_ROOT / "docs" / "05_m6_protocol.md")
+                    .read_text(encoding="utf-8").split())
+    assignments = pd.read_csv(
+        PROJECT_ROOT / "data" / "processed" / "lineage_assignments_full.csv",
+        dtype=str)
+    y = (assignments["phenotype"] == "resistant").astype(int).values
+    groups = assignments["lineage"].values
+
+    minority, single_class = [], 0
+    for seed in range(10):
+        cv = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=seed)
+        for _, test in cv.split(assignments, y, groups=groups):
+            pos, neg = int(y[test].sum()), int((1 - y[test]).sum())
+            minority.append(min(pos, neg))
+            if pos == 0 or neg == 0:
+                single_class += 1
+
+    assert single_class == 0, (
+        "a single-class fold now occurs; the protocol says it does not")
+    assert f"{min(minority):,} to {max(minority):,}" in flat, (
+        "the minority-class range in the protocol no longer matches")
+
+    # The pure lineages are too small to fill a fold; that is why.
+    pure = assignments.groupby("lineage")["phenotype"].nunique() == 1
+    pure_isolates = int(assignments["lineage"].isin(
+        pure[pure].index).sum())
+    assert f"{pure_isolates} isolates between them" in flat
+
+    # The rule itself.
+    assert "never silently dropped" in flat
+    assert "has no counterpart under regime A" in flat
+    assert "declared unusable at that configuration" in flat
+    assert "not** by quietly raising or lowering k" in flat
+
+
+def test_the_confirmatory_classification_is_internally_consistent():
+    """Every governed analysis must be classified exactly once, the count must
+    match what the section header claims, and E-1 must not be confusable with
+    Q-B -- they concern the same field and different questions."""
+    import re
+
+    text = (PROJECT_ROOT / "docs" / "05_m6_protocol.md").read_text(encoding="utf-8")
+    rows = re.findall(r"^\| (?:5\.\d|—|\d) \| (.+?) \| (.+?) \|$", text, re.M)
+    confirmatory = [r for r in rows if "**confirmatory**" in r[1]]
+    exploratory = [r for r in rows if r[1].startswith("exploratory")]
+
+    assert len(confirmatory) == 4, "the inventory no longer holds four"
+    assert "Three sections, four analyses" in " ".join(text.split())
+    assert len({r[0] for r in rows}) == len(rows), "an analysis is listed twice"
+
+    flat = " ".join(text.split())
+    # E-1 must be in the exploratory inventory, not merely declared demoted.
+    assert any("E-1" in r[0] for r in exploratory), (
+        "E-1 is called exploratory but is not in the exploratory list")
+    assert "E-1 is not Q-B" in flat
+    assert "Q-B is confirmatory; E-1 is not" in flat
+    # And the demotion's reason must remain on the document's face.
+    assert "demoted to exploratory" in flat
